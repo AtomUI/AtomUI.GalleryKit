@@ -1,0 +1,14 @@
+<Project>
+    <ItemGroup>
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="GallerySourceOriginalPath" />
+    </ItemGroup>
+    <!-- Roslyn may resolve a symlink in the project root. Use MSBuild paths relative to the
+         same root as ProjectDir and keep any explicit source path supplied by a mirror. -->
+    <Target Name="GalleryKitPrepareSourcePaths" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun">
+        <ItemGroup>
+            <AdditionalFiles Update="@(AdditionalFiles)"
+                             Condition="'%(AdditionalFiles.GallerySourceOriginalPath)' == '' and ('%(AdditionalFiles.Extension)' == '.axaml' or '%(AdditionalFiles.Extension)' == '.cs')"
+                             GallerySourceOriginalPath="%(AdditionalFiles.FullPath)" />
+        </ItemGroup>
+    </Target>
+</Project>

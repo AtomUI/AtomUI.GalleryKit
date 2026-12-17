@@ -1,0 +1,15 @@
+.artifacts/
+**/bin/
+**/obj/
+**/GeneratedFiles/
+**/TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+.referenceprojects/
+build/LocalFeed.props
+docs/developments/**
+!docs/developments/**/
+!docs/developments/**/*.md

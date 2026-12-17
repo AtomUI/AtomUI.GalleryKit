@@ -1,0 +1,44 @@
+<Project>
+    <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(Configuration)' == 'Release'">
+        <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+        <NuGetLockFilePath>$(MSBuildProjectDirectory)/packages.Release.lock.json</NuGetLockFilePath>
+        <RestoreLockedMode Condition="'$(RestoreLockedMode)' == ''">true</RestoreLockedMode>
+    </PropertyGroup>
+
+    <!-- A permissive dependency range must never let a newer local package raise the binary baseline. -->
+    <Target Name="GalleryKitVerifyCompileBaseline" BeforeTargets="CoreCompile"
+            Condition="'$(AtomUIRegistrationPackageId)' != '' and '$(DesignTimeBuild)' != 'true'">
+        <ItemGroup>
+            <_GalleryKitPlatform Include="@(ReferencePath)"
+                Condition="'%(ReferencePath.NuGetPackageId)' == 'AtomUI.Core' or
+                           '%(ReferencePath.NuGetPackageId)' == 'AtomUI.Desktop.Controls'" />
+        </ItemGroup>
+        <Error Condition="'@(_GalleryKitPlatform->Count())' != '2'"
+               Text="Expected both AtomUI.Core and AtomUI.Desktop.Controls in the compile graph for $(TargetFramework)." />
+        <Error Condition="'%(_GalleryKitPlatform.NuGetPackageVersion)' != '$(AtomUIBuildVersion)'"
+               Text="GalleryKit must compile against AtomUI $(AtomUIBuildVersion), found %(_GalleryKitPlatform.Identity) %(_GalleryKitPlatform.NuGetPackageVersion) for $(TargetFramework)." />
+    </Target>
+
+    <!-- Only the language contracts and our own compatibility check flow to consumers.
+         AtomUI.Desktop.Controls supplies the host's registration and linker tools. -->
+    <PropertyGroup Condition="'$(IsPackable)' == 'true' and '$(AtomUIRegistrationPackageId)' != ''">
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);GalleryKitCollectPackageAssets</TargetsForTfmSpecificContentInPackage>
+    </PropertyGroup>
+
+    <Target Name="GalleryKitCollectPackageAssets"
+            DependsOnTargets="AtomUIPrepareLanguageModuleAssets"
+            Condition="'$(TargetFramework)' == '$(AtomUIDevelopTargetFramework)'">
+        <Error Condition="!Exists('$(AtomUILanguageModulePropsPath)') or '@(_AtomUIModuleLanguageFile)' == ''"
+               Text="The GalleryKit language contracts are missing." />
+        <WriteLinesToFile File="$(IntermediateOutputPath)$(PackageId).versions"
+                          Lines="$(AtomUICompatibleVersions)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="@(_AtomUIModuleLanguageFile)"
+                                    PackagePath="contentFiles/any/any/%(_AtomUIModuleLanguageFile.AtomUILanguagePackagePath)" />
+            <TfmSpecificPackageFile Include="$(AtomUILanguageModulePropsPath)" PackagePath="buildTransitive/$(PackageId).props" />
+            <TfmSpecificPackageFile Include="$(IntermediateOutputPath)$(PackageId).versions" PackagePath="buildTransitive/$(PackageId).versions" />
+            <TfmSpecificPackageFile Include="$(MSBuildThisFileDirectory)AtomUI.GalleryKit.Desktop.targets"
+                                    PackagePath="buildTransitive/$(PackageId).targets" />
+        </ItemGroup>
+    </Target>
+</Project>

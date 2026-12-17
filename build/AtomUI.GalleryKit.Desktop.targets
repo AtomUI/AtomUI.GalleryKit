@@ -1,0 +1,39 @@
+<Project>
+    <!-- Check resolved references, not the host's MSBuild property names. Never select a package
+         version or register a second generator. A direct reference can override NuGet's range. -->
+    <Target Name="GalleryKitValidateDesktopReferences" AfterTargets="ResolveReferences"
+            Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != ''">
+        <ReadLinesFromFile File="$(MSBuildThisFileDirectory)AtomUI.GalleryKit.Desktop.versions">
+            <Output TaskParameter="Lines" ItemName="_GalleryKitSupportedVersions" />
+        </ReadLinesFromFile>
+        <ItemGroup>
+            <_GalleryKitDesktop Include="@(ReferencePath->WithMetadataValue('Filename', 'AtomUI.Desktop.Controls'))" />
+            <_GalleryKitRuntime Include="@(ReferencePath)"
+                Condition="'%(ReferencePath.Filename)' == 'AtomUI.Core' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Controls.Shared' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Controls' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Native' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Icons.AntDesign' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Localization' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.AntDesign' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.PrimeNG' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.Shadcn'" />
+            <_GalleryKitLibrary Include="@(ReferencePath->WithMetadataValue('Filename', 'AtomUI.GalleryKit.Desktop'))" />
+            <_GalleryKitGenerator Include="@(Analyzer->WithMetadataValue('Filename', 'AtomUI.GalleryKit.Desktop.Generator'))" />
+        </ItemGroup>
+        <PropertyGroup>
+            <_GalleryKitSelectedVersion>@(_GalleryKitDesktop->'%(NuGetPackageVersion)')</_GalleryKitSelectedVersion>
+            <_GalleryKitAllowedVersions>;@(_GalleryKitSupportedVersions);</_GalleryKitAllowedVersions>
+            <_GalleryKitRuntimeVersion>@(_GalleryKitLibrary->'%(NuGetPackageVersion)')</_GalleryKitRuntimeVersion>
+        </PropertyGroup>
+        <Error Code="ATOMUIGK001"
+               Condition="'$(_GalleryKitSelectedVersion)' != '' and !$(_GalleryKitAllowedVersions.Contains(';$(_GalleryKitSelectedVersion);'))"
+               Text="GalleryKit Desktop supports AtomUI @(_GalleryKitSupportedVersions, ', '), but $(MSBuildProjectName) selected AtomUI.Desktop.Controls $(_GalleryKitSelectedVersion). Choose a compatible GalleryKit package." />
+        <Error Code="ATOMUIGK002"
+               Condition="'$(_GalleryKitSelectedVersion)' != '' and '%(_GalleryKitRuntime.NuGetPackageVersion)' != '' and '%(_GalleryKitRuntime.NuGetPackageVersion)' != '$(_GalleryKitSelectedVersion)'"
+               Text="AtomUI.Desktop.Controls $(_GalleryKitSelectedVersion) and %(_GalleryKitRuntime.Filename) %(_GalleryKitRuntime.NuGetPackageVersion) must come from the same release." />
+        <Error Code="ATOMUIGK003"
+               Condition="'$(_GalleryKitRuntimeVersion)' != '' and '%(_GalleryKitGenerator.NuGetPackageVersion)' != '' and '%(_GalleryKitGenerator.NuGetPackageVersion)' != '$(_GalleryKitRuntimeVersion)'"
+               Text="GalleryKit Desktop $(_GalleryKitRuntimeVersion) and its optional snippet generator %(_GalleryKitGenerator.NuGetPackageVersion) must have matching versions." />
+    </Target>
+</Project>

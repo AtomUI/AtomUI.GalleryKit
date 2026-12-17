@@ -1,0 +1,18 @@
+<Project>
+    <PropertyGroup>
+        <PackageId>$(MSBuildProjectName)</PackageId>
+        <Version>$(GalleryKitVersion)</Version>
+        <Authors>Qinware Technologies Ltd.</Authors>
+        <RepositoryType>git</RepositoryType>
+        <RepositoryUrl>https://github.com/AtomUI/AtomUI.GalleryKit</RepositoryUrl>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <PackageTags>AtomUI;Avalonia;GalleryKit;XAML</PackageTags>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+        <PackageIcon>logo.png</PackageIcon>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)../LICENSE;$(MSBuildThisFileDirectory)../README.nuget.md;$(MSBuildThisFileDirectory)../resources/logo.png"
+              Visible="false" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project>
+    <PropertyGroup>
+        <GalleryKitArtifacts>$(MSBuildThisFileDirectory)../.artifacts/</GalleryKitArtifacts>
+        <BaseOutputPath>$(GalleryKitArtifacts)bin/$(MSBuildProjectName)/</BaseOutputPath>
+        <BaseIntermediateOutputPath>$(GalleryKitArtifacts)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+        <PackageOutputPath>$(GalleryKitArtifacts)Nuget/$(Configuration)/</PackageOutputPath>
+        <VSTestResultsDirectory>$(GalleryKitArtifacts)TestResults/$(MSBuildProjectName)/</VSTestResultsDirectory>
+    </PropertyGroup>
+</Project>

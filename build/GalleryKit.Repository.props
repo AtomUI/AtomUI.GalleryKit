@@ -1,0 +1,8 @@
+<Project>
+    <Import Project="Versions.props" />
+    <Import Project="LocalFeed.props"
+            Condition="'$(Configuration)' != 'Release' and '$(GalleryKitPackaging)' != 'true' and Exists('$(MSBuildThisFileDirectory)LocalFeed.props')" />
+    <Import Project="ProjectDefaults.props" />
+    <Import Project="OutputPaths.props" />
+    <Import Project="PackageMetadata.props" />
+</Project>

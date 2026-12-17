@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Libraries/">
+    <Project Path="src/AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Tooling/">
+    <Project Path="src/AtomUI.GalleryKit.Desktop.Generator/AtomUI.GalleryKit.Desktop.Generator.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/AtomUI.GalleryKit.Desktop.Tests/AtomUI.GalleryKit.Desktop.Tests.csproj" />
+    <Project Path="tests/AtomUI.GalleryKit.Desktop.Generator.Tests/AtomUI.GalleryKit.Desktop.Generator.Tests.csproj" />
+  </Folder>
+</Solution>
