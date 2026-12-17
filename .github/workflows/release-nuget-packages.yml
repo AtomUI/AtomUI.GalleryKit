@@ -1,0 +1,277 @@
+name: GalleryKit NuGet Packages Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      TargetRef:
+        description: Branch, tag or commit for validation. Publishing uses the dispatch commit on main.
+        type: string
+        required: true
+        default: main
+      BuildType:
+        description: Build configuration
+        type: choice
+        required: true
+        default: Release
+        options:
+          - Release
+          - Debug
+      PublishToNuget:
+        description: Publish the verified Release packages to nuget.org
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    name: Build and verify GalleryKit
+    runs-on: windows-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
+    env:
+      BUILD_TYPE: ${{ inputs.BuildType }}
+    steps:
+      - name: Validate publication source
+        if: ${{ inputs.PublishToNuget }}
+        env:
+          TARGET_REF: ${{ inputs.TargetRef }}
+        run: |
+          if ($env:GITHUB_REPOSITORY -ine 'AtomUI/AtomUI.GalleryKit' -or $env:GITHUB_REF -cne 'refs/heads/main') {
+            throw 'Dispatch publication from main in AtomUI/AtomUI.GalleryKit.'
+          }
+          if ($env:BUILD_TYPE -cne 'Release') {
+            throw 'Publication requires a Release build.'
+          }
+          if ($env:TARGET_REF -cne 'main' -and $env:TARGET_REF -ine $env:GITHUB_SHA) {
+            throw 'Publication requires main or the exact dispatch SHA.'
+          }
+
+      - name: Check out the selected source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.PublishToNuget && github.sha || inputs.TargetRef }}
+          persist-credentials: false
+
+      - name: Install SDK and compatibility runtimes
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+
+      - name: Build, inspect and consume the same package pair
+        run: |
+          ./scripts/BuildNuGetPackages.ps1 -BuildType $env:BUILD_TYPE -VerifyCompatibility
+
+      - name: Run both module test projects
+        run: |
+          foreach ($module in 'AtomUI.GalleryKit.Desktop.Tests', 'AtomUI.GalleryKit.Desktop.Generator.Tests') {
+            dotnet test "tests/$module/$module.csproj" -c $env:BUILD_TYPE -f net10.0 --no-restore --filter "FullyQualifiedName~$module."
+            if ($LASTEXITCODE -ne 0) { throw "Tests failed for $module." }
+          }
+
+      - name: Record commit, version and package digests
+        id: manifest
+        run: |
+          [xml]$settings = Get-Content -LiteralPath build/Versions.props -Raw
+          $version = [string]$settings.Project.PropertyGroup.GalleryKitVersion
+          $commit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $commit -cnotmatch '^[a-f0-9]{40}$' -or
+              $version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$') {
+            throw 'Invalid source commit or GalleryKit version.'
+          }
+          $output = Join-Path $PWD ".artifacts/Nuget/$env:BUILD_TYPE/$version"
+          $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'gallerykit-release')
+          $ids = @('AtomUI.GalleryKit.Desktop', 'AtomUI.GalleryKit.Desktop.Generator')
+          $names = @($ids | ForEach-Object { "$_.$version.nupkg" })
+          $actual = @(Get-ChildItem -LiteralPath $output -File -Filter '*.nupkg' | ForEach-Object Name)
+          if (Compare-Object $names $actual -CaseSensitive) { throw 'Unexpected package set.' }
+          $packages = foreach ($id in $ids) {
+            $name = "$id.$version.nupkg"
+            $file = Copy-Item -LiteralPath (Join-Path $output $name) -Destination $stage.FullName -PassThru
+            [ordered]@{
+              id = $id
+              fileName = $name
+              sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+            }
+          }
+          $path = Join-Path $stage.FullName 'release-manifest.json'
+          [ordered]@{
+            repository = $env:GITHUB_REPOSITORY
+            commit = $commit
+            runId = $env:GITHUB_RUN_ID
+            buildAttempt = [int]$env:GITHUB_RUN_ATTEMPT
+            configuration = $env:BUILD_TYPE
+            version = $version
+            packages = $packages
+          } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $path -Encoding utf8
+          "sha256=$((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload verified packages and manifest
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: GalleryKit-NuGet-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gallerykit-release/
+          if-no-files-found: error
+
+  publish:
+    name: Publish GalleryKit to nuget.org
+    needs: build
+    if: ${{ inputs.PublishToNuget && github.repository == 'AtomUI/AtomUI.GalleryKit' && github.ref == 'refs/heads/main' && inputs.BuildType == 'Release' }}
+    runs-on: windows-latest
+    environment: production
+    permissions:
+      id-token: write
+    concurrency:
+      group: gallerykit-nuget-production
+      cancel-in-progress: false
+    env:
+      EXPECTED_MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
+      NUGET_PACKAGE_CONTENT: https://api.nuget.org/v3-flatcontainer
+    steps:
+      - name: Require the verified artifact
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          if ($env:ARTIFACT_ID -notmatch '^[1-9][0-9]*$' -or $env:EXPECTED_MANIFEST_SHA256 -notmatch '^[0-9a-f]{64}$') {
+            throw 'Missing build artifact ID or manifest digest.'
+          }
+
+      - name: Download the build artifact by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/gallerykit-release
+
+      - name: Verify package identity and determine pending uploads
+        id: verify
+        env:
+          CHECK_MODE: preflight
+        run: &verify_packages |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'gallerykit-release'
+          $path = Join-Path $dir 'release-manifest.json'
+          if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -cne $env:EXPECTED_MANIFEST_SHA256) {
+            throw 'Manifest digest mismatch.'
+          }
+          $manifest = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+          if ($manifest.repository -cne $env:GITHUB_REPOSITORY -or $manifest.runId -cne $env:GITHUB_RUN_ID -or
+              $manifest.commit -cne $env:GITHUB_SHA -or $manifest.configuration -cne 'Release' -or
+              $manifest.version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' -or
+              $manifest.buildAttempt -lt 1 -or $manifest.buildAttempt -gt [int]$env:GITHUB_RUN_ATTEMPT) {
+            throw 'The manifest does not describe this Release run and source commit.'
+          }
+          $ids = @('AtomUI.GalleryKit.Desktop', 'AtomUI.GalleryKit.Desktop.Generator')
+          $names = @($ids | ForEach-Object { "$_.$($manifest.version).nupkg" })
+          $actual = @(Get-ChildItem -LiteralPath $dir -Force | ForEach-Object Name)
+          if ((Compare-Object ($names + 'release-manifest.json') $actual -CaseSensitive) -or
+              (Compare-Object $ids @($manifest.packages.id) -CaseSensitive)) {
+            throw 'The artifact must contain exactly the GalleryKit runtime, generator and manifest.'
+          }
+          foreach ($package in $manifest.packages) {
+            if ($package.fileName -cne "$($package.id).$($manifest.version).nupkg" -or
+                (Get-FileHash -LiteralPath (Join-Path $dir $package.fileName) -Algorithm SHA256).Hash -cne $package.sha256) {
+              throw "Package identity or digest mismatch for $($package.id)."
+            }
+          }
+
+          function Get-EntryHashes([string]$file) {
+            $zip = [IO.Compression.ZipFile]::OpenRead($file)
+            try {
+              $hashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+              foreach ($entry in $zip.Entries) {
+                # nuget.org adds a repository signature after accepting an unsigned package.
+                if ($entry.FullName -ceq '.signature.p7s') { continue }
+                $stream = $entry.Open()
+                try { $hashes.Add($entry.FullName, (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash) }
+                finally { $stream.Dispose() }
+              }
+              return ,$hashes
+            }
+            finally { $zip.Dispose() }
+          }
+
+          $confirm = $env:CHECK_MODE -ceq 'confirm'
+          $retry = [int]$env:GITHUB_RUN_ATTEMPT -gt $manifest.buildAttempt
+          $deadline = [DateTime]::UtcNow.AddMinutes(15)
+          $pending = @()
+          foreach ($package in $manifest.packages) {
+            $id = $package.id.ToLowerInvariant()
+            $version = $manifest.version.ToLowerInvariant()
+            $uri = "$env:NUGET_PACKAGE_CONTENT/$id/$version/$id.$version.nupkg"
+            $remote = New-TemporaryFile
+            try {
+              do {
+                $response = Invoke-WebRequest -Uri $uri -OutFile $remote.FullName -PassThru -SkipHttpErrorCheck -TimeoutSec 90
+                $status = [int]$response.StatusCode
+                if ($status -eq 200) { break }
+                if (!$confirm -and $status -eq 404) {
+                  $pending += $package.fileName
+                  break
+                }
+                if (!$confirm -or ($status -notin 404, 429 -and $status -lt 500)) {
+                  throw "Cannot verify $id $version (HTTP $status)."
+                }
+                if ([DateTime]::UtcNow -ge $deadline) { throw "Timed out waiting for $id $version." }
+                Start-Sleep -Seconds 15
+              } while ($true)
+              if ($status -eq 404) { continue }
+              if (!$confirm -and !$retry) { throw "$id $version exists. Retry the original publish job or use a new version." }
+              $local = Get-EntryHashes (Join-Path $dir $package.fileName)
+              $published = Get-EntryHashes $remote.FullName
+              if ($local.Count -ne $published.Count -or
+                  @($local.Keys | Where-Object { $local[$_] -cne $published[$_] }).Count -ne 0) {
+                throw "Published package content differs for $id $version."
+              }
+              Write-Host "Verified on nuget.org: $id $version"
+            }
+            finally { Remove-Item -LiteralPath $remote.FullName }
+          }
+          if (!$confirm) {
+            $pending | Set-Content (Join-Path $env:RUNNER_TEMP 'gallerykit-pending.txt') -Encoding utf8
+            "pending=$(($pending.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Set up .NET for publishing
+        if: ${{ steps.verify.outputs.pending == 'true' }}
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Exchange GitHub OIDC for a temporary NuGet key
+        id: login
+        if: ${{ steps.verify.outputs.pending == 'true' }}
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: chinware
+
+      - name: Push only missing packages
+        if: ${{ steps.verify.outputs.pending == 'true' }}
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) { throw 'NuGet OIDC exchange failed.' }
+          $names = @(Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'gallerykit-pending.txt'))
+          if (!$names.Count) { throw 'No verified packages were selected.' }
+          foreach ($name in $names) {
+            $file = Join-Path $env:RUNNER_TEMP "gallerykit-release/$name"
+            dotnet nuget push $file --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+            if ($LASTEXITCODE -ne 0) { throw "Failed to publish $name." }
+          }
+
+      - name: Confirm both packages and their contents
+        timeout-minutes: 20
+        env:
+          CHECK_MODE: confirm
+        run: *verify_packages
