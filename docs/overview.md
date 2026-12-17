@@ -1,0 +1,25 @@
+# AtomUI.GalleryKit 文档
+
+AtomUI.GalleryKit 为 AtomUI 生态产品提供搭建 Gallery 所需的基础库。产品决定展示哪些控件、使用哪些页面和品牌素材，GalleryKit 负责把这些输入组织为可导航、可交互、可查看源码的示例。
+
+> [解决方案](../AtomUI.GalleryKit.slnx)包含 Desktop 运行库、生成器和两个测试工程。Mobile 仍处于设计阶段。构建和本地打包命令见[项目说明](../README.zh-CN.md)。
+
+## 阅读入口
+
+| 想了解的问题 | 入口 |
+| --- | --- |
+| 哪些能力归工具包，哪些留在产品仓？ | [架构设计](architecture/overview.md) |
+| 四个工程分别交付什么？ | [模块总览](modules/overview.md) |
+| 如何隔离桌面工作台和手机预览的依赖？ | [依赖关系与同进程隔离](architecture/dependency-graph.md) |
+| 改名会影响哪些 C#、AXAML 和包引用？ | [包与命名契约](architecture/package-contracts.md) |
+| 为什么桌面卡片能打开抽屉，却找不到对应的代码？ | [桌面源码查询](modules/desktop/source-code.md) |
+| 手机全屏示例、源码面板和系统返回如何协作？ | [移动端示例与详情](modules/mobile/showcase-and-detail.md) |
+| 如何检验工具包能否独立使用？ | [架构验证](architecture/verification.md) |
+| 如何配置 NuGet 的发布身份，或补发缺失的包？ | [NuGet 可信发布](engineering/nuget-trusted-publishing.md) |
+
+## 文档分工
+
+- `architecture/` 维护跨工程的依赖方向、运行链路、包契约和验证条件。
+- [工程流程](engineering/overview.md)维护发布环境、授权边界与制品核验流程。
+- `modules/` 按运行库和源码生成器分别维护输入、输出、失败行为及生命周期。模块首页列出各专题的唯一维护位置。
+- 示例代码、宿主启动、平台签名、安装包和设备验收记录由产品仓维护。本仓的文档只说明这些使用方与基础库之间的契约。
