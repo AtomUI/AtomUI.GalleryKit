@@ -1,33 +1,36 @@
-# AtomUI.GalleryKit
+<p align="center">
+  <img src="resources/gallerykit-banner.png" width="100%" alt="AtomUI.GalleryKit">
+</p>
 
-[简体中文](README.zh-CN.md) · [Architecture](docs/architecture/overview.md) · [Modules](docs/modules/overview.md)
+<p align="center">
+  <a href="build/Versions.props"><img alt="GalleryKit preview" src="https://img.shields.io/badge/GalleryKit-preview-1677ff?style=flat-square"></a>
+  <a href="docs/architecture/package-contracts.md"><img alt=".NET 8, 10 and 11" src="https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-512bd4?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License LGPL-3.0" src="https://img.shields.io/badge/license-LGPL--3.0-087f5b?style=flat-square"></a>
+</p>
 
-Reusable building blocks for product galleries built with AtomUI. Each product owns its application, examples, branding and platform hosts.
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.nuget.md#add-a-showcase-card">Quick start</a> ·
+  <a href="docs/overview.md">Documentation</a> ·
+  <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">Issues</a>
+</p>
 
-| Project | Purpose |
+**AtomUI.GalleryKit** is a toolkit for building interactive component galleries with [AtomUI](https://github.com/AtomUI/AtomUI) and Avalonia. Share the same examples across desktop and browser apps.
+
+## Features
+
+- [Gallery shell](docs/modules/desktop/shell-and-platform.md) with grouped navigation, routing, and a responsive sidebar
+- [Interactive examples](docs/modules/desktop/showcase.md) with adaptive layouts, lazy loading, and zoom
+- [Source viewer](docs/modules/desktop/source-code.md) with AXAML and C# snippets for each example
+- [Semantic part previews](docs/modules/desktop/semantic-parts.md) that highlight individual parts of a running control
+
+## NuGet packages
+
+| Package | Description |
 | --- | --- |
-| [AtomUI.GalleryKit.Desktop](src/AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj) | Navigation, shell, showcase cards, semantic part previews and source display for desktop and browser hosts |
-| [AtomUI.GalleryKit.Desktop.Generator](src/AtomUI.GalleryKit.Desktop.Generator/AtomUI.GalleryKit.Desktop.Generator.csproj) | Roslyn analyzer that generates a static snippet catalog in the consuming project |
+| [`AtomUI.GalleryKit.Desktop`](docs/modules/desktop/overview.md) | Gallery shell, showcase controls, and source viewer |
+| [`AtomUI.GalleryKit.Desktop.Generator`](docs/modules/desktop-generator/overview.md) | Roslyn source generator for example snippets |
 
-## Build
+## License
 
-Use the .NET 11 SDK and .NET 10 runtime for the complete build and tests. The solution only contains libraries and their tests. The [mobile toolkit](docs/modules/mobile/overview.md) is a design proposal.
-
-```sh
-dotnet build AtomUI.GalleryKit.slnx
-pwsh -NoProfile -File scripts/BuildNuGetPackages.ps1 -VerifyCompatibility
-```
-
-The script checks the runtime and generator packages under `.artifacts/Nuget/Release/<version>/` without publishing them. The optional compatibility check runs the same pair against each supported host on .NET 8, 10 and 11. Install those runtimes for that check. Use `-VersionOverride 1.0.0-dev.1` for a candidate without changing the AtomUI baseline.
-
-GalleryKit has its own version. The host selects its AtomUI release. See [build and supported versions](build/Versions.props) and the [package contract](docs/architecture/package-contracts.md). Release restores use the checked-in lock files.
-
-## Integration
-
-Reference the runtime in your product, import `AtomUI.GalleryKit.Desktop` and call `UseGalleryBase` on the AtomUI builder. Use `xmlns:gallery="https://atomui.net/gallery-kit/desktop"` in AXAML. For code display, reference the generator as a private analyzer in the project containing the examples and declare the [source files](docs/modules/desktop-generator/overview.md).
-
-## Release
-
-The [NuGet workflow](.github/workflows/release-nuget-packages.yml) runs manually and defaults to verification only. Publishing from `main` uses the `production` environment and NuGet Trusted Publishing via GitHub OIDC. See the [configuration and retry guide](docs/engineering/nuget-trusted-publishing.md).
-
-See [development and testing](AGENTS.md) and [license](LICENSE).
+[GNU Lesser General Public License v3.0](LICENSE)
