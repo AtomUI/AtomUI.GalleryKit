@@ -1,0 +1,111 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Directory,
+    [Parameter(Mandatory)]$Policy,
+    [Parameter(Mandatory)][ValidateSet('Debug', 'Release')][string]$BuildType
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$runtime = 'AtomUI.GalleryKit.Desktop'
+$generator = "$runtime.Generator"
+$version = $Policy.PackageVersion
+$frameworks = @('net10.0')
+if ($BuildType -eq 'Release') {
+    $frameworks += 'net8.0', 'net11.0'
+}
+
+function Read-PackageText($archive, $name) {
+    $reader = [IO.StreamReader]::new($archive.GetEntry($name).Open())
+    try { $reader.ReadToEnd() } finally { $reader.Dispose() }
+}
+
+function Assert-ReferenceVersions($entry) {
+    # Read the actual assembly references without loading consumer DLLs into the PowerShell process.
+    $stream = $entry.Open()
+    $buffer = [IO.MemoryStream]::new()
+    try {
+        $stream.CopyTo($buffer)
+        $buffer.Position = 0
+        $pe = [System.Reflection.PortableExecutable.PEReader]::new($buffer)
+        try {
+            $metadata = [System.Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($pe)
+            $references = @{}
+            foreach ($handle in $metadata.AssemblyReferences) {
+                $reference = $metadata.GetAssemblyReference($handle)
+                $name = $metadata.GetString($reference.Name)
+                $references[$name] = $reference.Version.ToString()
+                if ($name -like 'AtomUI.*' -and $references[$name] -ne "$($Policy.AtomUIBuildVersion).0") {
+                    throw "$($entry.FullName) references $name $($references[$name]) above or below the compile floor."
+                }
+            }
+            if (!$references['AtomUI.Core'] -or !$references['AtomUI.Desktop.Controls'] -or
+                $references['Avalonia.Base'] -ne "$($Policy.AvaloniaBuildVersion).0") {
+                throw "Unexpected AtomUI or Avalonia references in $($entry.FullName)."
+            }
+        }
+        finally { $pe.Dispose() }
+    }
+    finally {
+        $stream.Dispose()
+        $buffer.Dispose()
+    }
+}
+
+foreach ($id in $runtime, $generator) {
+    $file = Join-Path $Directory "$id.$version.nupkg"
+    $archive = [IO.Compression.ZipFile]::OpenRead($file)
+    try {
+        $required = @("$id.nuspec", 'logo.png', 'LICENSE', 'README.nuget.md')
+        if ($id -eq $runtime) {
+            $required += @($frameworks | ForEach-Object { "lib/$_/$id.dll" })
+            $required += @(
+                "buildTransitive/$id.props", "buildTransitive/$id.targets", "buildTransitive/$id.versions",
+                'contentFiles/any/any/Localization/GalleryShowCaseHeaderLang/en-US.xlf',
+                'contentFiles/any/any/Localization/SemanticPartPreviewLang/en-US.xlf'
+            )
+        }
+        else {
+            $required += "analyzers/dotnet/cs/$id.dll", "build/$id.targets"
+        }
+        # An allowlist also rejects a copied tools directory or a new generic buildTransitive import.
+        $actual = @($archive.Entries.FullName -cnotmatch '^(_rels/\.rels|\[Content_Types\]\.xml|package/services/metadata/core-properties/[^/]+\.psmdcp)$')
+        $diff = Compare-Object $required $actual -CaseSensitive
+        if ($diff) {
+            throw "Incorrect $id package layout: $($diff.InputObject -join ', ')"
+        }
+        [xml]$spec = Read-PackageText $archive "$id.nuspec"
+        $metadata = $spec.package.metadata
+        if ($metadata.id -cne $id -or $metadata.version -cne $version) {
+            throw "Unexpected package identity in $file."
+        }
+        $groups = @($metadata.SelectNodes("*[local-name()='dependencies']/*[local-name()='group']"))
+        if ($id -eq $runtime) {
+            if ($groups.Count -ne $frameworks.Count -or (Compare-Object $frameworks $groups.targetFramework)) {
+                throw "Incorrect dependency groups in $file."
+            }
+            foreach ($group in $groups) {
+                $upstream = @($group.dependency | Where-Object { $_.id -like 'AtomUI.*' })
+                $avalonia = @($group.dependency | Where-Object id -eq 'Avalonia')
+                if ($upstream.Count -ne 1 -or $upstream[0].id -cne 'AtomUI.Desktop.Controls' -or
+                    $upstream[0].version.Replace(' ', '') -ne $Policy.AtomUICompatibilityRange -or
+                    $avalonia.Count -ne 1 -or $avalonia[0].version -ne $Policy.AvaloniaBuildVersion) {
+                    throw "Incorrect upstream dependencies for $($group.targetFramework)."
+                }
+                Assert-ReferenceVersions $archive.GetEntry("lib/$($group.targetFramework)/$id.dll")
+            }
+            $versions = (Read-PackageText $archive "buildTransitive/$id.versions").Trim() -split '\r?\n'
+            if (($versions -join ';') -ne $Policy.AtomUICompatibleVersions) {
+                throw 'The package must validate the same AtomUI versions that the build tests.'
+            }
+            if ((Read-PackageText $archive "buildTransitive/$id.targets") -match 'AtomUIRegistrationToolCandidate|AtomUI\.Generator\.(props|targets)') {
+                throw 'The runtime package must not inject a second AtomUI toolchain.'
+            }
+        }
+        elseif ($metadata.SelectSingleNode(".//*[local-name()='dependency']")) {
+            throw 'The snippet generator must not bring runtime dependencies.'
+        }
+        Write-Host "Verified $file SHA256=$((Get-FileHash $file -Algorithm SHA256).Hash)"
+    }
+    finally { $archive.Dispose() }
+}
