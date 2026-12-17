@@ -37,6 +37,8 @@ jobs:
       manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
     env:
       BUILD_TYPE: ${{ inputs.BuildType }}
+      # SDK patches change the implicit ILLink.Tasks versions in the Release lock file.
+      PACK_SDK: '11.0.100'
     steps:
       - name: Validate publication source
         if: ${{ inputs.PublishToNuget }}
@@ -61,14 +63,20 @@ jobs:
 
       - name: Install SDK and compatibility runtimes
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/gallerykit-dotnet
         with:
           dotnet-version: |
             8.0.x
             10.0.x
-            11.0.x
+            ${{ env.PACK_SDK }}
 
       - name: Build, inspect and consume the same package pair
         run: |
+          $sdk = dotnet --version
+          if ($LASTEXITCODE -ne 0 -or $sdk -ne $env:PACK_SDK) {
+            throw "Expected .NET SDK $env:PACK_SDK for packaging, got '$sdk'."
+          }
           ./scripts/BuildNuGetPackages.ps1 -BuildType $env:BUILD_TYPE -VerifyCompatibility
 
       - name: Run both module test projects

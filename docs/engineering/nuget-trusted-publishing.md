@@ -35,6 +35,8 @@
 
 ### 构建产物
 
+构建任务在独立目录安装 SDK，并在打包前检查实际选用的版本是否与工作流中的 `PACK_SDK` 一致。SDK 补丁升级可能改变隐式依赖 `Microsoft.NET.ILLink.Tasks` 的版本，导致锁定还原报 `NU1004`。升级时用目标 SDK 按[升级流程](../architecture/package-contracts.md#升级流程)复核 Release 锁文件，再用只构建演练验证。日常开发仍沿用仓库根目录的 `global.json`。
+
 [打包脚本](../../scripts/BuildNuGetPackages.ps1)执行包结构、程序集引用检查和隔离消费验证。两个库级测试工程随后分别运行。构建成功后，`GalleryKit-NuGet-<构建尝试号>` 包含两个 `.nupkg` 和 `release-manifest.json`。清单保存仓库、提交、运行 ID、构建尝试号、配置、版本、包 ID、文件名及 SHA-256。清单自身的 SHA-256 和 artifact ID 通过构建 Job 输出传递。
 
 演练时核对两个文件的版本、源提交和摘要，并确认发布 Job 被跳过。候选包构建成功只能证明构建阶段通过，OIDC 信任策略需要在首次真实发布时验证。
