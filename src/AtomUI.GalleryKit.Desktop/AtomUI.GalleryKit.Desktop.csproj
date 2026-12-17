@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- Package-wide compiler severity also covers source-generator diagnostics on external AXAML. -->
+        <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN041;ATOMUIGEN042;ATOMUIGEN043;ATOMUIGEN044;ATOMUIGEN045;ATOMUIGEN047</WarningsAsErrors>
+        <TargetFrameworks>$(AtomUITargetFrameworks)</TargetFrameworks>
+        <IsPackable>true</IsPackable>
+        <RootNamespace>AtomUI.GalleryKit.Desktop</RootNamespace>
+        <AtomUIGenerateControlThemeAssetResources>true</AtomUIGenerateControlThemeAssetResources>
+        <Description>Reusable navigation, showcase controls and code preview for AtomUI desktop and browser galleries.</Description>
+        <AtomUIRegistrationPackageId>$(AssemblyName)</AtomUIRegistrationPackageId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="AtomUI.GalleryKit.Desktop.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" />
+        <PackageReference Include="Avalonia.AvaloniaEdit" />
+        <PackageReference Include="AvaloniaEdit.TextMate" />
+        <PackageReference Include="ReactiveUI.Avalonia" />
+        <PackageReference Include="TextMateSharp.Grammars" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AtomUI.Desktop.Controls" />
+        <PackageReference Include="AtomUI.Generator" OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
+</Project>
