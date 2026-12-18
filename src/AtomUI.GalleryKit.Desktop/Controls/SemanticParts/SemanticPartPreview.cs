@@ -286,7 +286,7 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
         _codeViewer ??= new GalleryCodeViewer
         {
             Language = "xml",
-            IsShowLineNumbers = false
+            IsLineNumberColumnVisible = false
         };
         _codeViewer.CodeText = code;
         _infoView ??= new SemanticPartPreviewInfoControl();
