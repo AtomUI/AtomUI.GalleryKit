@@ -82,8 +82,8 @@ public class GalleryWorkspaceViewModelAppearanceTests
         var config = new ThemeConfigBuilder()
                      .WithAppearance(ThemeAppearance.Light)
                      .WithDensity(DesignDensity.Default)
-                     .WithToken(nameof(SharedTokenKind.EnableMotion), "true")
-                     .WithToken(nameof(SharedTokenKind.EnableInteractionEffect), "true")
+                     .WithToken(nameof(SharedTokenKey.EnableMotion), "true")
+                     .WithToken(nameof(SharedTokenKey.EnableInteractionEffect), "true")
                      .Build();
         await manager.ApplyThemeAsync(
             new ThemeRequest(

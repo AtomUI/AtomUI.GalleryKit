@@ -134,7 +134,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
                                          sidebarNav,
                                          sidebarHost?.SidebarHeaderAction)
         };
-        BindToken(sidebar, Border.BackgroundProperty, SharedTokenKind.ColorBgContainer);
+        BindToken(sidebar, Border.BackgroundProperty, SharedTokenKey.ColorBgContainer);
         if (sidebarNav is not null)
         {
             BindSidebarWidth(sidebar, sidebarNav, configuration.Shell.SidebarWidth);
@@ -162,7 +162,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         {
             Child = content
         };
-        BindToken(ContentHost, Border.BackgroundProperty, SharedTokenKind.ColorBgLayout);
+        BindToken(ContentHost, Border.BackgroundProperty, SharedTokenKey.ColorBgLayout);
         Grid.SetColumn(ContentHost, 2);
 
         _navigationSeparator = new Border
@@ -171,7 +171,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
             Width            = 1,
             IsHitTestVisible = false
         };
-        BindToken(_navigationSeparator, Border.BackgroundProperty, SharedTokenKind.ColorBorderSecondary);
+        BindToken(_navigationSeparator, Border.BackgroundProperty, SharedTokenKey.ColorBorderSecondary);
         Grid.SetColumn(_navigationSeparator, 1);
 
         var rootLayout = new Grid
@@ -187,7 +187,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
                 ContentHost
             }
         };
-        BindToken(rootLayout, Panel.BackgroundProperty, SharedTokenKind.ColorBgContainer);
+        BindToken(rootLayout, Panel.BackgroundProperty, SharedTokenKey.ColorBgContainer);
 
         var codeDrawerHost = new GalleryShowCaseCodeDrawerHost(configuration)
         {
@@ -328,7 +328,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         }
         else
         {
-            BindToken(this, CollapsedSidebarHeaderSpacingProperty, SharedTokenKind.UniformlyMarginXXS);
+            BindToken(this, CollapsedSidebarHeaderSpacingProperty, SharedTokenKey.UniformlyMarginXXS);
         }
 
         void UpdatePresentation()
@@ -383,11 +383,11 @@ public sealed class GalleryShellView : UserControl, IDisposable
         _sidebarBindings.Add(TokenResourceBinder.CreateControlTokenBinding(sidebarNav,
                                                                            this,
                                                                            CollapsedSidebarWidthProperty,
-                                                                           SideNavTokenKind.InlineCollapsedWidth));
+                                                                           SideNavTokenKey.InlineCollapsedWidth));
         _sidebarBindings.Add(TokenResourceBinder.CreateControlTokenBinding(sidebarNav,
                                                                            this,
                                                                            SidebarWidthMotionDurationProperty,
-                                                                           SharedTokenKind.MotionDurationMid));
+                                                                           SharedTokenKey.MotionDurationMid));
 
         var width = sidebarNav.GetObservable(DesktopSideNav.IsCollapsedProperty)
                               .CombineLatest(this.GetObservable(CollapsedSidebarWidthProperty),
@@ -545,7 +545,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         };
         if (branding.Logo is null)
         {
-            BindToken(content, TextBlock.FontSizeProperty, SharedTokenKind.FontSizeHeading4);
+            BindToken(content, TextBlock.FontSizeProperty, SharedTokenKey.FontSizeHeading4);
         }
         return content;
     }
@@ -596,11 +596,11 @@ public sealed class GalleryShellView : UserControl, IDisposable
         };
         // This footer is built outside a ControlTemplate, so its resource bindings belong to the shell.
         _themeBindings.Add(TokenResourceBinder.CreateGlobalTokenBinding(
-            footer, Border.BorderThicknessProperty, SharedTokenKind.LineWidth,
+            footer, Border.BorderThicknessProperty, SharedTokenKey.LineWidth,
             converter: static value => value is double width
                 ? new Thickness(0, width, 0, 0)
                 : AvaloniaProperty.UnsetValue));
-        BindToken(footer, Border.BorderBrushProperty, SharedTokenKind.ColorBorderSecondary);
+        BindToken(footer, Border.BorderBrushProperty, SharedTokenKey.ColorBorderSecondary);
         return footer;
     }
 
@@ -628,7 +628,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         };
     }
 
-    private void BindToken(AvaloniaObject target, AvaloniaProperty property, SharedTokenKind tokenKind)
+    private void BindToken(AvaloniaObject target, AvaloniaProperty property, SharedTokenKey tokenKind)
     {
         // Shell nodes are constructed in code and have no ControlTemplate/ControlTheme target.
         _themeBindings.Add(TokenResourceBinder.CreateGlobalTokenBinding(target, property, tokenKind));

@@ -211,7 +211,7 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
     /// <summary>
     /// Gets whether the current design language accepts a replaceable brand color.
     /// </summary>
-    public bool CanChooseBrandColor => IsAdjustable(nameof(SharedTokenKind.ColorPrimary));
+    public bool CanChooseBrandColor => IsAdjustable(nameof(SharedTokenKey.ColorPrimary));
 
     /// <summary>
     /// Gets the brand color remembered for the current design language, or <see langword="null" /> when the theme's own
@@ -640,10 +640,10 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
         {
             selection = selection.WithDensity(DesignDensity.Compact);
         }
-        if (info?.AdjustableSeeds.Contains(nameof(SharedTokenKind.ColorPrimary)) == true &&
+        if (info?.AdjustableSeeds.Contains(nameof(SharedTokenKey.ColorPrimary)) == true &&
             _brandByLanguage.GetValueOrDefault(key) is { } brand)
         {
-            selection = selection.WithSeed(nameof(SharedTokenKind.ColorPrimary), FormatColor(brand));
+            selection = selection.WithSeed(nameof(SharedTokenKey.ColorPrimary), FormatColor(brand));
         }
         if (info?.AdjustableSeeds.Contains(NeutralSeedName) == true &&
             _neutralByLanguage.GetValueOrDefault(key) is { } neutral)
@@ -654,11 +654,11 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
         // Only an explicit user choice overrides the theme's own declarations.
         if (_motionTouched)
         {
-            selection = selection.WithSeed(nameof(SharedTokenKind.EnableMotion), _isMotionEnabled ? "true" : "false");
+            selection = selection.WithSeed(nameof(SharedTokenKey.EnableMotion), _isMotionEnabled ? "true" : "false");
         }
         if (_waveSpiritTouched)
         {
-            selection = selection.WithSeed(nameof(SharedTokenKind.EnableInteractionEffect), _isWaveSpiritEnabled ? "true" : "false");
+            selection = selection.WithSeed(nameof(SharedTokenKey.EnableInteractionEffect), _isWaveSpiritEnabled ? "true" : "false");
         }
 
         var result = await _themeManager.ApplyAsync(selection);
@@ -816,8 +816,8 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
         }
 
         // The resolved resources include design-language defaults that the selection did not override.
-        _isMotionEnabled = ReadBooleanToken(config, SharedTokenKind.EnableMotion);
-        _isWaveSpiritEnabled = _isMotionEnabled && ReadBooleanToken(config, SharedTokenKind.EnableInteractionEffect);
+        _isMotionEnabled = ReadBooleanToken(config, SharedTokenKey.EnableMotion);
+        _isWaveSpiritEnabled = _isMotionEnabled && ReadBooleanToken(config, SharedTokenKey.EnableInteractionEffect);
     }
 
     private void SetAppearanceModeState(ThemePreference appearanceMode)
@@ -862,7 +862,7 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
             : Array.AsReadOnly(themes.ToArray());
     }
 
-    private static bool ReadBooleanToken(ThemeConfig? config, SharedTokenKind token)
+    private static bool ReadBooleanToken(ThemeConfig? config, SharedTokenKey token)
     {
         // The workspace has no control owner. Read the current application value, then release the subscription.
         if (Application.Current is not null)

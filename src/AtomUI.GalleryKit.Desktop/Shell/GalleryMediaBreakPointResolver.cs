@@ -11,12 +11,12 @@ internal sealed class GalleryMediaBreakPointResolver : IDisposable
 {
     private static readonly (object Key, MediaBreakPoint BreakPoint)[] s_thresholds =
     [
-        (SharedTokenKind.ScreenXXXLMin, MediaBreakPoint.ExtraExtraExtraLarge),
-        (SharedTokenKind.ScreenXXLMin, MediaBreakPoint.ExtraExtraLarge),
-        (SharedTokenKind.ScreenXLMin, MediaBreakPoint.ExtraLarge),
-        (SharedTokenKind.ScreenLGMin, MediaBreakPoint.Large),
-        (SharedTokenKind.ScreenMDMin, MediaBreakPoint.Medium),
-        (SharedTokenKind.ScreenSMMin, MediaBreakPoint.Small)
+        (SharedTokenKey.ScreenXXXLMin, MediaBreakPoint.ExtraExtraExtraLarge),
+        (SharedTokenKey.ScreenXXLMin, MediaBreakPoint.ExtraExtraLarge),
+        (SharedTokenKey.ScreenXLMin, MediaBreakPoint.ExtraLarge),
+        (SharedTokenKey.ScreenLGMin, MediaBreakPoint.Large),
+        (SharedTokenKey.ScreenMDMin, MediaBreakPoint.Medium),
+        (SharedTokenKey.ScreenSMMin, MediaBreakPoint.Small)
     ];
 
     private readonly Action _changed;
