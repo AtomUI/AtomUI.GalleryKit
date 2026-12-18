@@ -15,7 +15,7 @@ namespace AtomUI.GalleryKit.Desktop.Navigation;
 /// </summary>
 public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel, IDisposable
 {
-    private readonly GalleryBaseConfiguration _configuration;
+    private readonly GalleryKitConfiguration _configuration;
     private readonly HashSet<EntityKey>       _routeNodeKeys;
     private readonly Lazy<ReactiveCommand<EntityKey, Unit>> _navigateToCommand;
     private readonly Lazy<ReactiveCommand<TimeSpan, Unit>> _testNavigatePagesCommand;
@@ -85,7 +85,7 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
     /// <param name="configuration">
     /// The Gallery configuration that supplies the navigation tree, the routes and the default route.
     /// </param>
-    public GalleryNavigationViewModel(IScreen hostScreen, GalleryBaseConfiguration configuration)
+    public GalleryNavigationViewModel(IScreen hostScreen, GalleryKitConfiguration configuration)
     {
         HostScreen      = hostScreen;
         _configuration  = configuration;

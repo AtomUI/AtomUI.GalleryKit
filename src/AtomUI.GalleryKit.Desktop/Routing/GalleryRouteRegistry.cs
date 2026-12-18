@@ -6,7 +6,7 @@ namespace AtomUI.GalleryKit.Desktop.Routing;
 
 /// <summary>
 /// The table of Gallery routes: one descriptor per route key, kept in registration order. Host modules fill it
-/// with <c>Map</c> while the options are built. The registry that <see cref="GalleryBaseConfiguration" /> exposes
+/// with <c>Map</c> while the options are built. The registry that <see cref="GalleryKitConfiguration" /> exposes
 /// is a read-only snapshot in which every <c>Map</c> call throws <see cref="GalleryConfigurationException" />.
 /// </summary>
 public sealed class GalleryRouteRegistry

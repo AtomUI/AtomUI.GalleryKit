@@ -29,7 +29,6 @@ internal sealed class GenericGalleryShowCaseHeaderTokenRule : IControlTokenRule<
         token.MetadataPadding           = new Thickness(global.SizeUnit * 4, global.SizeUnit * 2);
         token.MetadataCornerRadius      = global.BorderRadiusLG;
         token.MetadataMinHeight         = global.SizeUnit * 12;
-        token.MetadataItemSpacing       = global.SizeUnit * 12;
         token.MetadataLineSpacing       = global.SizeUnit * 2;
         token.MetadataPairSpacing       = global.SizeUnit * 2 + 2;
         token.MetadataLabelWidth        = global.SizeUnit * 21;

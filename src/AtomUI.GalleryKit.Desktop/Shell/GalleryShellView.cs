@@ -109,14 +109,14 @@ public sealed class GalleryShellView : UserControl, IDisposable
     /// <param name="router">
     /// The routing state whose current view <see cref="RoutedViewHost" /> displays.
     /// </param>
-    public GalleryShellView(GalleryBaseConfiguration configuration,
+    public GalleryShellView(GalleryKitConfiguration configuration,
                             Control navigationView,
                             RoutingState router)
         : this(configuration, navigationView, router, false)
     {
     }
 
-    internal GalleryShellView(GalleryBaseConfiguration configuration,
+    internal GalleryShellView(GalleryKitConfiguration configuration,
                               Control navigationView,
                               RoutingState router,
                               bool enableContentMediaBreakpoints)
@@ -244,7 +244,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         base.OnDetachedFromVisualTree(e);
     }
 
-    private Grid CreateSidebar(GalleryBaseConfiguration configuration,
+    private Grid CreateSidebar(GalleryKitConfiguration configuration,
                                Control navigationView,
                                DesktopSideNav? sidebarNav,
                                Control? sidebarHeaderAction)
@@ -550,7 +550,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         return content;
     }
 
-    private Border? CreateSidebarFooter(GalleryBaseConfiguration configuration)
+    private Border? CreateSidebarFooter(GalleryKitConfiguration configuration)
     {
         if (configuration.Branding.Links.Count == 0 &&
             string.IsNullOrWhiteSpace(configuration.Branding.VersionText) &&

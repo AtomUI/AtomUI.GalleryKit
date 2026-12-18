@@ -60,12 +60,6 @@ public sealed partial class GalleryShowCaseHeaderToken : AbstractControlDesignTo
     /// </summary>
     public partial double MetadataMinHeight { get; set; }
     /// <summary>
-    /// Reserved for the horizontal metadata layout. The current vertical layout has no consumer for the value, so
-    /// it has no visible effect.
-    /// </summary>
-    [ReservedToken("Retained for compatibility with horizontal metadata layouts; the current vertical metadata layout has no consumer.")]
-    public partial double MetadataItemSpacing { get; set; }
-    /// <summary>
     /// Vertical gap between the metadata rows in the metadata card of the showcase header.
     /// </summary>
     public partial double MetadataLineSpacing { get; set; }

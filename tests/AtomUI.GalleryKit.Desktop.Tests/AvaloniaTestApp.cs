@@ -24,7 +24,7 @@ public static class TestAppBuilder
                          {
                              builder.UseDesktopControls();
                              builder.UseAntDesign(static language => language.AddDesktopControls());
-                             builder.UseGalleryBase();
+                             builder.UseGalleryKit();
                              builder.UseLanguages(
                                  LanguageTags.EnUS,
                                  [LanguageTags.EnUS, LanguageTags.ZhCN, LanguageTags.ZhTW]);

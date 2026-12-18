@@ -65,9 +65,9 @@ public class GalleryWorkspaceViewModelAppearanceTests
         await RestoreDefaultThemeAsync(manager);
     }
 
-    private static GalleryBaseConfiguration CreateNavigationConfiguration()
+    private static GalleryKitConfiguration CreateNavigationConfiguration()
     {
-        var options = new GalleryBaseOptions();
+        var options = new GalleryKitOptions();
         options.Navigation.DefaultRoute = "Overview";
         options.Navigation.AddPage("Overview", "Overview");
         options.Routes.Map(

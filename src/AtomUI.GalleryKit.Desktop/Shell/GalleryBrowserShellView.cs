@@ -62,8 +62,8 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
     /// <param name="navigationViewFactory">
     /// Creates the navigation view of the sidebar for the workspace view model.
     /// </param>
-    protected GalleryBrowserShellView(GalleryBaseConfiguration configuration,
-                                      Func<GalleryBaseConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
+    protected GalleryBrowserShellView(GalleryKitConfiguration configuration,
+                                      Func<GalleryKitConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
                                       Func<GalleryWorkspaceViewModel, Control> navigationViewFactory)
         : this(configuration, workspaceFactory, navigationViewFactory, null)
     {
@@ -84,8 +84,8 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
     /// <param name="toolbarFactory">
     /// Creates an optional toolbar that uses the same workspace.
     /// </param>
-    protected GalleryBrowserShellView(GalleryBaseConfiguration configuration,
-                                      Func<GalleryBaseConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
+    protected GalleryBrowserShellView(GalleryKitConfiguration configuration,
+                                      Func<GalleryKitConfiguration, GalleryWorkspaceViewModel> workspaceFactory,
                                       Func<GalleryWorkspaceViewModel, Control> navigationViewFactory,
                                       Func<GalleryWorkspaceViewModel, Control>? toolbarFactory)
     {

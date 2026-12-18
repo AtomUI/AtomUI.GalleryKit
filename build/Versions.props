@@ -1,11 +1,11 @@
 <Project>
     <PropertyGroup>
-        <GalleryKitVersion>1.0.0-preview.1</GalleryKitVersion>
-        <AtomUIBuildVersion>6.3.4</AtomUIBuildVersion>
-        <AtomUIMaxVersion>6.3.5</AtomUIMaxVersion>
-        <AtomUICompatibilityRange>[$(AtomUIBuildVersion),$(AtomUIMaxVersion)]</AtomUICompatibilityRange>
+        <GalleryKitVersion>6.4.0-preview.4</GalleryKitVersion>
+        <AtomUIBuildVersion>6.4.0-preview.1</AtomUIBuildVersion>
+        <AtomUIMaxVersion>$(AtomUIBuildVersion)</AtomUIMaxVersion>
+        <AtomUICompatibilityRange>[$(AtomUIBuildVersion)]</AtomUICompatibilityRange>
         <!-- Only versions exercised against the same runtime binary are admitted by the package. -->
-        <AtomUICompatibleVersions>$(AtomUIBuildVersion);$(AtomUIMaxVersion)</AtomUICompatibleVersions>
+        <AtomUICompatibleVersions>$(AtomUIBuildVersion)</AtomUICompatibleVersions>
         <AvaloniaBuildVersion>12.2.1</AvaloniaBuildVersion>
     </PropertyGroup>
 </Project>

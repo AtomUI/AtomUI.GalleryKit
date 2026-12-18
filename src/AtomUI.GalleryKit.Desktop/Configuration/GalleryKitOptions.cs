@@ -7,15 +7,14 @@ using Avalonia;
 namespace AtomUI.GalleryKit.Desktop.Configuration;
 
 /// <summary>
-/// The options of a Gallery application. A <see cref="GalleryBaseConfiguration" /> is built from them, and
-/// the Gallery controls read that configuration, not the options.
+/// Configures the gallery shell, navigation, routes and showcase controls.
 /// </summary>
 /// <remarks>
-/// <c>UseGalleryBase</c> creates the options, passes them to its callback and registers the built
-/// configuration when the package is committed. An application that assembles the configuration itself
-/// calls <see cref="BuildConfiguration" />.
+/// <see cref="ThemeManagerBuilderExtensions.UseGalleryKit" /> passes these options to the configuration
+/// callback and registers the validated snapshot when the package is committed. Call
+/// <see cref="BuildConfiguration" /> to create a standalone snapshot.
 /// </remarks>
-public sealed class GalleryBaseOptions
+public sealed class GalleryKitOptions
 {
     /// <summary>
     /// The brand block in the sidebar header and the links and version tag in the sidebar footer.
@@ -55,7 +54,7 @@ public sealed class GalleryBaseOptions
     public GalleryShowCaseZoomOptions ShowCaseZoom { get; } = new();
 
     /// <summary>
-    /// Validates every option group and builds the <see cref="GalleryBaseConfiguration" /> from them.
+    /// Validates every option group and builds the <see cref="GalleryKitConfiguration" /> from them.
     /// </summary>
     /// <returns>
     /// The configuration that the Gallery controls read at run time. It is a snapshot: entries added to
@@ -64,9 +63,9 @@ public sealed class GalleryBaseOptions
     /// <exception cref="GalleryConfigurationException">
     /// An option value is invalid or the default route is not one of the built navigation nodes.
     /// </exception>
-    public GalleryBaseConfiguration BuildConfiguration()
+    public GalleryKitConfiguration BuildConfiguration()
     {
-        return GalleryBaseConfiguration.Create(this);
+        return GalleryKitConfiguration.Create(this);
     }
 }
 
@@ -145,37 +144,29 @@ public sealed class GalleryShellOptions
     public double? CollapsedSidebarHeaderSpacing { get; set; }
 
     /// <summary>
-    /// The size at which the desktop window is expected to open, in device-independent units.
+    /// The initial window size applied by the desktop host, in device-independent units.
     /// It must be at least as large as <see cref="MinDesktopWindowSize" /> in both dimensions.
-    /// The Gallery base library does not act on this value; it only validates it.
     /// </summary>
     public Size InitialDesktopWindowSize { get; set; } = new(1300, 900);
 
     /// <summary>
-    /// The smallest size, in device-independent units, at which the desktop window is expected to be
-    /// resizable. It must not exceed <see cref="InitialDesktopWindowSize" /> in either dimension.
-    /// The Gallery base library does not act on this value; it only validates it.
+    /// The minimum window size applied by the desktop host, in device-independent units.
+    /// It must not exceed <see cref="InitialDesktopWindowSize" /> in either dimension.
     /// </summary>
     public Size MinDesktopWindowSize { get; set; } = new(1040, 720);
 
     /// <summary>
-    /// Whether the Gallery application shows its theme menu. The Gallery base library does not act on this value;
-    /// it only forwards it to <see cref="GalleryShellConfiguration" />, where an application that shows a theme
-    /// menu reads it.
+    /// Whether the host displays the theme menu.
     /// </summary>
     public bool IsThemeMenuEnabled { get; set; } = true;
 
     /// <summary>
-    /// Whether the Gallery application shows its language menu. The Gallery base library does not act on this
-    /// value; it only forwards it to <see cref="GalleryShellConfiguration" />, where an application that shows a
-    /// language menu reads it.
+    /// Whether the host displays the language menu.
     /// </summary>
     public bool IsLanguageMenuEnabled { get; set; } = true;
 
     /// <summary>
-    /// Whether the Gallery application shows its menu of window options. The Gallery base library does not
-    /// act on this value; it only forwards it to <see cref="GalleryShellConfiguration" />, where an application
-    /// that shows such a menu reads it.
+    /// Whether the host displays the window options menu.
     /// </summary>
     public bool IsWindowOptionsMenuEnabled { get; set; } = true;
 
@@ -205,14 +196,12 @@ public sealed class GalleryPlatformOptions
     public bool EnableBrowserMediaBreakpoints { get; set; } = true;
 
     /// <summary>
-    /// Whether a desktop host writes a crash log for the Gallery application. The Gallery base library does not
-    /// act on this value; it only forwards it to <see cref="GalleryPlatformConfiguration" />.
+    /// Whether the desktop host writes a crash log.
     /// </summary>
     public bool EnableDesktopCrashLog { get; set; } = true;
 
     /// <summary>
-    /// The name of the directory that holds the desktop crash log. It must be a single directory name: not empty
-    /// and without a path separator. The Gallery base library does not act on this value; it only validates it.
+    /// The directory name for desktop crash logs. It must be nonempty and contain no path separators.
     /// </summary>
     public string CrashLogDirectoryName { get; set; } = "Gallery";
 }

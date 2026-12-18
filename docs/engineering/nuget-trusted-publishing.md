@@ -22,12 +22,12 @@
 
 ## 构建演练与正式发布
 
-在 [Actions](https://github.com/AtomUI/AtomUI.GalleryKit/actions/workflows/release-nuget-packages.yml) 选择 **GalleryKit NuGet Packages Release**。正式发布前先完成一次只构建演练。
+在 [Actions](https://github.com/AtomUI/AtomUI.GalleryKit/actions/workflows/release-nuget-packages.yml) 选择 **GalleryKit NuGet Packages Release**。先在 `release/6.0` 上构建并验证候选版本，记录产物清单中的提交 SHA。正式发布前，核对 `main` 指向该提交。若提交不同，先确认差异并按授权同步分支。
 
 | 参数 | 只构建演练 | 正式发布 |
 | --- | --- | --- |
-| Run workflow 分支 | 建议使用 `main` | 仅 `main` |
-| `TargetRef` | 可指定分支、标签或提交 | `main` 或本次运行的完整提交 SHA |
+| Run workflow 分支 | 日常验证使用 `release/6.0` | 仅 `main` |
+| `TargetRef` | 默认 `release/6.0`，可指定分支、标签或提交 | 显式填写 `main` 或本次运行的完整提交 SHA |
 | `BuildType` | 默认 `Release`，也可选择 `Debug` | 仅 `Release` |
 | `PublishToNuget` | `false` | 经授权后选择 `true` |
 

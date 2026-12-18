@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       TargetRef:
-        description: Branch, tag or commit for validation. Publishing uses the dispatch commit on main.
+        description: Branch, tag or commit for validation. For publication, enter main or its dispatch SHA.
         type: string
         required: true
-        default: main
+        default: release/6.0
       BuildType:
         description: Build configuration
         type: choice

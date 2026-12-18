@@ -1,6 +1,6 @@
 # GalleryKit 与产品 Gallery 的 AtomUI 版本策略
 
-2026-12-16 · 设计提案，待评审。适用于 Desktop 运行库、示例源码生成器和使用它们的产品。当前工程仍按 AtomUI 6.3.5 精确依赖打包。本文提出下一步改造，不代表已切换依赖或发包。
+2026-12-16 · 设计提案，待评审。适用于 Desktop 运行库、示例源码生成器和使用它们的产品。以下调查记录以提案当日的工程为准。现行约定见[包与命名契约](../../architecture/package-contracts.md)。
 
 ## 1. 决策
 
@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | GalleryKit Desktop | [版本声明](../../../build/Versions.props)、[中央包版本](../../../Directory.Packages.props)和[包元数据](../../../build/PackageMetadata.props)共用 `AtomUIVersion`。现有运行包要求 `AtomUI.Desktop.Controls [6.3.5]`，Avalonia 最低为 `12.2.1` | 只改 `PackageVersion` 不改变编译引用、程序集引用或随包工具 |
 | AtomUI Gallery | `controlgallery/AtomUIGallery/AtomUIGallery.csproj` 直接引用源码控件、生成器、旧基础库和三套设计语言 | 要验证工作区中的控件。即使标称版本与已发包相同，也要保证源码和工具来源一致 |
-| MachGrid Gallery | `build/Version.props` 声明产品 `1.0.0`、AtomUI `6.3.0`、Avalonia `12.1.6`。内容工程引用 MachGrid 和三套取值工程，同时直接引用 Desktop、旧 GalleryBase 和通用生成器 | 已有还原记录解析为 `6.3.0`。普通版本写法只表示下限，不能单靠中央版本文件证明精确锁定 |
+| MachGrid Gallery | `build/Version.props` 声明产品 `1.0.0`、AtomUI `6.3.0`、Avalonia `12.1.6`。内容工程引用 MachGrid 和三套取值工程，同时直接引用 Desktop、原有展示库和通用生成器 | 已有还原记录解析为 `6.3.0`。普通版本写法只表示下限，不能单靠中央版本文件证明精确锁定 |
 | Mobile 桌面工作台 | 已有还原记录为 AtomUI `6.3.2`、Avalonia `12.2.0` | 外壳也是 Desktop 工具包的消费方。手机运行库将来按移动控件定义自己的范围 |
 
 项目属性、NuGet 约束和最终解析值是三件事。`6.3.0` 表示最低版本，`[6.3.0]` 表示精确版本。直接依赖有可能覆盖传递约束并产生降级或越界诊断。因此，曾描述的“精确依赖”是包的兼容要求，不等于 NuGet 一定阻止宿主选中其他版本。参见 [NuGet 版本范围](https://learn.microsoft.com/en-us/nuget/concepts/package-versioning)、[依赖解析](https://learn.microsoft.com/en-us/nuget/concepts/dependency-resolution)及 [NU1608](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu1608)。
@@ -47,7 +47,7 @@
 | `AtomUIVersion`、`AvaloniaVersion` | 各产品仓 | 该产品这次构建要演示的精确组合 |
 | 产品自身版本，如 `AtomUIMachGridVersion` | 各产品仓 | 产品的身份与升级节奏，不能从 GalleryKit 版本推导 |
 
-建议 GalleryKit 使用独立的语义化版本。前期可使用 `1.0.0-preview.1` 一类候选编号，具体首版号单独确定。若旧编号已对外分发，先核对升级顺序，避免让直接使用者被动降级。工具包修复可以独立发补丁。移除已承诺的宿主版本、提高公开最低门槛或移除旧 XAML 地址按破坏性变化评审。
+建议 GalleryKit 使用独立的语义化版本。前期可使用 `1.0.0-preview.1` 一类候选编号，具体首版号单独确定。若旧编号已对外分发，先核对升级顺序，避免让直接使用者被动降级。工具包修复可以独立发补丁。移除已承诺的宿主版本、提高公开最低门槛或更换公开 XAML 命名空间按破坏性变化评审。
 
 ### 第一组候选
 
@@ -122,19 +122,17 @@
 ### AtomUI 官方 Gallery
 
 - **源码开发。** 继续以 `ProjectReference` 引用当前仓库的控件、取值包和通用生成器。GalleryKit 作为外部工具包，由源码工程满足其上游依赖。确认 NuGet 依赖图中同名 AtomUI 项目解析为预期的项目节点，未额外引入发布版通用工具、资源或同名 DLL。若不能满足，阻止切换并按下述候选包路径验证。
-- **正式预览。** 先从目标提交打出 AtomUI 产品候选包和匹配工具，再由 GalleryKit 消费并验收，最后由产品 Gallery 消费这两套明确编号的制品。无需等 GalleryKit 构建完成才能先打出 AtomUI 产品包。原仓接管期间旧 GalleryBase 的发包仍由原入口负责。
+- **正式预览。** 先从目标提交打出 AtomUI 产品候选包和匹配工具，再由 GalleryKit 消费并验收，最后由产品 Gallery 消费这两套明确编号的制品。无需等 GalleryKit 构建完成才能先打出 AtomUI 产品包。
 - **同号 API 变化。** 本次核对发现发布基线的 `NavNode.Children` 可写，当前源码将其改为只读视图，插入动作使用 `Entries.Add`。现有 GalleryKit 仍调用 `Children.Add`。即便版本号都显示 6.3.5，也必须核对成员签名，并执行一次带子页面的导航构建。当前源码没有通过本次正式包试验获得兼容结论。
-- **源码跑在发布版之前。** 为破坏性修改产生可区分的上游候选版本，再按需生成匹配的 GalleryKit 候选。源码调试仍可沿用原工程，直至新包验证完成。不要复用已发布版本的缓存内容冒充源码。
-- **解除旧引用。** 一次性替换旧运行库和旧示例生成器引用、using、直接的 AXAML 类型路径及资源模块名。确保新旧运行库不在同一应用内同时注册。主库发布工具、原 Gallery 和本项目之间不得形成构建循环。
+- **源码跑在发布版之前。** 为破坏性修改产生可区分的上游候选版本，再按需生成匹配的 GalleryKit 候选。不要复用已发布版本的缓存内容冒充源码。
+- **接入 GalleryKit。** 官方 Gallery 使用 GalleryKit 运行库和专用生成器，统一更新 C# 引用、AXAML 命名空间和资源模块名。产品仓完成验证后移除内置展示库、生成器和相应打包入口。
 
 ### MachGrid Gallery
 
-**当前建议保持 AtomUI 6.3.0、Avalonia 12.1.6 和现有 GalleryBase。** 若产品需要先获得工具包修复，优先向旧线回移具体修复。只有仍需长期支持旧控件体系，且复用收益明确时，再考虑单独维护旧线适配版本。
-
-当 MachGrid 明确升级基础依赖后，安排以下检查。
+MachGrid 的 AtomUI 6.3.0 和 Avalonia 12.1.6 低于 GalleryKit 的编译基线。产品升级基础依赖后，按以下步骤接入。
 
 1. 同步核对 MachGrid 主库、三套取值工程和 Gallery 的同批 AtomUI 版本。验证控件库本身没有传递 GalleryKit。
-2. 新运行库替换旧 GalleryBase。核对现用 `NavMenu`、`IGallerySidebarNavMenuHost` 与新库 `SideNav`、`IGallerySidebarNavHost` 的适配，验证嵌套菜单和折叠交互。旧 XAML 别名无法替代这些 C# API 迁移。
+2. 引用 `AtomUI.GalleryKit.Desktop`，使用 `UseGalleryKit` 注册。将导航适配到 `SideNav` 和 `IGallerySidebarNavHost`，验证嵌套菜单与折叠交互。
 3. 将 XLIFF 的 `AtomUILanguageModuleId` 和覆盖资源目录从旧身份迁到新模块身份，核对默认语言、产品覆盖和语言切换。
 4. 现有 `prepare-gallery-analyzer.py` 从固定版本源码构建旧片段生成器。切换到同版专用 Analyzer 包后移除重复的手动 Analyzer 注入，并核对 `MACHGRID_GALLERY_SOURCE_SNIPPETS` 的启用条件和原始路径元数据。
 5. 在产品仓分别验证源码开发引用和正式产品包消费。以同一份 GalleryKit 候选打开带分组导航的真实网格页面，切换主题，进入示例、放大并查看代码。核对版本展示与实际程序集中加载的版本。
@@ -167,7 +165,7 @@
 | 1 | GalleryKit | 分离版本属性与通用工具，按下界一次打包。断言没有旧工具副本、硬编码路径和生成器泄漏 |
 | 2 | GalleryKit | 正式脚本构建的同一份候选包在下界和目标版本分别通过。负向验证旧版本、越界和不同工具集可被明确拒绝 |
 | 3 | AtomUI | 检查主库源码模式的项目解析和公开成员变化，再用对应产品候选做包消费验证。本步骤仅处理官方 Gallery |
-| 4 | MachGrid | 保持旧线可交付。产品依赖升级获准后，按第 5 节独立接入，不影响前面三项 |
+| 4 | MachGrid | 产品依赖升级后，按第 5 节独立接入，不影响前面三项 |
 | 5 | 各产品维护者 | 根据实际宿主的发布形态验收，记录产品版本、上游来源、工具包版本和哈希。失败时恢复上一份完整组合及锁文件 |
 
-旧版 GalleryBase 与新 GalleryKit 可以由不同产品分别使用。每个应用内部只选一套。引入新包不自动删除旧工程，不更改其他仓库的发包权。
+产品仓负责完成引用切换和原工程清理。GalleryKit 只提供自己的注册入口、类型和 XAML 命名空间。

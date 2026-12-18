@@ -1,6 +1,6 @@
 # Desktop 配置与路由
 
-[Desktop 模块](overview.md)把产品输入分成两个阶段。产品组装可写的 `GalleryBaseOptions`，工作区读取经过校验的 `GalleryBaseConfiguration`。页面工厂只在导航时执行。
+[Desktop 模块](overview.md)把产品输入分成两个阶段。产品组装可写的 `GalleryKitOptions`，工作区读取经过校验的 `GalleryKitConfiguration`。页面工厂只在导航时执行。
 
 ## 应用配置的生效时机
 
@@ -8,9 +8,9 @@
 
 | 阶段 | 动作 | 可观察结果 |
 | --- | --- | --- |
-| 登记 | 调用 `UseGalleryBase`，登记工具包的通用 Token 规则和 Desktop Controls 依赖 | 不传配置委托时只登记包，允许单独使用展示控件 |
+| 登记 | 调用 `UseGalleryKit`，登记工具包的通用 Token 规则和 Desktop Controls 依赖 | 不传配置委托时只登记包，允许单独使用展示控件 |
 | 构造 | 有配置委托时创建选项，运行委托并调用 `BuildConfiguration()` | 建立导航节点和路由表快照。无效配置在此处失败 |
-| 提交 | 应用提交时将配置登记到 `GalleryBaseConfigurationProvider` | 以 `Application` 实例区分配置。仅构造快照不会改变当前应用 |
+| 提交 | 应用提交时将配置登记到 `GalleryKitConfigurationProvider` | 以 `Application` 实例区分配置。仅构造快照不会改变当前应用 |
 | 读取 | `Current` 查看当前应用，`Get(application)` 指定应用 | 未配置时可得到空值。要求完整配置的调用方通过 `GetRequired()` 得到配置或 `GalleryConfigurationException` |
 | 释放 | 应用作用域释放拥有的登记句柄 | 仅移除仍指向该实例的登记，旧句柄不能清除后续替换的配置 |
 

@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Search;
 using AvaloniaEdit.TextMate;
 using TextMateSharp.Model;
 using TextMateSharp.Grammars;
@@ -71,6 +72,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     private RegistryOptions? _registryOptions;
     private ScrollBar? _horizontalScrollBar;
     private ScrollBar? _verticalScrollBar;
+    private SearchPanel? _searchPanel;
     private Application? _subscribedApplication;
     private IThemeManager? _subscribedThemeManager;
     private IDisposable? _editorBoundsSubscription;
@@ -97,6 +99,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     {
         InitializeComponent();
         _editor = this.FindControl<TextEditor>("PART_Editor")!;
+        _editor.TemplateApplied += HandleEditorTemplateApplied;
         _editor.TextArea.SelectionChanged += HandleEditorSelectionChanged;
         _editorBoundsSubscription = _editor.GetObservable(BoundsProperty)
                                            .Subscribe(_ => RequestScrollBarInsetUpdate());
@@ -176,6 +179,8 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
         CancelScrollBarInsetUpdate();
         _editorBoundsSubscription?.Dispose();
         _editorBoundsSubscription = null;
+        _editor.TemplateApplied -= HandleEditorTemplateApplied;
+        SetSearchPanel(null);
         _editor.TextArea.SelectionChanged -= HandleEditorSelectionChanged;
         _editor.Document      = null;
         _copyMenuItem.Click -= HandleCopyMenuItemClick;
@@ -246,6 +251,38 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     {
         CancelScrollBarInsetUpdate();
         UpdateScrollBarInsets();
+    }
+
+    private void HandleEditorTemplateApplied(object? sender, TemplateAppliedEventArgs e)
+    {
+        SetSearchPanel(_editor.SearchPanel);
+    }
+
+    private void SetSearchPanel(SearchPanel? panel)
+    {
+        if (_searchPanel is not null)
+        {
+            _searchPanel.SearchOptionsChanged -= HandleSearchOptionsChanged;
+        }
+
+        _searchPanel = panel;
+        if (_searchPanel is not null)
+        {
+            _searchPanel.SearchOptionsChanged += HandleSearchOptionsChanged;
+        }
+    }
+
+    private void HandleSearchOptionsChanged(object? sender, SearchOptionsChangedEventArgs e)
+    {
+        // AvaloniaEdit 12 raises this event before rebuilding the matches and labels the selection
+        // with the last index. Resolve the selected offset once the new results are available.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_searchPanel is { IsClosed: false } panel && ReferenceEquals(sender, panel))
+            {
+                panel.FindNext(_editor.SelectionStart);
+            }
+        });
     }
 
     private void HandleEditorSelectionChanged(object? sender, EventArgs e)

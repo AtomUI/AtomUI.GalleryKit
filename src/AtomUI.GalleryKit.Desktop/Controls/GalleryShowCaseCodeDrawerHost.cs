@@ -23,7 +23,7 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     public static readonly StyledProperty<object?> PageContentProperty =
         AvaloniaProperty.Register<GalleryShowCaseCodeDrawerHost, object?>(nameof(PageContent));
 
-    private readonly GalleryBaseConfiguration _configuration;
+    private readonly GalleryKitConfiguration _configuration;
     private readonly ContentPresenter _contentPresenter;
     private readonly Drawer _drawer;
     private GalleryShowCaseCodeDrawerContent? _drawerContent;
@@ -33,10 +33,10 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     /// Creates the host. The drawer it owns opens on the right side of the page content.
     /// </summary>
     /// <param name="configuration">
-    /// The Gallery configuration. Its <see cref="GalleryBaseConfiguration.SourceCodeDisplay" /> decides whether source
+    /// The Gallery configuration. Its <see cref="GalleryKitConfiguration.SourceCodeDisplay" /> decides whether source
     /// code can be shown and supplies the snippets for the drawer.
     /// </param>
-    public GalleryShowCaseCodeDrawerHost(GalleryBaseConfiguration configuration)
+    public GalleryShowCaseCodeDrawerHost(GalleryKitConfiguration configuration)
     {
         _configuration = configuration;
         _contentPresenter = new ContentPresenter();

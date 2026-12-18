@@ -4,15 +4,14 @@ using AtomUI.GalleryKit.Desktop.Configuration;
 namespace AtomUI.GalleryKit.Desktop;
 
 /// <summary>
-/// Provides the entry point that adds the Gallery base package to an AtomUI builder.
+/// Registers GalleryKit with an AtomUI application.
 /// </summary>
 public static class ThemeManagerBuilderExtensions
 {
     internal const string PackageId = "AtomUI.GalleryKit.Desktop";
 
     /// <summary>
-    /// Adds the Gallery base package to the builder: the token rules of its controls and a dependency on the
-    /// desktop controls package.
+    /// Registers GalleryKit controls, their token rules and the desktop controls dependency.
     /// </summary>
     /// <param name="builder">
     /// The builder that assembles the application.
@@ -20,13 +19,13 @@ public static class ThemeManagerBuilderExtensions
     /// <param name="configure">
     /// Configures the product options of the Gallery. The resulting configuration is registered when the package
     /// is committed. When <see langword="null" />, no configuration is registered and
-    /// <see cref="GalleryBaseConfigurationProvider.GetRequired" /> throws.
+    /// <see cref="GalleryKitConfigurationProvider.GetRequired" /> throws.
     /// </param>
     /// <returns>
     /// The builder, for chaining.
     /// </returns>
-    public static IAtomUIBuilder UseGalleryBase(this IAtomUIBuilder builder,
-                                                Action<GalleryBaseOptions>? configure = null)
+    public static IAtomUIBuilder UseGalleryKit(this IAtomUIBuilder builder,
+                                               Action<GalleryKitOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         // The Gallery's own controls take language-independent values (derived from the global tokens only).
@@ -36,11 +35,11 @@ public static class ThemeManagerBuilderExtensions
             package.DependsOn(static root => global::AtomUI.Desktop.Controls.ThemeManagerBuilderExtensions.UseDesktopControls(root));
             if (configure is not null)
             {
-                var options = new GalleryBaseOptions();
+                var options = new GalleryKitOptions();
                 configure(options);
                 var configuration = options.BuildConfiguration();
                 package.OnCommit(context => context.Own(
-                    GalleryBaseConfigurationProvider.Register(context.Application, configuration)));
+                    GalleryKitConfigurationProvider.Register(context.Application, configuration)));
             }
         });
     }

@@ -24,12 +24,13 @@ try {
     $policy = ($settings | ConvertFrom-Json).Properties
     $version = $policy.PackageVersion
     $supported = $policy.AtomUICompatibleVersions.Split(';')
+    $expectedRange = if ($supported.Count -eq 1) { "[$($supported[0])]" } else { "[$($supported[0]),$($supported[-1])]" }
     if ($supported[0] -ne $policy.AtomUIBuildVersion -or $supported[-1] -ne $policy.AtomUIMaxVersion -or
-        $policy.AtomUICompatibilityRange -ne "[$($supported[0]),$($supported[-1])]") {
+        $policy.AtomUICompatibilityRange -ne $expectedRange) {
         throw 'The compile floor, supported versions and package range disagree.'
     }
     for ($i = 1; $i -lt $supported.Length; $i++) {
-        if ([version]$supported[$i] -le [version]$supported[$i - 1]) {
+        if ([semver]$supported[$i] -le [semver]$supported[$i - 1]) {
             throw 'AtomUICompatibleVersions must contain distinct versions in ascending order.'
         }
     }

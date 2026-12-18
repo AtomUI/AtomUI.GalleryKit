@@ -8,8 +8,8 @@ Desktop 运行库为桌面窗口和 Browser 单视图提供一套可配置的工
 
 ```mermaid
 flowchart LR
-    B["UseGalleryBase"] --> O["GalleryBaseOptions"]
-    O --> C["GalleryBaseConfiguration"]
+    B["UseGalleryKit"] --> O["GalleryKitOptions"]
+    O --> C["GalleryKitConfiguration"]
     C --> W["GalleryWorkspaceViewModel"]
     W --> N["GalleryNavigationViewModel"]
     N --> R["GalleryRouteRegistry"]
@@ -25,7 +25,7 @@ flowchart LR
 
 | 命名空间或能力 | 入口 | 维护文档 |
 | --- | --- | --- |
-| Configuration、Navigation、Routing | `GalleryBaseOptions`、`GalleryNavigationBuilder`、`GalleryRouteRegistry` | [配置与路由](configuration-and-routing.md) |
+| Configuration、Navigation、Routing | `GalleryKitOptions`、`GalleryNavigationBuilder`、`GalleryRouteRegistry` | [配置与路由](configuration-and-routing.md) |
 | Shell | `GalleryShellView`、`GalleryBrowserShellView`、`GalleryWorkspaceViewModel` | [工作区和平台](shell-and-platform.md) |
 | Controls | `GalleryShowCaseHost`、`GalleryStickyTabsHost`、`ShowCasePanel`、`ShowCaseItem` | [示例展示与放大](showcase.md) |
 | Controls 中的语义预览 | `SemanticPartPreview`、`SemanticPartPreviewOwner` | [语义部件预览](semantic-parts.md) |

@@ -497,13 +497,13 @@ public class ShowCaseItem : ContentControl
 
     private void UpdateCodeActionVisibility()
     {
-        IsCodeActionVisible = GalleryBaseConfigurationProvider.Current?.SourceCodeDisplay.CanShowSourceCode == true;
+        IsCodeActionVisible = GalleryKitConfigurationProvider.Current?.SourceCodeDisplay.CanShowSourceCode == true;
     }
 
     private void UpdateZoomActionVisibility()
     {
         IsZoomActionVisible = IsZoomEnabled &&
-                              (GalleryBaseConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true);
+                              (GalleryKitConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true);
     }
 
     private void HandleButtonClick(object? sender, RoutedEventArgs e)
@@ -532,7 +532,7 @@ public class ShowCaseItem : ContentControl
     private void HandleZoomButtonClick(Button button, RoutedEventArgs e)
     {
         if (!IsZoomEnabled ||
-            (GalleryBaseConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true) != true)
+            (GalleryKitConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true) != true)
         {
             return;
         }

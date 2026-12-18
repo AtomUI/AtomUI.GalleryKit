@@ -31,7 +31,7 @@ flowchart TD
 | 发起方 | 允许 | 禁止 |
 | --- | --- | --- |
 | Desktop 运行库 | 桌面控件、ReactiveUI、只读代码查看器及所需语法库 | 产品 Gallery、具体示例、Mobile 运行库 |
-| Mobile 运行库 | 直接依赖同版 Mobile Controls，由它传递共享控件与 Avalonia | Desktop 控件、PC GalleryBase、新 Desktop 包、ReactiveUI、AvaloniaEdit、TextMate、指定设计语言及其取值包 |
+| Mobile 运行库 | 直接依赖同版 Mobile Controls，由它传递共享控件与 Avalonia | Desktop 控件、`AtomUI.GalleryKit.Desktop`、ReactiveUI、AvaloniaEdit、TextMate、指定设计语言及其取值包 |
 | 两个专用生成器 | Roslyn、编译器可见的选项与产品声明的输入 | 在编译器进程加载 UI 运行库、执行示例工厂、依赖对端生成器 |
 | 产品宿主 | 对应运行库、设计语言、产品取值包、图标和字体 | 向工具包反向注入产品程序集引用或固定源码路径 |
 

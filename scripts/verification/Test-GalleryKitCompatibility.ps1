@@ -77,7 +77,7 @@ AppBuilder.Configure<Host>().UseHeadless(new AvaloniaHeadlessPlatformOptions())
     {
         builder.UseDesktopControls();
         builder.UseAntDesign(static language => language.AddDesktopControls());
-        builder.UseGalleryBase(options =>
+        builder.UseGalleryKit(options =>
         {
             options.Navigation.DefaultRoute = "card";
             options.Navigation.AddGroup("root", "Group").AddPage("card", "Sample");
@@ -86,13 +86,13 @@ AppBuilder.Configure<Host>().UseHeadless(new AvaloniaHeadlessPlatformOptions())
         builder.UseLanguages(LanguageTags.EnUS, [LanguageTags.EnUS, LanguageTags.ZhCN]);
     }).SetupWithoutStarting();
 
-var expected = new Version(args[0] + ".0");
+var expected = new Version(args[0].Split('-')[0] + ".0");
 if (typeof(IAtomUIBuilder).Assembly.GetName().Version != expected || typeof(Window).Assembly.GetName().Version != expected)
 {
     throw new InvalidOperationException("The loaded AtomUI assemblies do not match the selected host.");
 }
 
-var config = GalleryBaseConfigurationProvider.GetRequired();
+var config = GalleryKitConfigurationProvider.GetRequired();
 var nodes = new GalleryNavigationMenuAdapter().BuildNodes(config.NavigationNodes);
 if (nodes.Count != 1 || nodes[0].Children.Count != 1)
 {
@@ -203,8 +203,8 @@ try {
 </Project>
 '@
     $guard.Replace('__FOLDER__', $kitFolder).Replace('__KIT__', $version) | Set-Content "$work/References.proj" -Encoding utf8
-    $max = [version]$Policy.AtomUIMaxVersion
-    $above = "$($max.Major).$($max.Minor).$($max.Build + 1)"
+    $max = [semver]$Policy.AtomUIMaxVersion
+    $above = "$($max.Major).$($max.Minor).$($max.Patch + 1)"
     Assert-RejectedMetadata $above $above $version 'ATOMUIGK001'
     Assert-RejectedMetadata $upstream[0] $above $version 'ATOMUIGK002'
     Assert-RejectedMetadata $upstream[0] $upstream[0] "$version-mismatch" 'ATOMUIGK003'

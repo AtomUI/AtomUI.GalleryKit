@@ -35,7 +35,7 @@ function Assert-ReferenceVersions($entry) {
                 $reference = $metadata.GetAssemblyReference($handle)
                 $name = $metadata.GetString($reference.Name)
                 $references[$name] = $reference.Version.ToString()
-                if ($name -like 'AtomUI.*' -and $references[$name] -ne "$($Policy.AtomUIBuildVersion).0") {
+                if ($name -like 'AtomUI.*' -and $references[$name] -ne "$($Policy.AtomUIBuildVersion.Split('-')[0]).0") {
                     throw "$($entry.FullName) references $name $($references[$name]) above or below the compile floor."
                 }
             }

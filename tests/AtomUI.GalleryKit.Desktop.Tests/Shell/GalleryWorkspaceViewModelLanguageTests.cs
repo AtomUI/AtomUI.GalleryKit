@@ -29,9 +29,9 @@ public class GalleryWorkspaceViewModelLanguageTests
         viewModel.IsEnUS.ShouldBeFalse();
     }
 
-    private static GalleryBaseConfiguration CreateConfiguration()
+    private static GalleryKitConfiguration CreateConfiguration()
     {
-        var options = new GalleryBaseOptions();
+        var options = new GalleryKitOptions();
         options.Navigation.DefaultRoute = "Overview";
         options.Navigation.AddPage("Overview", "Overview");
         options.Routes.Map(

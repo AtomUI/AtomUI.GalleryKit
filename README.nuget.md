@@ -4,7 +4,7 @@ Build interactive component galleries for desktop and browser applications with 
 
 ## Add a showcase card
 
-Reference `AtomUI.GalleryKit.Desktop`, import its namespace, and call `builder.UseGalleryBase();` inside `UseAtomUI`.
+Reference `AtomUI.GalleryKit.Desktop`, import its namespace, and call `builder.UseGalleryKit();` inside `UseAtomUI`.
 
 Add `xmlns:gallery="https://atomui.net/gallery-kit/desktop"` to your AXAML view. In this example, the slider controls the text size.
 

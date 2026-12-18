@@ -352,13 +352,13 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
     /// Creates the navigation view model, receiving this view model as its host screen. When it is
     /// <see langword="null" />, a default <see cref="GalleryNavigationViewModel" /> is created.
     /// </param>
-    public GalleryWorkspaceViewModel(GalleryBaseConfiguration configuration,
+    public GalleryWorkspaceViewModel(GalleryKitConfiguration configuration,
                                      Func<IScreen, GalleryNavigationViewModel>? navigationFactory = null)
         : this(configuration, navigationFactory, GallerySystemAppearanceSource.Instance)
     {
     }
 
-    internal GalleryWorkspaceViewModel(GalleryBaseConfiguration configuration,
+    internal GalleryWorkspaceViewModel(GalleryKitConfiguration configuration,
                                        Func<IScreen, GalleryNavigationViewModel>? navigationFactory,
                                        IGallerySystemAppearanceSource systemAppearanceSource,
                                        ILanguageManager? languageManager = null)

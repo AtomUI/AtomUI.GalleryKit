@@ -6,7 +6,7 @@ using Avalonia.Headless.XUnit;
 
 namespace AtomUI.GalleryKit.Desktop.Tests.Localization;
 
-public class GalleryBaseCatalogTests
+public class GalleryKitCatalogTests
 {
     [AvaloniaFact]
     public void GalleryLocalizedText_Resolves_From_Current_Localizer()

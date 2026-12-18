@@ -7,7 +7,7 @@ using Avalonia;
 namespace AtomUI.GalleryKit.Desktop.Configuration;
 
 /// <summary>
-/// The validated configuration of a Gallery application, built from <see cref="GalleryBaseOptions" /> and read
+/// The validated configuration of a Gallery application, built from <see cref="GalleryKitOptions" /> and read
 /// by the Gallery controls at run time.
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace AtomUI.GalleryKit.Desktop.Configuration;
 /// default route is not one of the built navigation nodes. It is a snapshot: navigation nodes and routes
 /// added to the options afterwards are not part of it.
 /// </remarks>
-public sealed class GalleryBaseConfiguration
+public sealed class GalleryKitConfiguration
 {
     /// <summary>
     /// The branding of the shell: the brand block in the sidebar header and the links and version tag in the
@@ -69,15 +69,15 @@ public sealed class GalleryBaseConfiguration
     /// </summary>
     public GalleryShowCaseZoomConfiguration ShowCaseZoom { get; }
 
-    private GalleryBaseConfiguration(GalleryBrandingConfiguration branding,
-                                     IReadOnlyList<GalleryNavigationNode> navigationNodes,
-                                     IReadOnlyList<EntityKey> defaultOpenKeys,
-                                     EntityKey defaultRoute,
-                                     GalleryRouteRegistry routes,
-                                     GalleryShellConfiguration shell,
-                                     GalleryPlatformConfiguration platform,
-                                     GallerySourceCodeDisplayConfiguration sourceCodeDisplay,
-                                     GalleryShowCaseZoomConfiguration showCaseZoom)
+    private GalleryKitConfiguration(GalleryBrandingConfiguration branding,
+                                    IReadOnlyList<GalleryNavigationNode> navigationNodes,
+                                    IReadOnlyList<EntityKey> defaultOpenKeys,
+                                    EntityKey defaultRoute,
+                                    GalleryRouteRegistry routes,
+                                    GalleryShellConfiguration shell,
+                                    GalleryPlatformConfiguration platform,
+                                    GallerySourceCodeDisplayConfiguration sourceCodeDisplay,
+                                    GalleryShowCaseZoomConfiguration showCaseZoom)
     {
         Branding          = branding;
         NavigationNodes   = navigationNodes;
@@ -90,7 +90,7 @@ public sealed class GalleryBaseConfiguration
         ShowCaseZoom      = showCaseZoom;
     }
 
-    internal static GalleryBaseConfiguration Create(GalleryBaseOptions options)
+    internal static GalleryKitConfiguration Create(GalleryKitOptions options)
     {
         var navigationNodes = options.Navigation.BuildNodes();
         var routes          = options.Routes.ToReadOnlySnapshot();
@@ -99,7 +99,7 @@ public sealed class GalleryBaseConfiguration
         ValidateBranding(options.Branding);
         ValidatePlatform(options.Platform);
 
-        return new GalleryBaseConfiguration(
+        return new GalleryKitConfiguration(
             GalleryBrandingConfiguration.FromOptions(options.Branding),
             navigationNodes,
             Array.AsReadOnly(options.Navigation.DefaultOpenKeys.ToArray()),
@@ -320,33 +320,29 @@ public sealed class GalleryShellConfiguration
     public double? CollapsedSidebarHeaderSpacing { get; }
 
     /// <summary>
-    /// The size at which the desktop window is expected to open, in device-independent units. It is at least as
-    /// large as <see cref="MinDesktopWindowSize" /> in both dimensions. The Gallery base library does not act on
-    /// this value; it only validates it.
+    /// The initial window size applied by the desktop host, in device-independent units.
+    /// It must be at least as large as <see cref="MinDesktopWindowSize" /> in both dimensions.
     /// </summary>
     public Size InitialDesktopWindowSize { get; }
 
     /// <summary>
-    /// The smallest size, in device-independent units, at which the desktop window is expected to be resizable.
-    /// It does not exceed <see cref="InitialDesktopWindowSize" /> in either dimension. The Gallery base library
-    /// does not act on this value; it only validates it.
+    /// The minimum window size applied by the desktop host, in device-independent units.
+    /// It must not exceed <see cref="InitialDesktopWindowSize" /> in either dimension.
     /// </summary>
     public Size MinDesktopWindowSize { get; }
 
     /// <summary>
-    /// Whether the Gallery application shows its theme menu. The Gallery base library does not act on this value.
+    /// Whether the host displays the theme menu.
     /// </summary>
     public bool IsThemeMenuEnabled { get; }
 
     /// <summary>
-    /// Whether the Gallery application shows its language menu. The Gallery base library does not act on this
-    /// value.
+    /// Whether the host displays the language menu.
     /// </summary>
     public bool IsLanguageMenuEnabled { get; }
 
     /// <summary>
-    /// Whether the Gallery application shows its menu of window options. The Gallery base library does not act on
-    /// this value.
+    /// Whether the host displays the window options menu.
     /// </summary>
     public bool IsWindowOptionsMenuEnabled { get; }
 
@@ -408,14 +404,12 @@ public sealed class GalleryPlatformConfiguration
     public bool EnableBrowserMediaBreakpoints { get; }
 
     /// <summary>
-    /// Whether a desktop host writes a crash log for the Gallery application. The Gallery base library does not
-    /// act on this value.
+    /// Whether the desktop host writes a crash log.
     /// </summary>
     public bool EnableDesktopCrashLog { get; }
 
     /// <summary>
-    /// The name of the directory that holds the desktop crash log. It is a single directory name: not empty and
-    /// without a path separator. The Gallery base library does not act on this value; it only validates it.
+    /// The directory name for desktop crash logs. It must be nonempty and contain no path separators.
     /// </summary>
     public string CrashLogDirectoryName { get; }
 

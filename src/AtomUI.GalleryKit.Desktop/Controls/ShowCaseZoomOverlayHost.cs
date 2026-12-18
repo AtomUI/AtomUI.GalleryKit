@@ -11,7 +11,7 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// Shows the Gallery page content with the showcase zoom overlay layered on top of it. The content of a
 /// <see cref="ShowCaseItem" /> that raises its zoom request moves into the overlay, and returns to the item
 /// when the overlay closes, when the item leaves the visual tree or when this host is detached. A request is
-/// ignored while another item is zoomed, or when zoom is disabled in the Gallery base configuration.
+/// ignored while another item is zoomed, or when zoom is disabled in the gallery configuration.
 /// </summary>
 public sealed class ShowCaseZoomOverlayHost : UserControl
 {
@@ -82,7 +82,7 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
     private void HandleZoomRequested(object? sender, ShowCaseZoomRequestedEventArgs e)
     {
         if (_zoomedItem is not null ||
-            (GalleryBaseConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true) != true)
+            (GalleryKitConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true) != true)
         {
             return;
         }
