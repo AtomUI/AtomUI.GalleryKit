@@ -1,3 +1,4 @@
+using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
 using AtomUI.GalleryKit.Desktop.Configuration;
 using AtomUI.GalleryKit.Desktop.SourceCode;
@@ -45,8 +46,8 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
             Placement = AtomUI.Desktop.Controls.DrawerPlacement.Right,
             DialogSize = new Dimension(736),
             ContentPadding = new Thickness(8, 1, 1, 1),
-            IsShowCloseButton = true,
-            IsCloseOnMaskClick = true,
+            IsCloseButtonVisible = true,
+            IsMaskDismissEnabled = true,
             Title = "Source Code"
         };
 
@@ -120,7 +121,15 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
 
         if (!_drawer.IsOpen)
         {
-            _previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
+            // On a plain TopLevel, installing the first scoped layer can detach and reattach this host.
+            // Let that finish before its detach handler can clear the new snippet and focus target.
+            var previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
+            if (ScopeAwareAdornerLayer.GetLayer(this) is null || !this.IsAttachedToVisualTree())
+            {
+                return;
+            }
+
+            _previousFocus = previousFocus;
         }
 
         var title = e.Title;
