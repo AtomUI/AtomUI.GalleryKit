@@ -47,7 +47,7 @@ GalleryKit 与上游独立编号。产品内容工程与最终宿主共同选择
 | `AtomUICompatibleVersions` | 逐个运行兼容性验证的版本列表，也是包内的准入列表。扩展上界时保留已支持的中间版本 |
 | `AvaloniaBuildVersion` | Avalonia 编译基线和宿主验证选用的版本，不表示已验证所有更高版本 |
 
-本地预览版 `6.4.1-preview.1` 使用 AtomUI `6.4.1-preview.1` 和 Avalonia `12.2.2`。导航通过 `NavNode.Entries` 构建子菜单，主题使用 `UncheckedIcon` 与 `IsBadgeVisible`。包验证按完整的预发布版本核对还原结果，按数字版本核对程序集引用。
+本地预览版 `6.4.0-preview.1` 使用 AtomUI `6.4.0-preview.1` 和 Avalonia `12.2.2`。导航通过 `NavNode.Entries` 构建子菜单，主题使用 `UncheckedIcon` 与 `IsBadgeVisible`。包验证按完整的预发布版本核对还原结果，按数字版本核对程序集引用。
 
 代码搜索面板的背景和边框分别使用共享主题令牌 `ColorBgElevated` 和 `ColorBorderSecondary`。导航和关闭命令绑定到所在的搜索面板，切换焦点后仍能操作当前编辑器。修改搜索条件后，计数中的当前位置与编辑器选区同步。
 
