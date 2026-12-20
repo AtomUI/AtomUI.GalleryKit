@@ -92,7 +92,7 @@ jobs:
           [xml]$settings = Get-Content -LiteralPath build/Versions.props -Raw
           $version = [string]$settings.Project.PropertyGroup.GalleryKitVersion
           $commit = git rev-parse HEAD
-          if ($LASTEXITCODE -ne 0 -or $commit -cnotmatch '^[a-f0-9]{40}$' -or
+          if ($LASTEXITCODE -ne 0 -or $commit -cnotmatch '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' -or
               $version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$') {
             throw 'Invalid source commit or GalleryKit version.'
           }
