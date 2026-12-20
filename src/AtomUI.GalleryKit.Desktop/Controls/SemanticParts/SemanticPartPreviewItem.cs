@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using AtomUI.Theme.Schema;
+using Avalonia;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
@@ -11,13 +12,12 @@ internal sealed class SemanticPartPreviewItem : INotifyPropertyChanged
     public SemanticPartPreviewItem(
         SemanticPartDescriptor descriptor,
         Type ownerType,
-        string description,
-        string? codeSnippet)
+        SemanticPartDescription? description)
     {
         Descriptor      = descriptor;
         OwnerType       = ownerType;
-        Description     = description;
-        CodeSnippet     = codeSnippet;
+        DescriptionSource = description;
+        CodeSnippet     = description?.CodeSnippet;
         Name            = descriptor.Name;
         Path            = descriptor.Path;
         Selector        = descriptor.SelectorClass is null ? "root" : $".{descriptor.SelectorClass}";
@@ -72,7 +72,9 @@ internal sealed class SemanticPartPreviewItem : INotifyPropertyChanged
 
     public string? Since { get; }
 
-    public string Description { get; }
+    internal SemanticPartDescription? DescriptionSource { get; }
+
+    public string Description => DescriptionSource?.Description ?? SemanticPartPreview.GetFallbackDescription(Descriptor);
 
     public bool IsCrossRoot { get; }
 
@@ -82,6 +84,19 @@ internal sealed class SemanticPartPreviewItem : INotifyPropertyChanged
     {
         get => _isPinned;
         internal set => SetField(ref _isPinned, value);
+    }
+
+    internal void NotifyDescriptionChanged()
+    {
+        OnPropertyChanged(nameof(Description));
+    }
+
+    internal void HandleDescriptionChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == SemanticPartDescription.DescriptionProperty)
+        {
+            NotifyDescriptionChanged();
+        }
     }
 
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

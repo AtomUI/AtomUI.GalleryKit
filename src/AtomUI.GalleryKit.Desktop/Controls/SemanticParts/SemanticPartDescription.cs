@@ -1,11 +1,19 @@
+using Avalonia;
+
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
 /// <summary>
 /// Describes one Semantic Part of a preview: the explanatory text and the code snippet shown for the
 /// part.
 /// </summary>
-public sealed class SemanticPartDescription
+public sealed class SemanticPartDescription : StyledElement
 {
+    /// <summary>
+    /// Identifies the <see cref="Description" /> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> DescriptionProperty =
+        AvaloniaProperty.Register<SemanticPartDescription, string?>(nameof(Description));
+
     /// <summary>
     /// Path of the part this entry describes, equal to the path of its <c>[SemanticPart]</c> declaration.
     /// </summary>
@@ -22,7 +30,11 @@ public sealed class SemanticPartDescription
     /// Text shown for the part in the part list. When it is <see langword="null" />, or no entry describes
     /// the part, the preview shows a generated fallback description.
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description
+    {
+        get => GetValue(DescriptionProperty);
+        set => SetValue(DescriptionProperty, value);
+    }
 
     /// <summary>
     /// Code snippet shown for the part. When it is <see langword="null" />, the preview builds a default

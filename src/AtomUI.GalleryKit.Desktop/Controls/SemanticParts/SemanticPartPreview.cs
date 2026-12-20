@@ -237,8 +237,11 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
     internal void ActivatePreview()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        IsPreviewActive = true;
-        EnsurePresentation();
+        if (!IsPreviewActive || _controlDescriptor is null)
+        {
+            IsPreviewActive = true;
+            EnsurePresentation();
+        }
         if (EffectivePart is not null)
         {
             QueueHighlightUpdate();
@@ -247,7 +250,11 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
 
     internal void DeactivatePreview()
     {
-        IsPreviewActive = false;
+        if (IsPreviewActive)
+        {
+            DetachDescriptions();
+            IsPreviewActive = false;
+        }
         _hoveredPart = null;
         _highlightUpdateQueued = false;
         ReleaseHighlightSession();
@@ -371,6 +378,7 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
     {
         if (_controlDescriptor is not null)
         {
+            AttachDescriptions();
             return;
         }
 
@@ -401,8 +409,7 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
                 items.Add(new SemanticPartPreviewItem(
                     part,
                     binding.Descriptor.ControlType,
-                    description?.Description ?? GetFallbackDescription(part),
-                    description?.CodeSnippet));
+                    description));
             }
         }
 
@@ -418,6 +425,7 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
             item.IsOwnerLabelVisible = isMultiOwner;
         }
         Items = items.ToArray();
+        AttachDescriptions();
     }
 
     // Owner resolution: when SemanticOwners declares owners, each one is resolved and the part lists are
@@ -515,9 +523,48 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
         return result;
     }
 
+    private void AttachDescriptions()
+    {
+        foreach (var item in Items)
+        {
+            if (item.DescriptionSource is { } source)
+            {
+                LogicalChildren.Add(source);
+                source.PropertyChanged += item.HandleDescriptionChanged;
+            }
+            item.NotifyDescriptionChanged();
+        }
+        ResourcesChanged += HandleResourcesChanged;
+    }
+
+    private void DetachDescriptions()
+    {
+        ResourcesChanged -= HandleResourcesChanged;
+        foreach (var item in Items)
+        {
+            if (item.DescriptionSource is { } source)
+            {
+                source.PropertyChanged -= item.HandleDescriptionChanged;
+                LogicalChildren.Remove(source);
+            }
+        }
+    }
+
+    private void HandleResourcesChanged(object? sender, ResourcesChangedEventArgs args)
+    {
+        foreach (var item in Items)
+        {
+            if (item.DescriptionSource?.Description is null)
+            {
+                item.NotifyDescriptionChanged();
+            }
+        }
+    }
+
     private void ResetPresentation()
     {
         ReleaseHighlightSession();
+        DetachDescriptions();
         _infoView?.DataContext = null;
         _codeView?.Clear();
         InfoContent = null;
@@ -628,7 +675,7 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
         }
     }
 
-    private static string GetFallbackDescription(SemanticPartDescriptor part)
+    internal static string GetFallbackDescription(SemanticPartDescriptor part)
     {
         return string.Equals(part.Path, "root", StringComparison.Ordinal)
             ? GetLocalized(
