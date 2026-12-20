@@ -16,9 +16,11 @@ $previousPackages = $env:NUGET_PACKAGES
 
 function Assert-RejectedMetadata([string]$Desktop, [string]$Core, [string]$Analyzer, [string]$Code) {
     $diagnostic = dotnet msbuild "$work/References.proj" -nologo -t:ResolveReferences "-p:Desktop=$Desktop" "-p:Core=$Core" "-p:SnippetVersion=$Analyzer" 2>&1
-    if ($LASTEXITCODE -eq 0 -or ($diagnostic -join [Environment]::NewLine) -notmatch $Code) {
+    if ($LASTEXITCODE -ne 1 -or ($diagnostic -join [Environment]::NewLine) -notmatch $Code) {
         throw "Expected $Code for the synthetic reference graph. $diagnostic"
     }
+    # GitHub Actions propagates the last native exit code, including an expected MSBuild rejection.
+    $global:LASTEXITCODE = 0
     Write-Host "PASS reference metadata rejected with $Code"
 }
 
