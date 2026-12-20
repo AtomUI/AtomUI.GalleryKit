@@ -24,5 +24,3 @@ Add `xmlns:gallery="https://atomui.net/gallery-kit/desktop"` to your AXAML view.
 The optional `AtomUI.GalleryKit.Desktop.Generator` package extracts AXAML and C# snippets for each card. [Configure the generator](https://github.com/AtomUI/AtomUI.GalleryKit/blob/main/docs/modules/desktop-generator/overview.md) in the project that contains the examples.
 
 [Documentation](https://github.com/AtomUI/AtomUI.GalleryKit/blob/main/docs/overview.md) · [Issues](https://github.com/AtomUI/AtomUI.GalleryKit/issues) · [LGPL-3.0](https://github.com/AtomUI/AtomUI.GalleryKit/blob/main/LICENSE)
-
-[![AtomUI](https://raw.githubusercontent.com/AtomUI/AtomUI.GalleryKit/main/resources/logo.png)](https://github.com/AtomUI/AtomUI.GalleryKit)
