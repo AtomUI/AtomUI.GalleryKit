@@ -558,9 +558,9 @@ public class ShowCaseCodeSnippetCatalogGeneratorTests
                                                .GetText(TestContext.Current.CancellationToken)
                                                .ToString();
 
-        // Member is indented exactly one level (4 spaces) under the type; the opening brace
-        // of the body sits at the same 4-space level, not stacked to 8.
-        generatedSource.ShouldContain("    private void HandleChangeClick(object? sender, RoutedEventArgs e)\\n    {\\n        DoWork();\\n    }");
+        // The generated C# string literal escapes the build host's line endings.
+        generatedSource.Replace("\\r\\n", "\\n", StringComparison.Ordinal)
+                       .ShouldContain("\\n    private void HandleChangeClick(object? sender, RoutedEventArgs e)\\n    {\\n        DoWork();\\n    }");
     }
 
     [Fact]
