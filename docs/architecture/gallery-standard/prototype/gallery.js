@@ -411,7 +411,7 @@
       matches = [],
       composing = false,
       timer,
-      dialogOrigin, zoomOrigin, catalogOrigin;
+      dialogOrigin, zoomOrigin, catalogOrigin, browsePosition;
     const windowSettings = { pin: true, full: true, min: true, max: true, move: true, resize: true };
     measure();
     const tint = () => s.accent || ['#236aff', '#0baa83', s.mode === 'dark' ? '#e5e7ed' : '#27282e'][s.design];
@@ -957,6 +957,7 @@
         if (!s.opened.includes(i)) s.opened.push(i);
       }
       states.clear();
+      browsePosition = null;
       visibility.value = 'all';
       s.example = 0;
       s.part = 0;
@@ -2109,7 +2110,8 @@
       return `<div class="liveDemo ${scene ? 'isScene' : ''} ${top ? 'featureDemo' : ''}" data-kind="${s.page}">${isCombo() ? comboSample(i) : isButton() ? btnSample(i) : dynamicDemo(s.page, i)}</div>`;
     }
     function leadActions(i, top) {
-      return `<div class="row controlsX">${top && isButton() && i === 0 ? ib('configure', 'sliders-horizontal', t('示例参数', 'Example settings'), demo().configure ? 'on' : '') : ''}${top ? ib('clean', 'rotate-ccw', t('重置示例', 'Reset sample')) : ''}${codeAt(i) ? (top ? action('openCode:' + i, icon('code-xml') + t('源码', 'Code'), 'check-code') : ib('openCode:' + i, 'code-xml', t('查看源码', 'View source') + ' · ' + titleFor(i))) : ''}${ib('big:' + i, 'maximize-2', t('放大预览', 'Zoom') + ' · ' + titleFor(i))}</div>`;
+      const inlineCode = top && s.focus && visibleExamples().length > 1;
+      return `<div class="row controlsX">${top && isButton() && i === 0 ? ib('configure', 'sliders-horizontal', t('示例参数', 'Example settings'), demo().configure ? 'on' : '') : ''}${top ? ib('clean', 'rotate-ccw', t('重置示例', 'Reset sample')) : ''}${!inlineCode && codeAt(i) ? (top ? action('openCode:' + i, icon('code-xml') + t('源码', 'Code'), 'check-code') : ib('openCode:' + i, 'code-xml', t('查看源码', 'View source') + ' · ' + titleFor(i))) : ''}${ib('big:' + i, 'maximize-2', t('放大预览', 'Zoom') + ' · ' + titleFor(i))}</div>`;
     }
     function lead(i, focus = false) {
       if (!liveAt(i))
@@ -2314,8 +2316,11 @@
       if (s.focus && render) view();
       const item = s.focus ? $('.focusShell') : $('[data-example="' + i + '"]');
       const main = $('main');
-      if (item) {
-        main.scrollTop += (item.getBoundingClientRect().top - main.getBoundingClientRect().top) / scale - 63;
+      if (s.focus || i === visibleExamples()[0]) {
+        main.scrollTop = 0;
+      } else if (item) {
+        const inset = $('.stripX').offsetHeight + 16;
+        main.scrollTop += (item.getBoundingClientRect().top - main.getBoundingClientRect().top) / scale - inset;
       }
       if (s.focus) {
         visible($('.localIndex .here'), $('.localIndex'));
@@ -2445,12 +2450,18 @@
         return;
       }
       if (a === 'layoutEx') {
+        if (s.focus === !!i) return;
+        const main = $('main');
         const target = currentIndex();
+        if (i) browsePosition = { target, offset: main.scrollTop };
         s.focus = !!i;
         s.example = target;
         view();
-        if (target === visibleExamples()[0]) $('main').scrollTop = 0;
-        else jump(target, false);
+        // Preserve a valid viewport. Only restore a deeper offset if the shorter view clamped it.
+        if (i) browsePosition.clamped = main.scrollTop < browsePosition.offset;
+        else if (browsePosition?.target !== target) jump(target, false);
+        else if (browsePosition.clamped) main.scrollTop = browsePosition.offset;
+        $('[data-act="layoutEx:' + i + '"]').focus({ preventScroll: true });
         return;
       }
       if (a === 'columns') {
@@ -2533,8 +2544,8 @@
       const main = $('main'),
         y = main.scrollTop;
       main.innerHTML = `<div class="inside">${s.page === 'overview' || s.page === 'community' ? localInfo() : current() ? detail(current()) : catalog()}</div>`;
-      main.scrollTop = y;
       syncPanes();
+      main.scrollTop = y;
       if (zoom !== undefined) zoomCase(+zoom);
     }
     function restoreFocus(origin, fallback) {

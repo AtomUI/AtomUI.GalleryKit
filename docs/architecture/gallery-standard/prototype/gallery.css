@@ -2728,6 +2728,10 @@
   .embedded .editor {
     max-height: 350px;
   }
+  .embedded .editor.scroll,
+  .focusShell .localIndex.scroll {
+    overscroll-behavior-y: auto;
+  }
   .show-zoom .zoomBody {
     flex: 1;
     display: grid;
