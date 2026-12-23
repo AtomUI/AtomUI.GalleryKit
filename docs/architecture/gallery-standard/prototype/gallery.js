@@ -1622,7 +1622,7 @@
               'try',
               txt,
               'live ' + classes[j],
-              i === 9 ? 'disabled' : 'style="' + (styles[j] || '') + '"',
+              i === 9 && j % 2 ? 'disabled' : 'style="' + (styles[j] || '') + '"',
             ),
           )
           .join('');
@@ -1637,12 +1637,12 @@
           [common[0], common[1], t('虚线按钮', 'Dashed'), common[2], common[3]],
           ['Primary', 'Default', 'Dashed', 'Text', 'Link'],
         );
-      if (i === 1)
-        return buttons(
-          [icon('plus'), 'Round', 'Default'],
-          ['Primary', 'Primary', 'Default'],
-          ['border-radius:50%;width:36px;padding:0', 'border-radius:24px'],
-        );
+      if (i === 1) {
+        const types = ['Primary', 'Default', 'Text', 'Link'];
+        return ['standard', 'pill', 'circle'].map(shape =>
+          `<div class="shapeRow" data-shape="${shape}">${buttons(shape === 'circle' ? types.map(() => 'Aa') : common, types)}</div>`
+        ).join('');
+      }
       if (i === 2) return buttons(['Large', 'Middle', 'Small'], ['Primary Large', 'Primary', 'Primary Small']);
       if (i === 3 || i === 4)
         return buttons(
@@ -1656,6 +1656,11 @@
           'live Primary',
         );
       if (i === 6) return buttons(['Block'], ['Primary'], ['width:100%']);
+      if (i === 7) return buttons(common.slice(0, 2), ['Primary danger', 'Default danger']);
+      if (i === 8)
+        return `<div class="ghostExamples">${buttons(common.slice(0, 2), ['Primary', 'Default'])}</div>`;
+      if (i === 9)
+        return buttons([common[0], common[0], common[1], common[1]], ['Primary', 'Primary', 'Default', 'Default']);
       if (i === 10)
         return buttons(
           ['Gradient'],
@@ -1678,11 +1683,7 @@
           ['Primary'],
           ['background:#bd3778;color:white;border-radius:22px'],
         );
-      return buttons(
-        common.slice(0, 2),
-        i === 7 ? ['Primary danger', 'Default danger'] : ['Primary', 'Default'],
-        i === 8 ? ['background:none;border-color:var(--demo);color:var(--demo)', 'background:none'] : [],
-      );
+      return buttons(common.slice(0, 2), ['Primary', 'Default']);
     }
     function uniquePreview(key) {
       const n = demo().n ?? 0;
@@ -2124,9 +2125,7 @@
             ? t('点击表头排序，或从操作列打开对应组件。', 'Sort by name or open a control.')
             : isCombo() && i === 3
               ? t('选中城市后显示名称，绑定值保留城市代码。', 'Display the name and bind the code.')
-              : isButton() && i === 0
-                ? t('试试不同操作的视觉层级。', 'Compare actions by emphasis.')
-                : description(i);
+              : description(i);
       return `<article class="spotlight" data-example="${i}">${basicDemo(i, true)}${isButton() && demo().configure && i === 0 ? buttonLab() : ''}<div class="featureEnd"><div class="grow"><h3>${title}</h3>${desc ? `<p>${eHTML(desc)}</p>` : ''}</div>${leadActions(i, true)}</div></article>${focus ? codeView(i, true) : ''}`;
     }
     // Product input. A large focus budget is independent of browse column count.
@@ -2140,7 +2139,7 @@
     const rowSpans = {
       DataGrid: [1, 3, 5],
       DropdownButton: [4],
-      Button: [6, 11, 12],
+      Button: [6, 9, 11, 12],
       ComboBox: [3],
       ToggleSwitch: [5],
       Alert: [7],
@@ -2150,7 +2149,6 @@
     const needSpace = {
       DropdownButton: { 1: 360, 2: 360 },
       ComboBox: { 2: 390, 9: 388 },
-      Button: { 2: 360, 7: 360, 8: 360 },
       Modal: { 4: 380 },
       DatePicker: { 6: 350, 11: 420 },
     };
@@ -2201,7 +2199,10 @@
       pending?.classList.add('fullrow');
     }
     function cardSample(i) {
-      return `<article data-example="${i}" class="specimen"><div class="sampleHead"><h3>${titleFor(i)}</h3>${leadActions(i, false)}</div>${basicDemo(i)}</article>`;
+      const summary = description(i);
+      return `<article data-example="${i}" class="specimen"><div class="sampleHead">
+        <div class="grow"><h3>${eHTML(titleFor(i))}</h3>${summary ? `<p>${eHTML(summary)}</p>` : ''}</div>
+        ${leadActions(i, false)}</div>${basicDemo(i)}</article>`;
     }
     function sample(i) {
       if (liveAt(i)) return renderExample(i, cardSample);

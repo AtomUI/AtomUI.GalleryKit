@@ -2150,8 +2150,9 @@
 }
 #reference .au-app {
   .inside:has(.showroom) {
+    max-width: 1048px;
     padding-top: 14px;
-    padding-inline: clamp(16px, 3.2cqw, 36px);
+    padding-inline: clamp(16px, 4cqw, 28px);
   }
   .showroom {
     container: stage / inline-size;
@@ -2329,7 +2330,7 @@
     background: var(--stage);
   }
   .liveDemo.featureDemo {
-    min-height: 182px;
+    min-height: 170px;
     background:
       radial-gradient(ellipse at 30% 120%, color-mix(in srgb, var(--demo) 9%, transparent), transparent 67%),
       linear-gradient(110deg, var(--stage), color-mix(in srgb, var(--demo) 6%, var(--paper)));
@@ -2426,7 +2427,7 @@
     font-size: 17px;
     font-weight: 640;
   }
-  .showroom :is(.featureEnd, .moreLines, .infoPart, .read-example) p {
+  .showroom :is(.featureEnd, .sampleHead, .moreLines, .infoPart, .read-example) p {
     margin-top: 4px;
     color: var(--sub);
     font-size: 12px;
@@ -2460,10 +2461,44 @@
     margin: 22px 0 11px;
   }
   .sampleHead {
-    padding: 9px 11px 8px 16px;
+    padding: 10px 10px 10px 16px;
+    overflow-wrap: anywhere;
   }
-  .sampleHead h3 {
-    font-size: 13px;
+  .shapeRow {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .shapeRow .live {
+    height: 32px;
+    padding-inline: 14px;
+  }
+  .shapeRow[data-shape='pill'] .live,
+  .shapeRow[data-shape='circle'] .live {
+    border-radius: 24px;
+  }
+  .shapeRow[data-shape='circle'] .live {
+    width: 32px;
+    padding: 0;
+  }
+  .ghostExamples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 8px;
+    background: light-dark(#596375, #293141);
+  }
+  .ghostExamples .live {
+    background: transparent;
+    border-color: currentColor;
+    color: white;
+  }
+  .ghostExamples .live.Primary:not(.danger) {
+    color: #b2dcff;
   }
   .examplesGrid {
     display: grid;
@@ -2476,7 +2511,8 @@
   }
   .specimen .liveDemo {
     border-top: 1px solid var(--edge);
-    min-height: 104px;
+    min-height: 128px;
+    padding: 16px;
   }
   .specimen:hover {
     border-color: var(--line);
