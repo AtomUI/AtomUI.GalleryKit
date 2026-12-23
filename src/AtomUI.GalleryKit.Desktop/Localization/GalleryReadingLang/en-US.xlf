@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUI.GalleryKit.Desktop.Localization.GalleryReadingLangResourceKind">
+    <unit id="Browse">
+      <segment>
+        <source>Browse examples</source>
+      </segment>
+    </unit>
+    <unit id="Categories">
+      <segment>
+        <source>Categories</source>
+      </segment>
+    </unit>
+    <unit id="CloseZoom">
+      <segment>
+        <source>Exit zoom</source>
+      </segment>
+    </unit>
+    <unit id="Copied">
+      <segment>
+        <source>Copied</source>
+      </segment>
+    </unit>
+    <unit id="Copy">
+      <segment>
+        <source>Copy code</source>
+      </segment>
+    </unit>
+    <unit id="CopyFailed">
+      <segment>
+        <source>Copy failed</source>
+      </segment>
+    </unit>
+    <unit id="Empty">
+      <segment>
+        <source>No examples are visible.</source>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+      </segment>
+    </unit>
+    <unit id="Focus">
+      <segment>
+        <source>Focus on one example</source>
+      </segment>
+    </unit>
+    <unit id="Grid">
+      <segment>
+        <source>Grid view</source>
+      </segment>
+    </unit>
+    <unit id="Index">
+      <segment>
+        <source>Example index</source>
+      </segment>
+    </unit>
+    <unit id="List">
+      <segment>
+        <source>List view</source>
+      </segment>
+    </unit>
+    <unit id="Missing">
+      <segment>
+        <source>Source unavailable for this example.</source>
+      </segment>
+    </unit>
+    <unit id="More">
+      <segment>
+        <source>Component details</source>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Toggle navigation</source>
+      </segment>
+    </unit>
+    <unit id="NoResults">
+      <segment>
+        <source>No results</source>
+      </segment>
+    </unit>
+    <unit id="Reset">
+      <segment>
+        <source>Reset example</source>
+      </segment>
+    </unit>
+    <unit id="SearchResults">
+      <segment>
+        <source>Search results</source>
+      </segment>
+    </unit>
+    <unit id="Search">
+      <segment>
+        <source>Search components</source>
+      </segment>
+    </unit>
+    <unit id="Source">
+      <segment>
+        <source>View source</source>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>All components</source>
+      </segment>
+    </unit>
+    <unit id="Zoom">
+      <segment>
+        <source>Enlarge example</source>
+      </segment>
+    </unit>
+  </file>
+</xliff>

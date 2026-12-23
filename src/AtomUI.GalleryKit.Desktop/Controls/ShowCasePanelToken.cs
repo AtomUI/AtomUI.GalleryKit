@@ -32,4 +32,9 @@ public sealed partial class ShowCasePanelToken : AbstractControlDesignToken
     /// </summary>
     public partial double RowGap { get; set; }
 
+    /// <summary>Space below the compact example picker.</summary>
+    public partial Thickness IndexPickerMargin { get; set; }
+
+    /// <summary>Space between the preview and the right-hand example index.</summary>
+    public partial Thickness IndexPadding { get; set; }
 }

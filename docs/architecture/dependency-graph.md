@@ -24,14 +24,14 @@ flowchart TD
     MK -.-> AG
 ```
 
-图中移动端路径是目标结构。已有移动产品中的 Showcase 仍引用桌面基础库。即使宿主在启动时跳过桌面注册，依赖仍可能随包还原和发布。只有核对依赖图与最终产物后，才能判定移动端已完成隔离。
+图中移动端路径是目标结构。已有移动产品中的 Showcase 仍引用桌面基础库。即使宿主在启动时跳过桌面注册，依赖仍可能随包还原和发布。只有核对依赖图与最终产物后，才能判定移动端已完成隔离。移动运行库只使用 Mobile 的公开界面根能力。产品经 `InternalsVisibleTo` 访问的内部类型不能成为工具包的依赖。
 
 ## 依赖准入
 
 | 发起方 | 允许 | 禁止 |
 | --- | --- | --- |
 | Desktop 运行库 | 桌面控件、ReactiveUI、只读代码查看器及所需语法库 | 产品 Gallery、具体示例、Mobile 运行库 |
-| Mobile 运行库 | 直接依赖同版 Mobile Controls，由它传递共享控件与 Avalonia | Desktop 控件、`AtomUI.GalleryKit.Desktop`、ReactiveUI、AvaloniaEdit、TextMate、指定设计语言及其取值包 |
+| Mobile 运行库 | 直接依赖兼容列表内的 Mobile Controls，由它传递 Mobile Core、共享控件与 Avalonia。只使用公开 API | Desktop 控件、`AtomUI.GalleryKit.Desktop`、ReactiveUI、AvaloniaEdit、TextMate、指定设计语言及其取值包 |
 | 两个专用生成器 | Roslyn、编译器可见的选项与产品声明的输入 | 在编译器进程加载 UI 运行库、执行示例工厂、依赖对端生成器 |
 | 产品宿主 | 对应运行库、设计语言、产品取值包、图标和字体 | 向工具包反向注入产品程序集引用或固定源码路径 |
 
@@ -49,6 +49,8 @@ flowchart TD
 | 关闭模拟器 | 工作台解除事件与适配器，移动界面根释放页面状态 | 两侧分别释放自己创建的对象 |
 
 对端可观察的是条目、部件标识和代码片段。桌面控件实例、ReactiveUI 类型、编辑器对象不能进入 Mobile 的公开签名。适配器随工作台交付，不出现在手机发布资产中。
+
+设备模拟器负责机型外壳、模拟触控与键盘、显式界面根声明和模拟能力源，属于产品工作台，不进入任一 GalleryKit 包。它通过 Mobile 公开的界面根声明为设备视图提供能力。
 
 ## 同进程的隔离条件
 

@@ -61,6 +61,7 @@ foreach ($id in $runtime, $generator) {
             $required += @($frameworks | ForEach-Object { "lib/$_/$id.dll" })
             $required += @(
                 "buildTransitive/$id.props", "buildTransitive/$id.targets", "buildTransitive/$id.versions",
+                'contentFiles/any/any/Localization/GalleryReadingLang/en-US.xlf',
                 'contentFiles/any/any/Localization/GalleryShowCaseHeaderLang/en-US.xlf',
                 'contentFiles/any/any/Localization/SemanticPartPreviewLang/en-US.xlf'
             )

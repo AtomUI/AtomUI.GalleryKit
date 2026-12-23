@@ -23,6 +23,9 @@ public sealed class GalleryKitConfiguration
     /// </summary>
     public GalleryBrandingConfiguration Branding { get; }
 
+    /// <summary>Shared searchable projection of the registered navigation pages.</summary>
+    public GalleryCatalog Catalog { get; }
+
     /// <summary>
     /// The navigation tree of the sidebar, built by the navigation builder of the options. Every page node in
     /// it, at any depth, has a route in <see cref="Routes" />, or building the configuration fails.
@@ -70,6 +73,7 @@ public sealed class GalleryKitConfiguration
     public GalleryShowCaseZoomConfiguration ShowCaseZoom { get; }
 
     private GalleryKitConfiguration(GalleryBrandingConfiguration branding,
+                                    GalleryCatalog catalog,
                                     IReadOnlyList<GalleryNavigationNode> navigationNodes,
                                     IReadOnlyList<EntityKey> defaultOpenKeys,
                                     EntityKey defaultRoute,
@@ -79,6 +83,7 @@ public sealed class GalleryKitConfiguration
                                     GallerySourceCodeDisplayConfiguration sourceCodeDisplay,
                                     GalleryShowCaseZoomConfiguration showCaseZoom)
     {
+        Catalog           = catalog;
         Branding          = branding;
         NavigationNodes   = navigationNodes;
         DefaultOpenKeys   = defaultOpenKeys;
@@ -101,6 +106,7 @@ public sealed class GalleryKitConfiguration
 
         return new GalleryKitConfiguration(
             GalleryBrandingConfiguration.FromOptions(options.Branding),
+            new GalleryCatalog(navigationNodes, options.Catalog),
             navigationNodes,
             Array.AsReadOnly(options.Navigation.DefaultOpenKeys.ToArray()),
             options.Navigation.DefaultRoute,
@@ -194,7 +200,7 @@ public sealed class GalleryKitConfiguration
 
     private static void ValidateShell(GalleryShellOptions shell)
     {
-        if (shell.SidebarWidth <= 0)
+        if (!double.IsFinite(shell.SidebarWidth) || shell.SidebarWidth <= 0)
         {
             throw new GalleryConfigurationException("Gallery shell SidebarWidth must be greater than 0.");
         }
@@ -204,6 +210,14 @@ public sealed class GalleryKitConfiguration
         {
             throw new GalleryConfigurationException(
                 "Gallery shell CollapsedSidebarHeaderSpacing must be a finite value greater than or equal to 0.");
+        }
+
+        static bool IsValidSize(Size size) =>
+            double.IsFinite(size.Width) && size.Width > 0 && double.IsFinite(size.Height) && size.Height > 0;
+
+        if (!IsValidSize(shell.InitialDesktopWindowSize) || !IsValidSize(shell.MinDesktopWindowSize))
+        {
+            throw new GalleryConfigurationException("Gallery window dimensions must be positive and finite.");
         }
 
         if (shell.MinDesktopWindowSize.Width > shell.InitialDesktopWindowSize.Width ||
@@ -221,11 +235,17 @@ public sealed class GalleryKitConfiguration
             throw new GalleryConfigurationException("Gallery branding AppName must not be empty.");
         }
 
+        var keys = new HashSet<EntityKey>();
         foreach (var link in branding.Links)
         {
             if (string.IsNullOrWhiteSpace(link.Key.Value))
             {
                 throw new GalleryConfigurationException("Gallery branding link Key must not be empty.");
+            }
+
+            if (!keys.Add(link.Key))
+            {
+                throw new GalleryConfigurationException($"Duplicate gallery link key '{link.Key}'.");
             }
 
             if (!Uri.TryCreate(link.Uri, UriKind.Absolute, out _))
@@ -268,6 +288,9 @@ public sealed class GalleryBrandingConfiguration
     /// </summary>
     public object? Logo { get; }
 
+    /// <summary>Compact product mark independent of the full wordmark.</summary>
+    public object? CompactLogo { get; }
+
     /// <summary>
     /// The version shown as a tag in the sidebar footer. A <see langword="null" />, empty or whitespace value shows
     /// no tag.
@@ -282,11 +305,13 @@ public sealed class GalleryBrandingConfiguration
 
     private GalleryBrandingConfiguration(string appName,
                                          object? logo,
+                                         object? compactLogo,
                                          string? versionText,
                                          IReadOnlyList<GalleryLink> links)
     {
         AppName     = appName;
         Logo        = logo;
+        CompactLogo = compactLogo;
         VersionText = versionText;
         Links       = links;
     }
@@ -296,6 +321,7 @@ public sealed class GalleryBrandingConfiguration
         return new GalleryBrandingConfiguration(
             options.AppName,
             options.Logo,
+            options.CompactLogo,
             options.VersionText,
             Array.AsReadOnly(options.Links.ToArray()));
     }

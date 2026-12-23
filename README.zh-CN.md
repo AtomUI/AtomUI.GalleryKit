@@ -11,6 +11,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="README.nuget.md#add-a-showcase-card">接入示例</a> ·
+  <a href="docs/architecture/gallery-standard/overview.md">生态 Gallery 设计规范</a> ·
   <a href="docs/overview.md">项目文档</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">问题反馈</a>
 </p>

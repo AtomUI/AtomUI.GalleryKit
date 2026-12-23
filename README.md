@@ -11,6 +11,7 @@
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.nuget.md#add-a-showcase-card">Quick start</a> ·
+  <a href="docs/architecture/gallery-standard/overview.md">Gallery design standard (中文)</a> ·
   <a href="docs/overview.md">Documentation</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">Issues</a>
 </p>

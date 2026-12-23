@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1160" height="492" viewBox="0 0 1160 492" role="img" aria-labelledby="title desc">
+<title id="title">示例浏览与专注阅读的正文布局</title>
+<desc id="desc">左侧按钮示例按声明顺序配对，通栏按钮独占一行。右侧间距页面一次展示一个用法和源码，目录在最右侧。</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif }
+  .code { font-family: "SFMono-Regular", Menlo, Consolas, monospace }
+</style>
+<defs>
+  <linearGradient id="stage" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#fafbfe"/><stop offset="1" stop-color="#ebf1ff"/></linearGradient>
+  <g id="tiles" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="-7" y="-7" width="5" height="5" rx="1"/><rect x="2" y="-7" width="5" height="5" rx="1"/><rect x="-7" y="2" width="5" height="5" rx="1"/><rect x="2" y="2" width="5" height="5" rx="1"/></g>
+  <g id="panel" stroke="currentColor" fill="none" stroke-width="1.55"><rect x="-7" y="-6" width="14" height="12" rx="1.5"/><path d="M-2 -6V6"/></g>
+  <g id="code" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="m-5 -4 -4 4 4 4M5 -4l4 4 -4 4M2 -7 -2 7"/></g>
+  <g id="list" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"><path d="M-7 -5h1m3 0H7M-7 0h1m3 0H7M-7 5h1m3 0H7"/></g>
+  <g id="zoom" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M2 -6H6V-2M6 -6 1 -1M-6 2V6H-2M-6 6 -1 1"/></g>
+</defs>
+<rect x="0" y="0" width="1160" height="492" rx="14" fill="#f4f6f9" stroke="none"/>
+<text x="19" y="34" text-anchor="start" fill="#1a1c23" font-size="16" font-weight="620">浏览模式   /   按用法分栏</text>
+<g transform="translate(17 53)">
+<rect x="0" y="0" width="497" height="422" rx="10" fill="white" stroke="#e3e6ec"/>
+<text x="17" y="41" text-anchor="start" fill="#1a1c23" font-size="24" font-weight="650">Button</text>
+<text x="107" y="38" text-anchor="start" fill="#646b79" font-size="15" font-weight="400">按钮</text>
+<rect x="151" y="23" width="47" height="20" rx="5" fill="#e8f8ef" stroke="none"/>
+<circle cx="161" cy="33" r="2.7" fill="#158159"/>
+<text x="169" y="37" text-anchor="start" fill="#158159" font-size="11" font-weight="500">稳定</text>
+<use xlink:href="#tiles" x="24" y="74" color="#dc3038"/>
+<text x="43" y="79" text-anchor="start" fill="#dc3038" font-size="14" font-weight="620">示例</text>
+<text x="85" y="78" text-anchor="start" fill="#dc3038" font-size="12" font-weight="600">13</text>
+<text x="127" y="79" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">语义部件</text>
+<rect x="409" y="58" width="70" height="32" rx="7" fill="#f8f9fb" stroke="#e3e6ec"/>
+<rect x="411" y="60" width="32" height="28" rx="6" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#tiles" x="427" y="74" color="#1a1c23"/>
+<use xlink:href="#panel" x="461" y="74" color="#646b79"/>
+<rect x="16" y="96" width="465" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<rect x="16" y="95" width="85" height="2" rx="0" fill="#dc3038" stroke="none"/>
+<use xlink:href="#list" x="324" y="74" color="#646b79"/>
+<text x="339" y="78" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">示例目录</text>
+<rect x="16" y="112" width="225" height="99" rx="8" fill="white" stroke="#e3e6ec"/>
+<rect x="17" y="147" width="223" height="63" rx="7" fill="#f8f9fb" stroke="none"/>
+<rect x="17" y="147" width="223" height="10" rx="0" fill="#f8f9fb" stroke="none"/>
+<rect x="16" y="146" width="225" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<text x="28" y="133" text-anchor="start" fill="#1a1c23" font-size="13" font-weight="600">按钮形状</text>
+<use xlink:href="#code" x="194" y="129" color="#646b79"/>
+<use xlink:href="#zoom" x="223" y="129" color="#646b79"/>
+<rect x="256" y="112" width="225" height="99" rx="8" fill="white" stroke="#e3e6ec"/>
+<rect x="257" y="147" width="223" height="63" rx="7" fill="#f8f9fb" stroke="none"/>
+<rect x="257" y="147" width="223" height="10" rx="0" fill="#f8f9fb" stroke="none"/>
+<rect x="256" y="146" width="225" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<text x="268" y="133" text-anchor="start" fill="#1a1c23" font-size="13" font-weight="600">按钮尺寸</text>
+<use xlink:href="#code" x="434" y="129" color="#646b79"/>
+<use xlink:href="#zoom" x="463" y="129" color="#646b79"/>
+<circle cx="52" cy="179" r="15" fill="#2369f5"/>
+<text x="52" y="185" text-anchor="middle" fill="white" font-size="18" font-weight="450">+</text>
+<rect x="78" y="164" width="63" height="30" rx="15" fill="#2369f5" stroke="none"/>
+<text x="110" y="183" text-anchor="middle" fill="white" font-size="13" font-weight="500">Round</text>
+<rect x="151" y="164" width="70" height="30" rx="6" fill="white" stroke="#ccd3e0"/>
+<text x="186.0" y="183" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="500">Default</text>
+<rect x="273" y="164" width="56" height="30" rx="6" fill="#2369f5" stroke="none"/>
+<text x="301.0" y="183" text-anchor="middle" fill="white" font-size="13" font-weight="500">Large</text>
+<rect x="336" y="164" width="65" height="30" rx="6" fill="#2369f5" stroke="none"/>
+<text x="368.5" y="183" text-anchor="middle" fill="white" font-size="13" font-weight="500">Middle</text>
+<rect x="408" y="164" width="55" height="30" rx="6" fill="#2369f5" stroke="none"/>
+<text x="435.5" y="183" text-anchor="middle" fill="white" font-size="13" font-weight="500">Small</text>
+<rect x="16" y="226" width="465" height="99" rx="8" fill="white" stroke="#e3e6ec"/>
+<rect x="17" y="261" width="463" height="63" rx="7" fill="#f8f9fb" stroke="none"/>
+<rect x="17" y="261" width="463" height="10" rx="0" fill="#f8f9fb" stroke="none"/>
+<rect x="16" y="260" width="465" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<text x="28" y="247" text-anchor="start" fill="#1a1c23" font-size="13" font-weight="600">通栏按钮</text>
+<use xlink:href="#code" x="434" y="243" color="#646b79"/>
+<use xlink:href="#zoom" x="463" y="243" color="#646b79"/>
+<rect x="34" y="278" width="429" height="30" rx="6" fill="#2369f5" stroke="none"/>
+<text x="248.5" y="297" text-anchor="middle" fill="white" font-size="13" font-weight="500">Block</text>
+<text x="18" y="365" text-anchor="start" fill="#1a1c23" font-size="14" font-weight="550">按顺序配对，空间不足时整行展示。</text>
+<text x="18" y="391" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">整行项之前落单的用法也占满一行。</text>
+</g>
+<text x="534" y="34" text-anchor="start" fill="#1a1c23" font-size="16" font-weight="620">专注模式   /   选择当前用法</text>
+<g transform="translate(532 53)">
+<rect x="0" y="0" width="611" height="422" rx="10" fill="white" stroke="#e3e6ec"/>
+<text x="17" y="41" text-anchor="start" fill="#1a1c23" font-size="24" font-weight="650">Space</text>
+<text x="107" y="38" text-anchor="start" fill="#646b79" font-size="15" font-weight="400">间距</text>
+<rect x="151" y="23" width="47" height="20" rx="5" fill="#e8f8ef" stroke="none"/>
+<circle cx="161" cy="33" r="2.7" fill="#158159"/>
+<text x="169" y="37" text-anchor="start" fill="#158159" font-size="11" font-weight="500">稳定</text>
+<use xlink:href="#tiles" x="24" y="74" color="#dc3038"/>
+<text x="43" y="79" text-anchor="start" fill="#dc3038" font-size="14" font-weight="620">示例</text>
+<text x="85" y="78" text-anchor="start" fill="#dc3038" font-size="12" font-weight="600">10</text>
+<text x="127" y="79" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">语义部件</text>
+<rect x="523" y="58" width="70" height="32" rx="7" fill="#f8f9fb" stroke="#e3e6ec"/>
+<rect x="559" y="60" width="32" height="28" rx="6" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#tiles" x="541" y="74" color="#646b79"/>
+<use xlink:href="#panel" x="575" y="74" color="#1a1c23"/>
+<rect x="16" y="96" width="579" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<rect x="16" y="95" width="85" height="2" rx="0" fill="#dc3038" stroke="none"/>
+<rect x="16" y="112" width="398" height="166" rx="8" fill="white" stroke="#e3e6ec"/>
+<rect x="17" y="113" width="396" height="104" rx="7" fill="url(#stage)" stroke="none"/>
+<rect x="17" y="210" width="396" height="7" rx="0" fill="#edf2ff" stroke="none"/>
+<rect x="102" y="143" width="45" height="45" rx="6" fill="#dce8ff" stroke="none"/>
+<text x="124" y="169" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">1</text>
+<rect x="153" y="143" width="45" height="45" rx="6" fill="#dce8ff" stroke="none"/>
+<text x="175" y="169" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">2</text>
+<rect x="204" y="143" width="45" height="45" rx="6" fill="#dce8ff" stroke="none"/>
+<text x="226" y="169" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">3</text>
+<rect x="258" y="150" width="62" height="30" rx="6" fill="white" stroke="#ccd3e0"/>
+<text x="289.0" y="169" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="500">间距 6</text>
+<text x="30" y="242" text-anchor="start" fill="#1a1c23" font-size="14" font-weight="600">基础用法</text>
+<text x="30" y="263" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">为拥挤的组件添加水平间距。</text>
+<use xlink:href="#code" x="322" y="246" color="#646b79"/>
+<text x="336" y="250" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">源码</text>
+<use xlink:href="#zoom" x="392" y="246" color="#646b79"/>
+<rect x="16" y="292" width="398" height="114" rx="8" fill="white" stroke="#e3e6ec"/>
+<rect x="17" y="293" width="396" height="34" rx="7" fill="#f8f9fb" stroke="none"/>
+<rect x="17" y="326" width="396" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<text x="30" y="314" text-anchor="start" fill="#1a1c23" font-size="13" font-weight="600">AXAML</text>
+<text class="code" x="97" y="314" text-anchor="start" fill="#646b79" font-size="12" font-weight="450">SpaceShowCase.axaml</text>
+<use xlink:href="#zoom" x="392" y="310" color="#646b79"/>
+<text class="code" x="31" y="348" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">1</text>
+<text class="code" x="54" y="348" text-anchor="start" fill="#9c206b" font-size="12" font-weight="400">&lt;atom:Space&gt;</text>
+<text class="code" x="31" y="370" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">2</text>
+<text class="code" x="54" y="370" text-anchor="start" fill="#9c206b" font-size="12" font-weight="400">    &lt;atom:Button ButtonType=&quot;Primary&quot; /&gt;</text>
+<text class="code" x="31" y="392" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">3</text>
+<text class="code" x="54" y="392" text-anchor="start" fill="#9c206b" font-size="12" font-weight="400">&lt;/atom:Space&gt;</text>
+<use xlink:href="#list" x="445" y="126" color="#646b79"/>
+<text x="464" y="130" text-anchor="start" fill="#646b79" font-size="13" font-weight="600">本页示例</text>
+<rect x="430" y="143" width="165" height="30" rx="5" fill="#fcebed" stroke="none"/>
+<rect x="430" y="150" width="3" height="16" rx="1" fill="#dc3038" stroke="none"/>
+<text class="code" x="442" y="162" text-anchor="start" fill="#dc3038" font-size="11" font-weight="500">01</text>
+<text x="469" y="162" text-anchor="start" fill="#dc3038" font-size="13" font-weight="600">基础用法</text>
+<text class="code" x="442" y="194" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">02</text>
+<text x="469" y="194" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">垂直间距</text>
+<text class="code" x="442" y="226" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">03</text>
+<text x="469" y="226" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">间距尺寸</text>
+<text class="code" x="442" y="258" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">04</text>
+<text x="469" y="258" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">对齐</text>
+<text class="code" x="442" y="290" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">05</text>
+<text x="469" y="290" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">自动换行</text>
+<text class="code" x="442" y="322" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">06</text>
+<text x="469" y="322" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">分隔符</text>
+<text class="code" x="442" y="354" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">07</text>
+<text x="469" y="354" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">表单紧凑模式</text>
+<text class="code" x="442" y="386" text-anchor="start" fill="#646b79" font-size="11" font-weight="500">08</text>
+<text x="469" y="386" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">按钮紧凑模式</text>
+</g>
+</svg>

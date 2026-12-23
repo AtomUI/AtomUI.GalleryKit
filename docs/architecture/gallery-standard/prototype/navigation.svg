@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1120" height="786" viewBox="0 0 1120 786" role="img" aria-labelledby="title desc">
+<title id="title">同一间距页面在三种窗口宽度下的状态</title>
+<desc id="desc">由上到下是 984、761 和 520 DIP 的窗口局部。三个窗口左边缘对齐，导航从完整字标切换为红色 A，再让出全部空间。目录从完整标题切换为紧凑索引和工具栏入口。底部对比 811 和 812 DIP 的连续分配。</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif }
+  .code { font-family: "SFMono-Regular", Menlo, Consolas, monospace }
+</style>
+<defs>
+  <linearGradient id="stage" x1="0" x2=".6" y1="0" y2="1"><stop stop-color="#fafbfe"/><stop offset="1" stop-color="#ebf1ff"/></linearGradient>
+  <g id="search" fill="none" stroke="#6a7280" stroke-width="1.7"><circle cx="-1.5" cy="-1.5" r="5.5"/><path d="m3 3 4 4"/></g>
+  <g id="tiles" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="-7" y="-7" width="5" height="5" rx="1"/><rect x="2" y="-7" width="5" height="5" rx="1"/><rect x="-7" y="2" width="5" height="5" rx="1"/><rect x="2" y="2" width="5" height="5" rx="1"/></g>
+  <g id="panel" stroke="currentColor" fill="none" stroke-width="1.55"><rect x="-7" y="-6" width="14" height="12" rx="1.5"/><path d="M-2 -6V6"/></g>
+  <g id="home" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="m-7 -1 7 -6 7 6v8H2V1h-4v6h-5Z"/></g>
+  <g id="list" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"><path d="M-7 -5h1m3 0H7M-7 0h1m3 0H7M-7 5h1m3 0H7"/></g>
+  <g id="cube" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M0 -8 7 -4V4L0 8 -7 4V-4ZM-7 -4 0 0 7 -4M0 0V8"/></g>
+  <g id="zoom" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M2 -6H6V-2M6 -6 1 -1M-6 2V6H-2M-6 6 -1 1"/></g>
+</defs>
+<rect x="0" y="0" width="1120" height="786" rx="13" fill="#f4f6f9" stroke="none"/>
+<text x="17" y="38" text-anchor="start" fill="#646b79" font-size="13" font-weight="500">W</text>
+<text x="17" y="69" text-anchor="start" fill="#1a1c23" font-size="23" font-weight="650">984</text>
+<text x="17" y="88" text-anchor="start" fill="#646b79" font-size="12" font-weight="500">DIP</text>
+<g transform="translate(106 18)">
+<rect x="0.5" y="0.5" width="985" height="194" rx="10" fill="white" stroke="#e3e6ec"/>
+<rect x="1" y="1" width="984" height="41" rx="10" fill="white" stroke="none"/>
+<rect x="1" y="41" width="984" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<circle cx="22" cy="21" r="6" fill="#ff6058"/>
+<circle cx="42" cy="21" r="6" fill="#ffbf31"/>
+<circle cx="62" cy="21" r="6" fill="#28c840"/>
+<use xlink:href="#panel" x="99" y="21" color="#646b79"/>
+<circle cx="127" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="132" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="137" cy="21" r="1.35" fill="#646b79"/>
+<text x="493" y="25" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">Space — AtomUI Gallery</text>
+<path d="M768 15l-6 6 6 6 6 -6Z" fill="none" stroke="#2a73ff" stroke-width="2.3"/>
+<circle cx="768" cy="21" r="2" fill="#dc3038"/>
+<text x="782" y="25" text-anchor="start" fill="#1a1c23" font-size="12" font-weight="500">Ant Design  ⌄</text>
+<text x="887" y="25" text-anchor="start" fill="#646b79" font-size="13" font-weight="550">文</text>
+<path d="M931 15a6 6 0 1 0 6 8a6 6 0 0 1 -6 -8Z" stroke="#646b79" stroke-width="1.6" fill="none"/>
+<rect x="946" y="13" width="1" height="16" rx="0" fill="#e3e6ec" stroke="none"/>
+<use xlink:href="#zoom" x="966" y="21" color="#646b79"/>
+<rect x="1" y="42" width="196" height="151" rx="0" fill="#f8f9fb" stroke="none"/>
+<rect x="196" y="42" width="1" height="151" rx="0" fill="#e3e6ec" stroke="none"/>
+<image x="21" y="52" width="139" height="33"  xlink:href="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSLlm77lsYJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDczMiAxNzIiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDczMiAxNzI7IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7ZmlsbDojRTYwMDEyO30KCS5zdDF7ZmlsbDojRTYwMDEyO30KCS5zdDJ7ZmlsbDojRkZGRkZGO30KPC9zdHlsZT4KCTxnPgoJPHBhdGggY2xhc3M9InN0MCIgZD0iTTU3LjksNzcuM2M2LjgtMy4zLDE1LjUsMC4xLDE5LDYuNmMxNS40LDI2LDMwLjYsNTIuMSw0NS44LDc4LjJjLTcuMSwwLTE0LjMsMC4xLTIxLjMtMC4zCgkJYy05LjMtMTYtMTktMzEuOC0yOC4zLTQ3LjhjLTIuOS01LjEtNi42LTkuNS05LjQtMTQuNmMtMTAuMSwxNi4zLTE5LjgsMzIuNi0yOS44LDQ5YzEyLjgsMCwyNS43LDAsMzguNiwwYzIuNyw0LjUsNS40LDkuMSw4LDEzLjYKCQljLTI1LjQsMC01MC44LDAtNzYuMiwwYzE0LjktMjUuMiwzMC4yLTUwLjIsNDUuMS03NS4yQzUxLjUsODMuMSw1My45LDc5LjEsNTcuOSw3Ny4zTDU3LjksNzcuM3oiLz4KCQk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNOTguMyw3Ni4zYzI3LjQtMC42LDU0LjctMC4xLDgyLTAuM2M4LDAuMSwxNi4xLTAuMiwyNC4xLDAuM2MwLDQuNSwwLDksMCwxMy41Yy0xMy43LDAuNi0yNy40LDAuMS00MS4xLDAuMwoJCWMwLDI0LDAsNDguMSwwLDcyLjFjLTUuNiwwLTExLjMsMC0xNywwYzAtMjQsMC00OC4xLDAtNzIuMWMtMTMuNS0wLjItMjYuOSwwLjQtNDAuNC0wLjNDMTAzLjQsODUuMiwxMDAuOSw4MC43LDk4LjMsNzYuMwoJCUw5OC4zLDc2LjN6Ii8+CgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI2MCw3Mi4xYy0yNS45LDAtNDcsMjEuMS00Nyw0N3MyMS4xLDQ3LDQ3LDQ3czQ3LTIxLjEsNDctNDdDMzA3LDkzLjEsMjg2LDcyLjEsMjYwLDcyLjF6IE0yNjAsMTQ4LjgKCQljLTE2LjQsMC0yOS43LTEzLjMtMjkuNy0yOS43czEzLjMtMjkuNywyOS43LTI5LjdjMTYuNSwwLDI5LjcsMTMuMywyOS43LDI5LjdTMjc2LjQsMTQ4LjgsMjYwLDE0OC44eiIvPgoJCTwhLS0g5pu/5o2i5ZCO55qEIHBhdGgg5YWD57SgIC0tPgoJCTxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik00MDkuMywxMDguNiBMMzg0LDE1Ni4xIEwzNzcuMywxNTYuMSBMMzUwLjQsMTA0LjUgTDMzOC42LDE2Mi40IEwzMTkuNCwxNjIuNCBMMzM3LjYsNzUuNyBMMzU2LjIsNzUuNwoJCUwzODAsMTE2LjggTDM4Mi4yLDExNi44IEw0MDUuNCw3NS43IEw0MjQuOSw3NS43IEw0NDIuNSwxNjIuNCBMNDIzLjEsMTYyLjQgTDQxMS42LDEwNC41IEw0MDkuMywxMDguNiBaIi8+CgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTU3OC43LDc2LjRjMCwyNCwwLDYzLjYsMCw4Ny42Yy01LjYsMC0xMS4zLDAtMTcsMGMwLTI0LDAtNjMuNiwwLTg3LjYiLz4KCQk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNNTAyLjMsMTY1LjNoLTguMWMtMjEuNywwLTM5LjMtMTguMi0zOS4zLTQwLjZWNzYuOWgxNy4ydjQ3LjljMCwxMi44LDEwLDIzLjQsMjIuMSwyMy40aDguMQoJCWMxMi4zLDAsMjIuMS0xMC40LDIyLjEtMjMuNFY3Ni45aDE3LjJ2NDcuOUM1NDEuOCwxNDcuMSw1MjQsMTY1LjMsNTAyLjMsMTY1LjNMNTAyLjMsMTY1LjN6Ii8+CjwvZz4KCTxwYXRoIGNsYXNzPSJzdDEiIGQ9Ik02ODQuNSw4OC43SDU5NFY0Ny4zYzAtMjIuOSwxOC41LTQxLjQsNDEuNC00MS40aDQ5LjJjMjIuOSwwLDQxLjQsMTguNSw0MS40LDQxLjRsMCwwCglDNzI2LDcwLjIsNzA3LjUsODguNyw2ODQuNSw4OC43eiIvPgoJPGc+Cgk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNjYxLjQsMzUuN2MyLjEsMCwzLjgsMS43LDMuOCwzLjhoNy43YzAtNi4zLTUuMS0xMS41LTExLjUtMTEuNXMtMTEuNSw1LjEtMTEuNSwxMS41UzY1NS4xLDUxLDY2MS40LDUxCgkJYzIuMSwwLDMuOCwxLjcsMy44LDMuOGMwLDIuMS0xLjcsMy44LTMuOCwzLjhzLTMuOC0xLjctMy44LTMuOGgtNy43YzAsNi4zLDUuMSwxMS41LDExLjUsMTEuNXMxMS41LTUuMSwxMS41LTExLjUKCQlzLTUuMS0xMS41LTExLjUtMTEuNWMtMi4xLDAtMy44LTEuNy0zLjgtMy44UzY1OS4zLDM1LjcsNjYxLjQsMzUuN3oiLz4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNjMyLjcsMjguNWgtMy4xYy02LjYsMC0xMS45LDUuMy0xMS45LDExLjl2MTQuM2MwLDYuNiw1LjMsMTEuOSwxMS45LDExLjloMy4xYzYuNiwwLDExLjktNS4zLDExLjktMTEuOVY0MC40CgkJQzY0NC42LDMzLjgsNjM5LjIsMjguNSw2MzIuNywyOC41eiBNNjM2LjksNTQuN2MwLDIuMy0xLjksNC4yLTQuMiw0LjJoLTMuMWMtMi4zLDAtNC4yLTEuOS00LjItNC4yVjQwLjRjMC0yLjMsMS45LTQuMiw0LjItNC4yCgkJaDMuMWMyLjMsMCw0LjIsMS45LDQuMiw0LjJWNTQuN3oiLz4KCQk8cGF0aCBjbGFzcz0ic3QyIiBkPSJNNjkwLjcsNDMuM2MtMi4xLDAtMy44LTEuNy0zLjgtMy44czEuNy0zLjgsMy44LTMuOGMyLjEsMCwzLjgsMS43LDMuOCwzLjhoNy43YzAtNi4zLTUuMS0xMS41LTExLjUtMTEuNQoJCWMtNi4zLDAtMTEuNSw1LjEtMTEuNSwxMS41UzY4NC40LDUxLDY5MC43LDUxYzIuMSwwLDMuOCwxLjcsMy44LDMuOGMwLDIuMS0xLjcsMy44LTMuOCwzLjhjLTIuMSwwLTMuOC0xLjctMy44LTMuOGgtNy43CgkJYzAsNi4zLDUuMSwxMS41LDExLjUsMTEuNWM2LjMsMCwxMS41LTUuMSwxMS41LTExLjVTNjk3LjEsNDMuMyw2OTAuNyw0My4zeiIvPgo8L2c+Cjwvc3ZnPgo="/>
+<rect x="15" y="101" width="167" height="34" rx="7" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#search" x="32" y="118" color="#646b79"/>
+<text x="49" y="122" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">搜索组件</text>
+<text x="146" y="122" text-anchor="start" fill="#646b79" font-size="11" font-weight="400">⌘ K</text>
+<use xlink:href="#home" x="34" y="164" color="#646b79"/>
+<text x="54" y="168" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">概览</text>
+<text x="222" y="73" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">组件图鉴   ›   布局</text>
+<use xlink:href="#cube" x="945" y="69" color="#646b79"/>
+<text x="222" y="114" text-anchor="start" fill="#1a1c23" font-size="28" font-weight="670">Space</text>
+<text x="314" y="109" text-anchor="start" fill="#646b79" font-size="16" font-weight="400">间距</text>
+<rect x="359" y="94" width="47" height="20" rx="5" fill="#e8f8ef" stroke="none"/>
+<circle cx="369" cy="104" r="2.7" fill="#158159"/>
+<text x="377" y="108" text-anchor="start" fill="#158159" font-size="11" font-weight="500">稳定</text>
+<use xlink:href="#tiles" x="230" y="148" color="#dc3038"/>
+<text x="247" y="152" text-anchor="start" fill="#dc3038" font-size="13" font-weight="600">示例</text>
+<rect x="281" y="139" width="23" height="18" rx="5" fill="#fcebed" stroke="none"/>
+<text x="293" y="152" text-anchor="middle" fill="#dc3038" font-size="11" font-weight="550">10</text>
+<text x="330" y="152" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">语义部件</text>
+<rect x="222" y="167" width="737" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<rect x="222" y="166" width="82" height="2" rx="0" fill="#dc3038" stroke="none"/>
+<rect x="891" y="132" width="68" height="30" rx="7" fill="#f8f9fb" stroke="#e3e6ec"/>
+<rect x="925" y="134" width="31" height="26" rx="5" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#tiles" x="908" y="147" color="#646b79"/>
+<use xlink:href="#panel" x="940" y="147" color="#1a1c23"/>
+<rect x="222" y="181" width="537" height="12" rx="4" fill="#eff4ff" stroke="none"/>
+<use xlink:href="#list" x="783" y="183" color="#646b79"/>
+<text x="800" y="187" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">本页示例</text>
+</g>
+<text x="17" y="144" text-anchor="start" fill="#1a1c23" font-size="13" font-weight="550">展开导航</text>
+<text x="17" y="169" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">196 DIP</text>
+<text x="17" y="254" text-anchor="start" fill="#646b79" font-size="13" font-weight="500">W</text>
+<text x="17" y="285" text-anchor="start" fill="#1a1c23" font-size="23" font-weight="650">761</text>
+<text x="17" y="304" text-anchor="start" fill="#646b79" font-size="12" font-weight="500">DIP</text>
+<g transform="translate(106 234)">
+<rect x="0.5" y="0.5" width="762" height="194" rx="10" fill="white" stroke="#e3e6ec"/>
+<rect x="1" y="1" width="761" height="41" rx="10" fill="white" stroke="none"/>
+<rect x="1" y="41" width="761" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<circle cx="22" cy="21" r="6" fill="#ff6058"/>
+<circle cx="42" cy="21" r="6" fill="#ffbf31"/>
+<circle cx="62" cy="21" r="6" fill="#28c840"/>
+<use xlink:href="#panel" x="99" y="21" color="#646b79"/>
+<circle cx="127" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="132" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="137" cy="21" r="1.35" fill="#646b79"/>
+<text x="381" y="25" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">Space — AtomUI Gallery</text>
+<path d="M545 15l-6 6 6 6 6 -6Z" fill="none" stroke="#2a73ff" stroke-width="2.3"/>
+<circle cx="545" cy="21" r="2" fill="#dc3038"/>
+<text x="559" y="25" text-anchor="start" fill="#1a1c23" font-size="12" font-weight="500">Ant Design  ⌄</text>
+<text x="664" y="25" text-anchor="start" fill="#646b79" font-size="13" font-weight="550">文</text>
+<path d="M708 15a6 6 0 1 0 6 8a6 6 0 0 1 -6 -8Z" stroke="#646b79" stroke-width="1.6" fill="none"/>
+<rect x="723" y="13" width="1" height="16" rx="0" fill="#e3e6ec" stroke="none"/>
+<use xlink:href="#zoom" x="743" y="21" color="#646b79"/>
+<rect x="1" y="42" width="64" height="151" rx="0" fill="#f8f9fb" stroke="none"/>
+<rect x="64" y="42" width="1" height="151" rx="0" fill="#e3e6ec" stroke="none"/>
+<image x="18" y="54" width="28" height="28"  xlink:href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB3aWR0aD0iMTI4cHgiIGhlaWdodD0iMTI4cHgiIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB2ZXJzaW9uPSIxLjEiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxkZWZzPgogICAgPHBhdGggZD0iTTEyOCAwTDEyOCAwTDEyOCAxMjhMMCAxMjhMMCAwTDEyOCAwWiIgaWQ9InBhdGhfMSIgLz4KICAgIDxjbGlwUGF0aCBpZD0iY2xpcF8xIj4KICAgICAgPHVzZSB4bGluazpocmVmPSIjcGF0aF8xIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGwtcnVsZT0iZXZlbm9kZCIgLz4KICAgIDwvY2xpcFBhdGg+CiAgPC9kZWZzPgogIDxnIGlkPSJBVE9NVUktTE9HTyI+CiAgICA8cGF0aCBkPSJNMTI4IDBMMTI4IDBMMTI4IDEyOEwwIDEyOEwwIDBMMTI4IDBaIiBpZD0iQVRPTVVJLUxPR08iIGZpbGw9Im5vbmUiIHN0cm9rZT0ibm9uZSIgLz4KICAgIDxwYXRoIGQ9Ik01OCAyMC4zMTYzQzY1LjEgMTYuOTE2MyA3NC4yIDIwLjQxNjMgNzcuOSAyNy4yMTYzQzk0IDU0LjQxNjMgMTA5LjkgODEuNjE2MyAxMjUuNyAxMDguOTE2QzExOC4zIDEwOC45MTYgMTEwLjggMTA5LjAxNiAxMDMuNCAxMDguNjE2QzkzLjcgOTEuOTE2MyA4My42IDc1LjQxNjMgNzMuOCA1OC43MTYzQzcwLjggNTMuNDE2MyA2Ni45IDQ4LjgxNjMgNjQgNDMuNDE2M0M1My41IDYwLjQxNjMgNDMuMyA3Ny41MTYzIDMyLjkgOTQuNjE2M0M0Ni4zIDk0LjYxNjMgNTkuOCA5NC42MTYzIDczLjIgOTQuNjE2M0M3NiA5OS4zMTYzIDc4LjggMTA0LjExNiA4MS42IDEwOC44MTZDNTUuMSAxMDguODE2IDI4LjUgMTA4LjgxNiAyIDEwOC44MTZDMTcuNiA4Mi41MTYzIDMzLjUgNTYuNDE2MyA0OS4xIDMwLjIxNjNDNTEuMyAyNi4zMTYzIDUzLjggMjIuMTE2MyA1OCAyMC4zMTYzTDU4IDIwLjMxNjNaIiBpZD0iU2hhcGUiIGZpbGw9IiNFNjAwMTIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSJub25lIiBjbGlwLXBhdGg9InVybCgjY2xpcF8xKSIgLz4KICA8L2c+Cjwvc3ZnPg=="/>
+<use xlink:href="#search" x="32" y="108" color="#646b79"/>
+<use xlink:href="#home" x="32" y="141" color="#646b79"/>
+<use xlink:href="#tiles" x="32" y="174" color="#646b79"/>
+<text x="87" y="73" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">组件图鉴   ›   布局</text>
+<use xlink:href="#cube" x="725" y="69" color="#646b79"/>
+<text x="87" y="114" text-anchor="start" fill="#1a1c23" font-size="28" font-weight="670">Space</text>
+<text x="179" y="109" text-anchor="start" fill="#646b79" font-size="16" font-weight="400">间距</text>
+<rect x="224" y="94" width="47" height="20" rx="5" fill="#e8f8ef" stroke="none"/>
+<circle cx="234" cy="104" r="2.7" fill="#158159"/>
+<text x="242" y="108" text-anchor="start" fill="#158159" font-size="11" font-weight="500">稳定</text>
+<use xlink:href="#tiles" x="95" y="148" color="#dc3038"/>
+<text x="112" y="152" text-anchor="start" fill="#dc3038" font-size="13" font-weight="600">示例</text>
+<rect x="146" y="139" width="23" height="18" rx="5" fill="#fcebed" stroke="none"/>
+<text x="158" y="152" text-anchor="middle" fill="#dc3038" font-size="11" font-weight="550">10</text>
+<text x="195" y="152" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">语义部件</text>
+<rect x="87" y="167" width="652" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<rect x="87" y="166" width="82" height="2" rx="0" fill="#dc3038" stroke="none"/>
+<use xlink:href="#list" x="583" y="148" color="#646b79"/>
+<text x="598" y="152" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">示例目录  ⌄</text>
+<rect x="671" y="132" width="68" height="30" rx="7" fill="#f8f9fb" stroke="#e3e6ec"/>
+<rect x="705" y="134" width="31" height="26" rx="5" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#tiles" x="688" y="147" color="#646b79"/>
+<use xlink:href="#panel" x="720" y="147" color="#1a1c23"/>
+<rect x="87" y="181" width="520" height="12" rx="4" fill="#eff4ff" stroke="none"/>
+<rect x="615" y="181" width="124" height="12" rx="4" fill="#fdecec"/>
+</g>
+<text x="892" y="314" text-anchor="start" fill="#1a1c23" font-size="17" font-weight="600">图标栏</text>
+<text x="892" y="343" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">常驻占位 64 DIP</text>
+<text x="892" y="370" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">紧凑索引与工具栏目录</text>
+<text x="17" y="470" text-anchor="start" fill="#646b79" font-size="13" font-weight="500">W</text>
+<text x="17" y="501" text-anchor="start" fill="#1a1c23" font-size="23" font-weight="650">520</text>
+<text x="17" y="520" text-anchor="start" fill="#646b79" font-size="12" font-weight="500">DIP</text>
+<g transform="translate(106 450)">
+<rect x="0.5" y="0.5" width="521" height="194" rx="10" fill="white" stroke="#e3e6ec"/>
+<rect x="1" y="1" width="520" height="41" rx="10" fill="white" stroke="none"/>
+<rect x="1" y="41" width="520" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<circle cx="22" cy="21" r="6" fill="#ff6058"/>
+<circle cx="42" cy="21" r="6" fill="#ffbf31"/>
+<circle cx="62" cy="21" r="6" fill="#28c840"/>
+<circle cx="127" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="132" cy="21" r="1.35" fill="#646b79"/>
+<circle cx="137" cy="21" r="1.35" fill="#646b79"/>
+<text x="261" y="25" text-anchor="middle" fill="#1a1c23" font-size="13" font-weight="600">Space — AtomUI Gallery</text>
+<text x="423" y="25" text-anchor="start" fill="#646b79" font-size="13" font-weight="550">文</text>
+<path d="M467 15a6 6 0 1 0 6 8a6 6 0 0 1 -6 -8Z" stroke="#646b79" stroke-width="1.6" fill="none"/>
+<rect x="482" y="13" width="1" height="16" rx="0" fill="#e3e6ec" stroke="none"/>
+<use xlink:href="#zoom" x="502" y="21" color="#646b79"/>
+<image x="87" y="9" width="24" height="24"  xlink:href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHN2ZyB3aWR0aD0iMTI4cHgiIGhlaWdodD0iMTI4cHgiIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB2ZXJzaW9uPSIxLjEiIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxkZWZzPgogICAgPHBhdGggZD0iTTEyOCAwTDEyOCAwTDEyOCAxMjhMMCAxMjhMMCAwTDEyOCAwWiIgaWQ9InBhdGhfMSIgLz4KICAgIDxjbGlwUGF0aCBpZD0iY2xpcF8xIj4KICAgICAgPHVzZSB4bGluazpocmVmPSIjcGF0aF8xIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGwtcnVsZT0iZXZlbm9kZCIgLz4KICAgIDwvY2xpcFBhdGg+CiAgPC9kZWZzPgogIDxnIGlkPSJBVE9NVUktTE9HTyI+CiAgICA8cGF0aCBkPSJNMTI4IDBMMTI4IDBMMTI4IDEyOEwwIDEyOEwwIDBMMTI4IDBaIiBpZD0iQVRPTVVJLUxPR08iIGZpbGw9Im5vbmUiIHN0cm9rZT0ibm9uZSIgLz4KICAgIDxwYXRoIGQ9Ik01OCAyMC4zMTYzQzY1LjEgMTYuOTE2MyA3NC4yIDIwLjQxNjMgNzcuOSAyNy4yMTYzQzk0IDU0LjQxNjMgMTA5LjkgODEuNjE2MyAxMjUuNyAxMDguOTE2QzExOC4zIDEwOC45MTYgMTEwLjggMTA5LjAxNiAxMDMuNCAxMDguNjE2QzkzLjcgOTEuOTE2MyA4My42IDc1LjQxNjMgNzMuOCA1OC43MTYzQzcwLjggNTMuNDE2MyA2Ni45IDQ4LjgxNjMgNjQgNDMuNDE2M0M1My41IDYwLjQxNjMgNDMuMyA3Ny41MTYzIDMyLjkgOTQuNjE2M0M0Ni4zIDk0LjYxNjMgNTkuOCA5NC42MTYzIDczLjIgOTQuNjE2M0M3NiA5OS4zMTYzIDc4LjggMTA0LjExNiA4MS42IDEwOC44MTZDNTUuMSAxMDguODE2IDI4LjUgMTA4LjgxNiAyIDEwOC44MTZDMTcuNiA4Mi41MTYzIDMzLjUgNTYuNDE2MyA0OS4xIDMwLjIxNjNDNTEuMyAyNi4zMTYzIDUzLjggMjIuMTE2MyA1OCAyMC4zMTYzTDU4IDIwLjMxNjNaIiBpZD0iU2hhcGUiIGZpbGw9IiNFNjAwMTIiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSJub25lIiBjbGlwLXBhdGg9InVybCgjY2xpcF8xKSIgLz4KICA8L2c+Cjwvc3ZnPg=="/>
+<text x="17" y="73" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">组件图鉴   ›   布局</text>
+<use xlink:href="#cube" x="490" y="69" color="#646b79"/>
+<text x="17" y="114" text-anchor="start" fill="#1a1c23" font-size="28" font-weight="670">Space</text>
+<text x="109" y="109" text-anchor="start" fill="#646b79" font-size="16" font-weight="400">间距</text>
+<rect x="154" y="94" width="47" height="20" rx="5" fill="#e8f8ef" stroke="none"/>
+<circle cx="164" cy="104" r="2.7" fill="#158159"/>
+<text x="172" y="108" text-anchor="start" fill="#158159" font-size="11" font-weight="500">稳定</text>
+<use xlink:href="#tiles" x="25" y="148" color="#dc3038"/>
+<text x="42" y="152" text-anchor="start" fill="#dc3038" font-size="13" font-weight="600">示例</text>
+<rect x="76" y="139" width="23" height="18" rx="5" fill="#fcebed" stroke="none"/>
+<text x="88" y="152" text-anchor="middle" fill="#dc3038" font-size="11" font-weight="550">10</text>
+<text x="125" y="152" text-anchor="start" fill="#646b79" font-size="13" font-weight="400">语义部件</text>
+<rect x="17" y="167" width="487" height="1" rx="0" fill="#e3e6ec" stroke="none"/>
+<rect x="17" y="166" width="82" height="2" rx="0" fill="#dc3038" stroke="none"/>
+<use xlink:href="#list" x="348" y="148" color="#646b79"/>
+<text x="363" y="152" text-anchor="start" fill="#646b79" font-size="12" font-weight="400">示例目录  ⌄</text>
+<rect x="436" y="132" width="68" height="30" rx="7" fill="#f8f9fb" stroke="#e3e6ec"/>
+<rect x="470" y="134" width="31" height="26" rx="5" fill="white" stroke="#e3e6ec"/>
+<use xlink:href="#tiles" x="453" y="147" color="#646b79"/>
+<use xlink:href="#panel" x="485" y="147" color="#1a1c23"/>
+<rect x="17" y="181" width="487" height="12" rx="4" fill="#eff4ff" stroke="none"/>
+</g>
+<text x="651" y="530" text-anchor="start" fill="#1a1c23" font-size="17" font-weight="600">临时导航</text>
+<text x="651" y="559" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">常驻占位 0 DIP</text>
+<text x="651" y="586" text-anchor="start" fill="#646b79" font-size="14" font-weight="400">从标题栏打开侧栏</text>
+<g transform="translate(17 661)">
+  <rect width="1086" height="110" rx="12" fill="#ffffff" stroke="#e3e6ec"/>
+  <text x="21" y="32" font-size="15" font-weight="650" fill="#1a1c23">连续分配</text>
+  <text x="21" y="57" font-size="12" fill="#646b79">窗口增加 1 DIP</text>
+  <text x="21" y="78" font-size="12" fill="#646b79">正文宽度保持不变</text>
+  <g class="code" fill="#4a5160" font-size="12">
+    <text x="163" y="39">811</text><text x="163" y="81">812</text>
+    <rect x="212" y="18" width="64" height="33" rx="5" fill="#ffe0e1"/>
+    <rect x="212" y="60" width="65" height="33" rx="5" fill="#ffe0e1"/>
+    <rect x="276" y="18" width="747" height="33" rx="5" fill="#e4edff"/>
+    <rect x="277" y="60" width="747" height="33" rx="5" fill="#e4edff"/>
+    <text x="222" y="39">N 64</text><text x="222" y="81">N 65</text>
+    <text x="627" y="39">C 747</text><text x="628" y="81">C 747</text>
+  </g>
+</g>
+</svg>

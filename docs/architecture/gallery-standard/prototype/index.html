@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>AtomUI 生态 Gallery 设计与架构规范 v1.0</title>
+    <link rel="stylesheet" href="gallery.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="media.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="gallery.js"></script>
+  </head>
+  <body>
+    <header class="reference-bar">
+      <strong>AtomUI 生态 Gallery <span>设计与架构规范 v1.0</span></strong>
+      <label
+        >起始场景
+        <select id="scene"></select
+      ></label>
+      <label id="visibilityTest" hidden>可见用法
+        <select id="examples">
+          <option value="all">全部</option>
+          <option value="skip">隐藏原第 04 项</option>
+          <option value="one">仅原第 05 项</option>
+          <option value="none">无可用项</option>
+        </select>
+      </label>
+      <button id="restart" type="button">重置场景</button>
+      <a href="overview.md" title="查看原型索引与验收项">场景索引 ↗</a>
+    </header>
+    <noscript>请启用 JavaScript，或在原型索引中查看静态设计图。</noscript>
+    <div id="reference">
+      <section aria-label="桌面设计原型">
+        <div class="au-app gallery" aria-label="AtomUI Gallery"></div>
+      </section>
+    </div>
+    <footer class="reference-notes">
+      <span>场景验收项　<a id="requirements" href="../adoption.md"></a></span>
+      <output id="metrics" aria-label="当前布局宽度"></output>
+      <details>
+        <summary>测量说明</summary>
+        <p>
+          W 为模拟客户区，N 为全局导航，C 为正文槽宽（W − N），B 为概览净宽。E 为示例区，D 为浏览排版净宽。专注时 V 为预览，R 为右侧目录（E = V + R）。仅显示当前页面用到的量。</p>
+        <p>
+          宽度以 DIP
+          标记，取整显示。浏览器空间不足时会缩小整张设计图，百分比仅指预览显示比例。选择自适应可跟随可用宽度。
+        </p>
+        <p>这是 AtomUI OSS 的交互样稿。控件、窗口命令与平台行为以目标产品实测为准。外部资料链接需联网。</p>
+      </details>
+    </footer>
+  </body>
+</html>

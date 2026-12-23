@@ -22,7 +22,7 @@
 
 Desktop 只注册表中的 [XAML 命名空间](../../src/AtomUI.GalleryKit.Desktop/Properties/AssemblyInfo.cs)。使用方统一采用 GalleryKit 的公开 API、程序集名和资源地址。运行库不提供旧类型、转发方法或 XAML 别名。
 
-应用登记、`avares://` 资源和 XLIFF 覆盖目录均使用 `AtomUI.GalleryKit.Desktop` 作为模块标识。运行库通过 AtomUI 的公开 API 访问主题、断点和侧栏。Browser 浮层依赖 Avalonia 的内部属性，升级 Avalonia 时需在浏览器中复验弹层显示和轻触关闭。
+应用登记、`avares://` 资源和 XLIFF 覆盖目录均使用 `AtomUI.GalleryKit.Desktop` 作为模块标识。Mobile 对应使用 `AtomUI.GalleryKit.Mobile`。移动生成器输出到 `{RootNamespace}.MobileGallery.Generated`，生成文件名、MSBuild 属性与 Item 分别以 `MobileGallery`、`AtomUIMobileGallery` 开头，诊断使用 `ATOMUIGKM` 前缀。两端的公开类型名、配置访问器、Token 种类、语言资源种类和嵌入资源互不重合。运行库通过 AtomUI 的公开 API 访问主题、断点和侧栏。Browser 浮层依赖 Avalonia 的内部属性，升级 Avalonia 时需在浏览器中复验弹层显示和轻触关闭。
 
 ## 构建和分发
 
@@ -30,7 +30,7 @@ Desktop 只注册表中的 [XAML 命名空间](../../src/AtomUI.GalleryKit.Deskt
 | --- | --- |
 | Desktop | 日常开发使用 `net10.0`。正式包保留 `net8.0`、`net10.0`、`net11.0`，完整打包使用 .NET SDK 11 或以上。与匹配的 AtomUI 版本验证 |
 | Desktop.Generator | `netstandard2.0`。独立生成同版 Analyzer 包，由产品内容工程显式引用 |
-| Mobile | 目标与 Mobile Controls 对齐，日常开发使用 `net10.0`，正式包提供 `net8.0`、`net10.0`。直接依赖同版本移动控件 |
+| Mobile | 目标与 Mobile Controls 对齐，日常开发使用 `net10.0`，正式包提供 `net8.0`、`net10.0`。直接依赖兼容列表内的 `AtomUI.Mobile.Controls`，与 Desktop 同属一个 `GalleryKitVersion` |
 | Mobile.Generator | 目标为 `netstandard2.0`，按移动设计作为同版 Analyzer 随 Mobile 包交付。需验证未声明场景时不产生无关内容 |
 
 通用 `AtomUI.Generator` 负责 AtomUI 控件、主题和语言等编译能力。GalleryKit 的两个生成器只处理产品示例源码。作为 Analyzer 分发的文件位于 `analyzers/dotnet/cs`，不得进入运行时 `lib/` 或应用发布目录。采用项目引用进行开发验证时使用 `OutputItemType="Analyzer"`、`ReferenceOutputAssembly="false"` 和 `PrivateAssets="all"`。隔离宿主 RID、AOT、裁剪和单文件发布参数。
@@ -45,9 +45,10 @@ GalleryKit 与上游独立编号。产品内容工程与最终宿主共同选择
 | `AtomUIBuildVersion` | 实际编译时的最低 AtomUI 版本。通用生成器、主题测试包和本地化引用按该版本锁定 |
 | `AtomUIMaxVersion`、`AtomUICompatibilityRange` | 通过 [NuGet 中央版本](../../Directory.Packages.props) 写入各目标框架的 Desktop.Controls 依赖闭区间 |
 | `AtomUICompatibleVersions` | 逐个运行兼容性验证的版本列表，也是包内的准入列表。扩展上界时保留已支持的中间版本 |
+| `MobileControlsBuildVersion`、`MobileControlsMaxVersion`、`MobileControlsCompatibilityRange`、`MobileControlsCompatibleVersions`（设计中） | Mobile 运行库的编译下界、依赖区间和逐个验证的 Mobile Controls 版本，含义与对应的 AtomUI 字段相同 |
 | `AvaloniaBuildVersion` | Avalonia 编译基线和宿主验证选用的版本，不表示已验证所有更高版本 |
 
-本地预览版 `6.4.0-preview.1` 使用 AtomUI `6.4.0-preview.1` 和 Avalonia `12.2.2`。导航通过 `NavNode.Entries` 构建子菜单，主题使用 `UncheckedIcon` 与 `IsBadgeVisible`。包验证按完整的预发布版本核对还原结果，按数字版本核对程序集引用。
+本地预览版 `6.4.0-preview.2` 使用 AtomUI `6.4.0-preview.2` 和 Avalonia `12.2.2`。导航通过 `NavNode.Entries` 构建子菜单，主题使用 `UncheckedIcon` 与 `IsBadgeVisible`。包验证按完整的预发布版本核对还原结果，按数字版本核对程序集引用。
 
 代码搜索面板的背景和边框分别使用共享主题令牌 `ColorBgElevated` 和 `ColorBorderSecondary`。导航和关闭命令绑定到所在的搜索面板，切换焦点后仍能操作当前编辑器。修改搜索条件后，计数中的当前位置与编辑器选区同步。
 
@@ -67,7 +68,14 @@ GalleryKit 与上游独立编号。产品内容工程与最终宿主共同选择
 | `ATOMUIGK001` | 选中的 Desktop.Controls 不在支持列表。选择兼容的 GalleryKit，或由产品决定是否调整上游版本 |
 | `ATOMUIGK002` | 同批核心控件、基础设施或内置桌面取值包出现混版。检查直接与传递依赖来源 |
 | `ATOMUIGK003` | 专用片段生成器与运行库的包版本不同。将两者改为相同版本 |
+| 移动消费端诊断（设计中，自 `ATOMUIGK101` 起编号） | 所选 Mobile Controls 不在支持列表，Mobile Controls 与共享层混版，或移动生成器与运行库版本不同。处理方式与对应的 Desktop 诊断相同 |
 | `ATOMUIREG005` | 上游发现互相冲突的通用工具。核实源码 Analyzer 与 NuGet 构建资产的来源 |
+
+### 移动控件的跨仓消费（设计中）
+
+GalleryKit 与 AtomUI.Mobile 只经 NuGet 互相消费。开发期使用本地源，每个候选号只对应一份内容，并记录来源与 SHA-256。
+
+Mobile 仓的 Gallery 以工程引用使用移动控件，同时经 GalleryKit 传递同 ID 的包依赖。这一组合的解析结果与 NU1608 诊断在首个本地包上实测确认。源码中的 API 变化可能只在运行时以缺失成员暴露，而消费端诊断不检查源码工程，因此由 Mobile 仓 Gallery 的 Headless 测试和各宿主启动作为兼容依据。工具包使用的 Mobile 公开 API 登记在 [Mobile 模块](../modules/mobile/overview.md#依赖)。
 
 ### 升级流程
 

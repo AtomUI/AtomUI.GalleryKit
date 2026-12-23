@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="zh-CN" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUI.GalleryKit.Desktop.Localization.GalleryReadingLangResourceKind">
+    <unit id="Browse">
+      <segment>
+        <source>Browse examples</source>
+        <target state="translated">浏览示例</target>
+      </segment>
+    </unit>
+    <unit id="Categories">
+      <segment>
+        <source>Categories</source>
+        <target state="translated">组件分类</target>
+      </segment>
+    </unit>
+    <unit id="CloseZoom">
+      <segment>
+        <source>Exit zoom</source>
+        <target state="translated">退出放大</target>
+      </segment>
+    </unit>
+    <unit id="Copied">
+      <segment>
+        <source>Copied</source>
+        <target state="translated">已复制</target>
+      </segment>
+    </unit>
+    <unit id="Copy">
+      <segment>
+        <source>Copy code</source>
+        <target state="translated">复制代码</target>
+      </segment>
+    </unit>
+    <unit id="CopyFailed">
+      <segment>
+        <source>Copy failed</source>
+        <target state="translated">复制失败</target>
+      </segment>
+    </unit>
+    <unit id="Empty">
+      <segment>
+        <source>No examples are visible.</source>
+        <target state="translated">暂无可用示例。</target>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+        <target state="translated">精选组件</target>
+      </segment>
+    </unit>
+    <unit id="Focus">
+      <segment>
+        <source>Focus on one example</source>
+        <target state="translated">专注阅读</target>
+      </segment>
+    </unit>
+    <unit id="Grid">
+      <segment>
+        <source>Grid view</source>
+        <target state="translated">网格视图</target>
+      </segment>
+    </unit>
+    <unit id="Index">
+      <segment>
+        <source>Example index</source>
+        <target state="translated">示例目录</target>
+      </segment>
+    </unit>
+    <unit id="List">
+      <segment>
+        <source>List view</source>
+        <target state="translated">列表视图</target>
+      </segment>
+    </unit>
+    <unit id="Missing">
+      <segment>
+        <source>Source unavailable for this example.</source>
+        <target state="translated">当前示例暂无源码。</target>
+      </segment>
+    </unit>
+    <unit id="More">
+      <segment>
+        <source>Component details</source>
+        <target state="translated">组件资料</target>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Toggle navigation</source>
+        <target state="translated">切换导航</target>
+      </segment>
+    </unit>
+    <unit id="NoResults">
+      <segment>
+        <source>No results</source>
+        <target state="translated">未找到匹配项</target>
+      </segment>
+    </unit>
+    <unit id="Reset">
+      <segment>
+        <source>Reset example</source>
+        <target state="translated">重置示例</target>
+      </segment>
+    </unit>
+    <unit id="SearchResults">
+      <segment>
+        <source>Search results</source>
+        <target state="translated">搜索结果</target>
+      </segment>
+    </unit>
+    <unit id="Search">
+      <segment>
+        <source>Search components</source>
+        <target state="translated">搜索组件</target>
+      </segment>
+    </unit>
+    <unit id="Source">
+      <segment>
+        <source>View source</source>
+        <target state="translated">查看源码</target>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>All components</source>
+        <target state="translated">全部组件</target>
+      </segment>
+    </unit>
+    <unit id="Zoom">
+      <segment>
+        <source>Enlarge example</source>
+        <target state="translated">放大示例</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

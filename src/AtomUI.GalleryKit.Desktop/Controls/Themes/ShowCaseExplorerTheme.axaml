@@ -1,0 +1,51 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:atom="https://atomui.net"
+    xmlns:gallery="https://atomui.net/gallery-kit/desktop">
+    <ControlTheme x:Key="{x:Type gallery:ShowCaseExplorer}"
+                  TargetType="{x:Type gallery:ShowCaseExplorer}">
+        <ControlTheme.Resources>
+            <DataTemplate x:Key="IndexLabel" x:DataType="gallery:ShowCaseIndexEntry">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <atom:TextBlock Text="{CompiledBinding Number, StringFormat={}{0:00}}"
+                                    Foreground="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
+                    <atom:TextBlock Grid.Column="1" Text="{CompiledBinding Item.Title}" TextWrapping="Wrap" />
+                </Grid>
+            </DataTemplate>
+        </ControlTheme.Resources>
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:ShowCaseExplorer" x:DataType="gallery:ShowCaseExplorer">
+                <atom:AdaptiveLayout>
+                    <atom:AdaptivePane>
+                        <Grid RowDefinitions="Auto,*,Auto">
+                            <atom:ComboBox Name="PART_IndexPicker"
+                                           Margin="{gallery:ShowCasePanelTokenResource IndexPickerMargin}"
+                                           HorizontalAlignment="Stretch"
+                                           IsVisible="{TemplateBinding IsPickerVisible}"
+                                           ItemsSource="{TemplateBinding Entries}"
+                                           ItemTemplate="{StaticResource IndexLabel}"
+                                           SelectedIndex="{CompiledBinding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                            <ContentPresenter Grid.Row="1" Content="{TemplateBinding Examples}" />
+                            <ContentPresenter Grid.Row="2" Content="{TemplateBinding FocusFooter}"
+                                              IsVisible="{TemplateBinding IsFocusMode}" />
+                        </Grid>
+                    </atom:AdaptivePane>
+                    <atom:AdaptivePane Name="PART_IndexPane"
+                                       IsVisible="{TemplateBinding IsIndexVisible}"
+                                       FocusFallback="{Binding #PART_IndexPicker}"
+                                       GrowthRange="{TemplateBinding IndexRange}">
+                        <Border Padding="{gallery:ShowCasePanelTokenResource IndexPadding}">
+                            <atom:ListBox Name="PART_IndexList"
+                                          VerticalAlignment="Top"
+                                          MaxHeight="480"
+                                          ItemsSource="{TemplateBinding Entries}"
+                                          ItemTemplate="{StaticResource IndexLabel}"
+                                          SelectedIndex="{CompiledBinding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                        </Border>
+                    </atom:AdaptivePane>
+                </atom:AdaptiveLayout>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

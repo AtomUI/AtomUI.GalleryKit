@@ -1,14 +1,33 @@
 using AtomUI.Desktop.Controls;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
 /// <summary>
 /// The title bar of the Gallery workspace window. It adds a <see cref="Menu" /> area on the left of the bar.
 /// </summary>
+[PseudoClasses(CompactTitlePseudoClass)]
 public class GalleryWindowTitleBar : WindowTitleBar
 {
+    private const string CompactTitlePseudoClass = ":compact-title";
+    private const double CompactTitleThreshold = 890;
+
+    /// <summary>Identifies the <see cref="CompactTitle"/> property.</summary>
+    public static readonly StyledProperty<string?> CompactTitleProperty =
+        AvaloniaProperty.Register<GalleryWindowTitleBar, string?>(nameof(CompactTitle));
+
+    /// <summary>
+    /// The optional caption displayed below 890 DIPs. The window keeps its complete system title.
+    /// A missing or blank caption leaves the regular title in place.
+    /// </summary>
+    public string? CompactTitle
+    {
+        get => GetValue(CompactTitleProperty);
+        set => SetValue(CompactTitleProperty, value);
+    }
+
     /// <summary>
     /// Identifies the <see cref="Menu" /> property.
     /// </summary>
@@ -26,11 +45,56 @@ public class GalleryWindowTitleBar : WindowTitleBar
         set => SetValue(MenuProperty, value);
     }
 
+    /// <summary>Identifies the <see cref="NavigationToggle"/> property.</summary>
+    public static readonly StyledProperty<Control?> NavigationToggleProperty =
+        AvaloniaProperty.Register<GalleryWindowTitleBar, Control?>(nameof(NavigationToggle));
+
+    /// <summary>Navigation action placed with the menu inside the native left add-on safe area.</summary>
+    public Control? NavigationToggle
+    {
+        get => GetValue(NavigationToggleProperty);
+        set => SetValue(NavigationToggleProperty, value);
+    }
+
+    private readonly StackPanel _tools = new() { Orientation = Avalonia.Layout.Orientation.Horizontal };
+
     static GalleryWindowTitleBar()
     {
-        MenuProperty.Changed.AddClassHandler<GalleryWindowTitleBar>((titleBar, args) =>
+        MenuProperty.Changed.AddClassHandler<GalleryWindowTitleBar>((bar, _) => bar.UpdateTools());
+        NavigationToggleProperty.Changed.AddClassHandler<GalleryWindowTitleBar>((bar, _) => bar.UpdateTools());
+        CompactTitleProperty.Changed.AddClassHandler<GalleryWindowTitleBar>((bar, _) => bar.UpdateTitleMode());
+    }
+
+    /// <inheritdoc />
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if ((e.PreviousSize.Width < CompactTitleThreshold) != (e.NewSize.Width < CompactTitleThreshold))
         {
-            titleBar.LeftAddOn = args.GetNewValue<Control?>();
-        });
+            UpdateTitleMode();
+        }
+    }
+
+    private void UpdateTitleMode()
+    {
+        PseudoClasses.Set(CompactTitlePseudoClass,
+            Bounds.Width < CompactTitleThreshold && !string.IsNullOrWhiteSpace(CompactTitle));
+    }
+
+    private void UpdateTools()
+    {
+        LeftAddOn = null;
+        _tools.Children.Clear();
+        if (NavigationToggle is null)
+        {
+            LeftAddOn = Menu;
+            return;
+        }
+        _tools.Children.Add(NavigationToggle);
+        if (Menu is not null)
+        {
+            _tools.Children.Add(Menu);
+        }
+        LeftAddOn = _tools;
     }
 }

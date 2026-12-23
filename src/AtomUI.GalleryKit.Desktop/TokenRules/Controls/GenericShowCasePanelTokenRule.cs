@@ -17,6 +17,8 @@ internal sealed class GenericShowCasePanelTokenRule : IControlTokenRule<Language
         var global = target.Global;
         token.ContentMargin = new Thickness(global.SizeUnit * 6);
         token.MinItemWidth  = global.SizeUnit * 90;
+        token.IndexPickerMargin = new Thickness(0, 0, 0, global.SizeUnit * 3);
+        token.IndexPadding = new Thickness(global.SizeUnit * 4, 0, 0, 0);
         token.MaxColumns    = 2;
         token.ColumnGap     = global.SizeUnit * 4;
         token.RowGap        = global.SizeUnit * 4;

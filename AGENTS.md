@@ -5,6 +5,7 @@
 ## 工程入口
 
 - [文档总览](docs/overview.md)与[模块归属](docs/modules/overview.md)。
+- 跨产品 Gallery 的交互、布局、公共展示能力和验收遵循[AtomUI 生态 Gallery 设计与架构规范](docs/architecture/gallery-standard/overview.md)。
 - [依赖边界](docs/architecture/dependency-graph.md)、[命名与包契约](docs/architecture/package-contracts.md)、[验证范围](docs/architecture/verification.md)。
 - [NuGet 可信发布](docs/engineering/nuget-trusted-publishing.md)使用 GitHub OIDC。手动运行默认只构建，正式发布仅从 `main` 经 `production` 环境推送已验证的两个包。
 - `AtomUI.GalleryKit.slnx` 包含 Desktop 运行库、源码生成器及对应测试。Mobile 尚在设计阶段。

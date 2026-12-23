@@ -17,6 +17,6 @@ internal sealed class GenericGalleryWindowTitleBarTokenRule : IControlTokenRule<
         var token  = target.Own;
         var global = target.Global;
         token.MenuFontWeight = FontWeight.Normal;
-        token.MenuMargin     = new Thickness(0, 0, global.SizeUnit * 2, 0);
+        token.MenuMargin     = new Thickness(OperatingSystem.IsMacOS() ? -7 : 0, 0, global.SizeUnit * 2, 0);
     }
 }

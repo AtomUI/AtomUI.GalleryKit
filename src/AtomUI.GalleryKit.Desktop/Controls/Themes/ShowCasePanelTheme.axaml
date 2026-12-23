@@ -23,6 +23,7 @@
                                    IsLiteMode="False">
                     <gallery:ShowCaseMasonryPanel Name="PART_MainPanel"
                                                    Margin="{TemplateBinding ContentMargin}"
+                                                   LayoutMode="{TemplateBinding LayoutMode}"
                                                    MinItemWidth="{TemplateBinding MinItemWidth}"
                                                    MaxColumns="{TemplateBinding MaxColumns}"
                                                    ColumnGap="{TemplateBinding ColumnGap}"
@@ -35,6 +36,7 @@
                 <ControlTemplate TargetType="{x:Type gallery:ShowCasePanel}">
                     <gallery:ShowCaseMasonryPanel Name="PART_MainPanel"
                                                    Margin="{TemplateBinding ContentMargin}"
+                                                   LayoutMode="{TemplateBinding LayoutMode}"
                                                    MinItemWidth="{TemplateBinding MinItemWidth}"
                                                    MaxColumns="{TemplateBinding MaxColumns}"
                                                    ColumnGap="{TemplateBinding ColumnGap}"

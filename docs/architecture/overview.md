@@ -55,6 +55,7 @@ flowchart LR
 
 | 文档 | 维护内容 |
 | --- | --- |
+| [AtomUI 生态 Gallery 设计与架构规范 v1.1](gallery-standard/overview.md) | 跨产品的工作区、页面、示例编排、基础库接入和体验验收 |
 | [依赖关系与同进程隔离](dependency-graph.md) | 模块间的允许依赖、程序包边界、工作台与手机的组合方式 |
 | [包与命名契约](package-contracts.md) | 工程身份、XAML、程序集、资源、打包输入和兼容面 |
 | [架构验证](verification.md) | 跨模块验收场景、证据边界和常见失效点 |

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff version="2.1" srcLang="en-US" trgLang="pt-BR" xmlns="urn:oasis:names:tc:xliff:document:2.0">
+  <file id="AtomUI.GalleryKit.Desktop.Localization.GalleryReadingLangResourceKind">
+    <unit id="Browse">
+      <segment>
+        <source>Browse examples</source>
+        <target state="translated">Explorar exemplos</target>
+      </segment>
+    </unit>
+    <unit id="Categories">
+      <segment>
+        <source>Categories</source>
+        <target state="translated">Categorias</target>
+      </segment>
+    </unit>
+    <unit id="CloseZoom">
+      <segment>
+        <source>Exit zoom</source>
+        <target state="translated">Fechar ampliação</target>
+      </segment>
+    </unit>
+    <unit id="Copied">
+      <segment>
+        <source>Copied</source>
+        <target state="translated">Copiado</target>
+      </segment>
+    </unit>
+    <unit id="Copy">
+      <segment>
+        <source>Copy code</source>
+        <target state="translated">Copiar código</target>
+      </segment>
+    </unit>
+    <unit id="CopyFailed">
+      <segment>
+        <source>Copy failed</source>
+        <target state="translated">Falha ao copiar</target>
+      </segment>
+    </unit>
+    <unit id="Empty">
+      <segment>
+        <source>No examples are visible.</source>
+        <target state="translated">Nenhum exemplo disponível.</target>
+      </segment>
+    </unit>
+    <unit id="Featured">
+      <segment>
+        <source>Featured</source>
+        <target state="translated">Destaques</target>
+      </segment>
+    </unit>
+    <unit id="Focus">
+      <segment>
+        <source>Focus on one example</source>
+        <target state="translated">Focar em um exemplo</target>
+      </segment>
+    </unit>
+    <unit id="Grid">
+      <segment>
+        <source>Grid view</source>
+        <target state="translated">Grade</target>
+      </segment>
+    </unit>
+    <unit id="Index">
+      <segment>
+        <source>Example index</source>
+        <target state="translated">Índice de exemplos</target>
+      </segment>
+    </unit>
+    <unit id="List">
+      <segment>
+        <source>List view</source>
+        <target state="translated">Lista</target>
+      </segment>
+    </unit>
+    <unit id="Missing">
+      <segment>
+        <source>Source unavailable for this example.</source>
+        <target state="translated">Código-fonte indisponível para este exemplo.</target>
+      </segment>
+    </unit>
+    <unit id="More">
+      <segment>
+        <source>Component details</source>
+        <target state="translated">Detalhes do componente</target>
+      </segment>
+    </unit>
+    <unit id="Navigation">
+      <segment>
+        <source>Toggle navigation</source>
+        <target state="translated">Alternar navegação</target>
+      </segment>
+    </unit>
+    <unit id="NoResults">
+      <segment>
+        <source>No results</source>
+        <target state="translated">Nenhum resultado</target>
+      </segment>
+    </unit>
+    <unit id="Reset">
+      <segment>
+        <source>Reset example</source>
+        <target state="translated">Redefinir exemplo</target>
+      </segment>
+    </unit>
+    <unit id="SearchResults">
+      <segment>
+        <source>Search results</source>
+        <target state="translated">Resultados</target>
+      </segment>
+    </unit>
+    <unit id="Search">
+      <segment>
+        <source>Search components</source>
+        <target state="translated">Buscar componentes</target>
+      </segment>
+    </unit>
+    <unit id="Source">
+      <segment>
+        <source>View source</source>
+        <target state="translated">Ver código-fonte</target>
+      </segment>
+    </unit>
+    <unit id="ViewAll">
+      <segment>
+        <source>All components</source>
+        <target state="translated">Todos os componentes</target>
+      </segment>
+    </unit>
+    <unit id="Zoom">
+      <segment>
+        <source>Enlarge example</source>
+        <target state="translated">Ampliar exemplo</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

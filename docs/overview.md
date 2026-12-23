@@ -8,6 +8,8 @@ AtomUI.GalleryKit 为 AtomUI 生态产品提供搭建 Gallery 所需的基础库
 
 | 想了解的问题 | 入口 |
 | --- | --- |
+| 各生态产品怎样统一设计、接入和验收 Gallery？ | [AtomUI 生态 Gallery 设计与架构规范 v1.1](architecture/gallery-standard/overview.md) |
+| 如何查看标准原型，复现不同宽度下的界面？ | [设计图版与场景索引](architecture/gallery-standard/prototype/overview.md) · [交互原型](architecture/gallery-standard/prototype/index.html) |
 | 哪些能力归工具包，哪些留在产品仓？ | [架构设计](architecture/overview.md) |
 | 四个工程分别交付什么？ | [模块总览](modules/overview.md) |
 | 如何隔离桌面工作台和手机预览的依赖？ | [依赖关系与同进程隔离](architecture/dependency-graph.md) |

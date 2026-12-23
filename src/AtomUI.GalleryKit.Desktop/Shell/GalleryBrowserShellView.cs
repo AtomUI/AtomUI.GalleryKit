@@ -106,9 +106,18 @@ public class GalleryBrowserShellView : UserControl, IScreen, IMediaBreakAwareCon
         }
 
         Control shellContent = _shellView;
-        if (toolbarFactory is not null)
+        if (toolbarFactory is not null || _shellView.NavigationToggle is not null)
         {
-            var toolbar = toolbarFactory(_workspaceViewModel);
+            var toolbar = new DockPanel();
+            if (_shellView.NavigationToggle is { } toggle)
+            {
+                DockPanel.SetDock(toggle, Dock.Left);
+                toolbar.Children.Add(toggle);
+            }
+            if (toolbarFactory is not null)
+            {
+                toolbar.Children.Add(toolbarFactory(_workspaceViewModel));
+            }
             var panel = new DockPanel();
             DockPanel.SetDock(toolbar, Dock.Top);
             panel.Children.Add(toolbar);

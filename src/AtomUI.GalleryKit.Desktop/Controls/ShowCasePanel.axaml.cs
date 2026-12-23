@@ -9,7 +9,18 @@ using AvaloniaControlList = Avalonia.Controls.Controls;
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
 /// <summary>
-/// Lays its <see cref="ShowCaseItem" /> children out in the masonry grid of <see cref="ShowCaseMasonryPanel" />,
+/// Placement of cards in a <see cref="ShowCasePanel" />.
+/// </summary>
+public enum ShowCaseLayoutMode
+{
+    /// <summary>Keep cards in stable columns, initially filling the shortest column.</summary>
+    Masonry,
+    /// <summary>Fill each row in declaration order and align cards to the tallest card in the row.</summary>
+    Rows
+}
+
+/// <summary>
+/// Lays out its <see cref="ShowCaseItem" /> children using <see cref="ShowCaseMasonryPanel" />,
 /// inside a scroll viewer while <see cref="IsScrollEnabled" /> is <see langword="true" />, and materializes the
 /// deferred content of the items when they are mounted or, with <see cref="IsDeferredLoadingEnabled" />, as they
 /// scroll into view.
@@ -23,6 +34,10 @@ public class ShowCasePanel : TemplatedControl
     internal const string MainPanelPart = "PART_MainPanel";
     private const int BrowserInitialShowCaseItemCount = 4;
     private static readonly TimeSpan s_browserProgressiveMountInterval = TimeSpan.FromMilliseconds(650);
+
+    /// <summary>Identifies the <see cref="LayoutMode" /> property.</summary>
+    public static readonly StyledProperty<ShowCaseLayoutMode> LayoutModeProperty =
+        ShowCaseMasonryPanel.LayoutModeProperty.AddOwner<ShowCasePanel>();
 
     /// <summary>
     /// Identifies the <see cref="MinItemWidth" /> property.
@@ -85,6 +100,7 @@ public class ShowCasePanel : TemplatedControl
         AvaloniaProperty.Register<ShowCasePanel, double>(nameof(DeferredLoadViewportBuffer), 600);
 
     private ShowCaseMasonryPanel? _layoutPanel;
+    private ShowCaseItem? _focusedItem;
     private DispatcherTimer? _progressiveMountTimer;
     private int _nextProgressiveMountIndex;
     private Rect? _lastEffectiveViewport;
@@ -99,6 +115,15 @@ public class ShowCasePanel : TemplatedControl
     /// </summary>
     [Content]
     public AvaloniaControlList Children { get; } = new();
+
+    /// <summary>
+    /// Selects stable masonry columns (the default) or aligned rows. Both respect full-width cards.
+    /// </summary>
+    public ShowCaseLayoutMode LayoutMode
+    {
+        get => GetValue(LayoutModeProperty);
+        set => SetValue(LayoutModeProperty, value);
+    }
 
     /// <summary>
     /// The minimum width of a column of items in DIPs. The layout uses as many columns as fit into the available
@@ -217,7 +242,8 @@ public class ShowCasePanel : TemplatedControl
 
     /// <summary>
     /// Empties the layout panel of the previously applied template, calls the base method and then mounts the items
-    /// into the <c>PART_MainPanel</c> panel: all at once, or on the browser, while deferred loading is not disabled
+    /// into <c>PART_MainPanel</c>. A focused explorer mounts only its selection. Otherwise the panel mounts
+    /// cards all at once, or on the browser, while deferred loading is not disabled
     /// globally, the first four and then one per timer tick. It then materializes all deferred content, or only
     /// the initial items and the viewport when deferred loading is in effect. An override must call this member,
     /// since it is what mounts the items.
@@ -229,29 +255,54 @@ public class ShowCasePanel : TemplatedControl
 
         base.OnApplyTemplate(e);
         _layoutPanel = e.NameScope.Get<ShowCaseMasonryPanel>(MainPanelPart);
-        if (_layoutPanel != null)
-        {
-            _nextProgressiveMountIndex = 0;
-            if (OperatingSystem.IsBrowser() &&
-                !GalleryShowCaseRuntimeOptions.IsDeferredLoadingDisabled)
-            {
-                _nextProgressiveMountIndex = MountShowCaseItems(0, BrowserInitialShowCaseItemCount);
-                StartProgressiveMountTimer();
-            }
-            else
-            {
-                MountShowCaseItems(0, Children.Count);
-            }
+        MountItems();
+    }
 
-            if (IsDeferredLoadingEffectivelyEnabled)
-            {
-                MaterializeInitialDeferredContent();
-                QueueDeferredViewportMaterialization();
-            }
-            else
-            {
-                MaterializeAllDeferredContent();
-            }
+    internal void SetFocusedItem(ShowCaseItem? item)
+    {
+        if (ReferenceEquals(_focusedItem, item))
+        {
+            return;
+        }
+
+        _focusedItem = item;
+        StopProgressiveMountTimer();
+        _layoutPanel?.Children.Clear();
+        MountItems();
+    }
+
+    private void MountItems()
+    {
+        if (_layoutPanel is null)
+        {
+            return;
+        }
+
+        // Keep Children in declaration order for source lookup, even when the browser
+        // has not yet reached the chosen card in its progressive mount pass.
+        _layoutPanel.IsSingleColumn = _focusedItem != null;
+        if (_focusedItem != null)
+        {
+            _nextProgressiveMountIndex = Children.Count;
+            _layoutPanel.Children.Add(_focusedItem);
+            _focusedItem.MaterializeDeferredContent();
+            return;
+        }
+
+        if (OperatingSystem.IsBrowser() && !GalleryShowCaseRuntimeOptions.IsDeferredLoadingDisabled)
+        {
+            _nextProgressiveMountIndex = MountShowCaseItems(0, BrowserInitialShowCaseItemCount);
+            StartProgressiveMountTimer();
+        }
+        else
+        {
+            _nextProgressiveMountIndex = MountShowCaseItems(0, Children.Count);
+        }
+
+        if (IsDeferredLoadingEffectivelyEnabled)
+        {
+            MaterializeInitialDeferredContent();
+            QueueDeferredViewportMaterialization();
         }
     }
 
@@ -436,6 +487,12 @@ public class ShowCasePanel : TemplatedControl
 
     private void MaterializeAllDeferredContent()
     {
+        if (_focusedItem != null)
+        {
+            _focusedItem.MaterializeDeferredContent();
+            return;
+        }
+
         foreach (var child in Children)
         {
             if (child is ShowCaseItem item)
@@ -447,7 +504,7 @@ public class ShowCasePanel : TemplatedControl
 
     private void MaterializeInitialDeferredContent()
     {
-        if (!IsDeferredLoadingEffectivelyEnabled)
+        if (_focusedItem != null || !IsDeferredLoadingEffectivelyEnabled)
         {
             return;
         }

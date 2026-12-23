@@ -1,0 +1,211 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+                    xmlns:nav="using:AtomUI.GalleryKit.Desktop.Navigation"
+                    xmlns:antdicons="using:AtomUI.Icons.AntDesign">
+    <ControlTheme x:Key="GalleryNavigationItem" TargetType="TemplatedControl">
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Style Selector="^ /template/ Border#Row.motion">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                    <atom:SolidColorBrushTransition Property="TextElement.Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+            <Setter Property="Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Background" Value="{Binding SelectionBackground, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+            <Setter Property="Foreground" Value="{Binding SelectionBrush, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryNavigationView}" TargetType="gallery:GalleryNavigationView">
+        <Setter Property="Background" Value="{gallery:GalleryNavigationViewTokenResource ColorBgLayout}" />
+        <Setter Property="OverlayBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorBgMask}" />
+        <Setter Property="IsMotionEnabled" Value="{gallery:GalleryNavigationViewTokenResource EnableMotion}" />
+        <Setter Property="HoverBackground" Value="{gallery:GalleryNavigationViewTokenResource ColorFillTertiary}" />
+        <Setter Property="HoverForeground" Value="{gallery:GalleryNavigationViewTokenResource ColorText}" />
+        <Setter Property="SelectionBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimary}" />
+        <Setter Property="SelectionBackground" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimaryBg}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryNavigationView">
+                <Border Background="{TemplateBinding Background}" ClipToBounds="True"
+                        BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}" BorderThickness="{gallery:GalleryNavigationViewTokenResource DividerWidth}">
+                    <Grid RowDefinitions="64,Auto,*,Auto">
+                        <ContentPresenter Name="PART_Wordmark" Margin="{gallery:GalleryNavigationViewTokenResource LogoMargin}" VerticalAlignment="Center"
+                                          HorizontalAlignment="Left" />
+                        <Grid Name="PART_Rail" ColumnDefinitions="*,Auto" MaxWidth="64" HorizontalAlignment="Left">
+                            <atom:Button Name="PART_Open" ButtonType="Text" Height="{gallery:GalleryNavigationViewTokenResource RailActionSize}" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                         AutomationProperties.Name="{gallery:GalleryReadingLangResource Navigation}" />
+                        </Grid>
+                        <atom:LineEdit Name="PART_Search" Grid.Row="1" Height="{gallery:GalleryNavigationViewTokenResource RowHeight}" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" CornerRadius="{gallery:GalleryNavigationViewTokenResource InputRadius}" Margin="{gallery:GalleryNavigationViewTokenResource SearchMargin}"
+                                       AutomationProperties.Name="{gallery:GalleryReadingLangResource Search}"
+                                       IsClearButtonEnabled="True" PlaceholderForeground="{TemplateBinding Foreground}"
+                                       PlaceholderText="{gallery:GalleryReadingLangResource Search}">
+                            <atom:LineEdit.InnerLeftContent>
+                                <antdicons:SearchOutlined Width="{gallery:GalleryNavigationViewTokenResource SearchIconSize}" Height="{gallery:GalleryNavigationViewTokenResource SearchIconSize}" />
+                            </atom:LineEdit.InnerLeftContent>
+                            <atom:LineEdit.InnerRightContent>
+                                <Border IsVisible="{Binding IsVisible, ElementName=PART_Scroll}" Background="{TemplateBinding Background}" CornerRadius="{gallery:GalleryNavigationViewTokenResource KeyRadius}" Padding="{gallery:GalleryNavigationViewTokenResource KeyPadding}" BorderThickness="{gallery:GalleryNavigationViewTokenResource KeyBorder}" BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}">
+                                    <TextBlock Name="PART_Shortcut" IsHitTestVisible="False"
+                                           Foreground="{gallery:GalleryNavigationViewTokenResource ColorTextTertiary}"
+                                           FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}" />
+                                </Border>
+                            </atom:LineEdit.InnerRightContent>
+                        </atom:LineEdit>
+                        <atom:IconButton Name="PART_SearchAction" Padding="0" Height="{gallery:GalleryNavigationViewTokenResource RowHeight}" Grid.Row="1" HorizontalAlignment="Left"
+                                         IconWidth="{gallery:GalleryNavigationViewTokenResource RailSearchIconSize}"
+                                         IconHeight="{gallery:GalleryNavigationViewTokenResource RailSearchIconSize}"
+                                         Margin="{gallery:GalleryNavigationViewTokenResource ActionMargin}"
+                                         AutomationProperties.Name="{gallery:GalleryReadingLangResource Search}">
+                            <atom:IconButton.Icon>
+                                <antdicons:SearchOutlined />
+                            </atom:IconButton.Icon>
+                        </atom:IconButton>
+                        <atom:ScrollViewer Grid.Row="2" Name="PART_Scroll" HorizontalScrollBarVisibility="Disabled"
+                                           VerticalScrollBarVisibility="Auto" IsLiteMode="True">
+                            <StackPanel Name="PART_Rows" />
+                        </atom:ScrollViewer>
+                        <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding !IsVisible, ElementName=PART_Scroll}">
+                            <Grid ColumnDefinitions="*,Auto" Height="{gallery:GalleryNavigationViewTokenResource SearchHeadingHeight}"
+                                  Margin="{gallery:GalleryNavigationViewTokenResource RowMargin}">
+                                <TextBlock Margin="{gallery:GalleryNavigationViewTokenResource SearchLabelMargin}" Text="{gallery:GalleryReadingLangResource SearchResults}" VerticalAlignment="Center"
+                                           FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" />
+                                <TextBlock Grid.Column="1" Name="PART_ResultCount" VerticalAlignment="Center"
+                                           Margin="{gallery:GalleryNavigationViewTokenResource SuffixMargin}"
+                                           FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" />
+                            </Grid>
+                            <atom:ListBox Name="PART_Matches" Grid.Row="1" IsVisible="False"
+                                          Background="Transparent" BorderThickness="0" Padding="0"
+                                          Margin="{gallery:GalleryNavigationViewTokenResource RowMargin}">
+                                <atom:ListBox.ItemContainerTheme>
+                                    <ControlTheme TargetType="atom:ListBoxItem" BasedOn="{StaticResource GalleryNavigationItem}">
+                                        <Setter Property="Template">
+                                            <ControlTemplate>
+                                                <Border Name="Row" Classes.motion="{CompiledBinding $parent[gallery:GalleryNavigationView].IsMotionEnabled}"
+                                                        CornerRadius="{gallery:GalleryNavigationViewTokenResource RowRadius}"
+                                                        Height="{gallery:GalleryNavigationViewTokenResource RowHeight}"
+                                                        Padding="{gallery:GalleryNavigationViewTokenResource RowMargin}"
+                                                        Background="{TemplateBinding Background}" TextElement.Foreground="{TemplateBinding Foreground}">
+                                                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                      VerticalContentAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter>
+                                    </ControlTheme>
+                                </atom:ListBox.ItemContainerTheme>
+                                <atom:ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="nav:GalleryCatalogEntry">
+                                        <TextBlock FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" Text="{CompiledBinding DisplayName}" TextWrapping="NoWrap"
+                                                        TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </atom:ListBox.ItemTemplate>
+                            </atom:ListBox>
+                            <atom:TextBlock Name="PART_NoResults" Grid.Row="1" Margin="{gallery:GalleryNavigationViewTokenResource MessageMargin}" IsVisible="False"
+                                            TextWrapping="Wrap" Text="{gallery:GalleryReadingLangResource NoResults}"
+                                            Foreground="{gallery:GalleryNavigationViewTokenResource ColorTextSecondary}" />
+                        </Grid>
+                        <Border Grid.Row="3" BorderThickness="{gallery:GalleryNavigationViewTokenResource SectionDivider}"
+                                BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}">
+                            <Grid Height="{gallery:GalleryNavigationViewTokenResource FooterHeight}">
+                                <ContentPresenter Content="{TemplateBinding Footer}" VerticalAlignment="Center"
+                                                  HorizontalContentAlignment="Stretch" />
+                                <TextBlock Name="PART_Version" TextTrimming="CharacterEllipsis" Margin="{gallery:GalleryNavigationViewTokenResource FooterMargin}"
+                                           FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}" FontFamily="Menlo, Consolas, monospace" IsHitTestVisible="False"
+                                           Foreground="{TemplateBinding Foreground}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:searching /template/ atom|LineEdit#PART_Search">
+            <Setter Property="BorderBrush" Value="{Binding SelectionBrush, RelativeSource={RelativeSource AncestorType=gallery:GalleryNavigationView}}" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryNavigationSection}" TargetType="gallery:GalleryNavigationSection">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryNavigationSection">
+                <Border Name="Section" Height="{gallery:GalleryNavigationViewTokenResource SectionHeight}" Margin="{gallery:GalleryNavigationViewTokenResource SectionMargin}"
+                        Padding="{gallery:GalleryNavigationViewTokenResource SectionPadding}"
+                        BorderThickness="{gallery:GalleryNavigationViewTokenResource SectionDivider}"
+                        BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}">
+                    <Grid Name="Heading" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{gallery:GalleryReadingLangResource Categories}" TextTrimming="CharacterEllipsis"
+                                   Foreground="{gallery:GalleryNavigationViewTokenResource ColorTextTertiary}"
+                                   FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}" />
+                        <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}"
+                                          Foreground="{gallery:GalleryNavigationViewTokenResource ColorTextTertiary}"
+                                          FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^.rail /template/ Grid#Heading">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.rail /template/ Border#Section">
+            <Setter Property="Height" Value="{gallery:GalleryNavigationViewTokenResource RailSectionHeight}" />
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource RailSectionMargin}" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryNavigationRow}" TargetType="gallery:GalleryNavigationRow"
+                  BasedOn="{StaticResource GalleryNavigationItem}">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryNavigationRow">
+                <Border Name="RowSlot">
+                    <Border Name="Row" Classes.motion="{CompiledBinding $parent[gallery:GalleryNavigationView].IsMotionEnabled}"
+                            Background="{TemplateBinding Background}" TextElement.Foreground="{TemplateBinding Foreground}"
+                            CornerRadius="{gallery:GalleryNavigationViewTokenResource RowRadius}" Margin="{gallery:GalleryNavigationViewTokenResource RowMargin}">
+                        <Grid Name="Cells" ColumnDefinitions="Auto,*,Auto,Auto" MinHeight="{gallery:GalleryNavigationViewTokenResource RowHeight}">
+                            <ContentPresenter Name="Icon" Grid.Column="0" Width="{TemplateBinding IconSlot}"
+                                              Content="{TemplateBinding IconContent}" VerticalContentAlignment="Center"
+                                              HorizontalContentAlignment="Center" />
+                            <TextBlock Name="Label" Grid.Column="1" FontSize="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" Text="{TemplateBinding Label}" Margin="{gallery:GalleryNavigationViewTokenResource TextMargin}"
+                                       VerticalAlignment="Center" IsVisible="{TemplateBinding IsLabelVisible}"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                            <ContentPresenter Grid.Column="2" Content="{TemplateBinding Content}" VerticalAlignment="Center"
+                                              Foreground="{gallery:GalleryNavigationViewTokenResource ColorTextTertiary}"
+                                              FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}"
+                                              Margin="{gallery:GalleryNavigationViewTokenResource TextMargin}" />
+                            <Grid Grid.Column="3" Margin="{gallery:GalleryNavigationViewTokenResource SuffixMargin}" VerticalAlignment="Center" IsVisible="{TemplateBinding IsLabelVisible}">
+                                <antdicons:RightOutlined Name="PART_Collapsed" IsVisible="{TemplateBinding IsCollapsed}"
+                                                         Width="{gallery:GalleryNavigationViewTokenResource DisclosureSize}"
+                                                         Height="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" />
+                                <antdicons:DownOutlined Name="PART_Expanded" IsVisible="{TemplateBinding IsExpanded}"
+                                                         Width="{gallery:GalleryNavigationViewTokenResource DisclosureSize}"
+                                                         Height="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^.nested /template/ Border#RowSlot">
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource NestedRowMargin}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="{gallery:GalleryNavigationViewTokenResource NestedDivider}" />
+            <Setter Property="BorderBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}" />
+        </Style>
+        <Style Selector="^.nested /template/ Border#Row">
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource NestedSurfaceMargin}" />
+        </Style>
+        <Style Selector="^.nested /template/ Grid#Cells">
+            <Setter Property="MinHeight" Value="{gallery:GalleryNavigationViewTokenResource NestedRowHeight}" />
+        </Style>
+        <Style Selector="^.nested /template/ TextBlock#Label">
+            <Setter Property="FontSize" Value="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" />
+        </Style>
+        <Style Selector="^.rail /template/ Border#Row">
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource RailRowMargin}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

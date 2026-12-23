@@ -8,25 +8,20 @@
 
 ```text
 GalleryShellView
-├── 侧栏品牌区、导航视图和页脚
-└── 内容区域
+└── GalleryShowCaseCodeDrawerHost
     └── ShowCaseZoomOverlayHost
-        └── GalleryShowCaseCodeDrawerHost
-            └── 可选的 GalleryContentMediaBreakHost
-                └── RoutedViewHost
+        └── GalleryAdaptiveWorkspace
+            ├── GalleryNavigationView
+            └── ContentHost → 可选 GalleryContentMediaBreakHost → RoutedViewHost
 ```
 
-这是内容承载关系，省略布局和模板节点。卡片通过路由事件请求放大或查看源码。页面作者无需查找顶层窗口来创建抽屉。
+`GalleryNavigationView(configuration, workspace.Navigation)` 与内容路由共用模型。Desktop 将 `GalleryShellView.NavigationToggle` 交给 `GalleryWindowTitleBar.NavigationToggle`，同时保留系统菜单及平台按钮。Browser 复用导航和工具栏，不创建桌面标题栏。外层源码抽屉在放大层之上，按 Escape 依次返回触发入口。
 
 ## 尺寸与断点
 
-窗口宽度与示例可用宽度可能相差整个侧栏的宽度。外层断点决定侧栏是否折叠，内容侧断点反映页面实际得到的空间。若把页面断点重新用于决定侧栏宽度，侧栏展开就可能反过来触发折叠。
+标准导航使用 `GalleryAdaptiveWorkspace` 和 AtomUI 的自适应分栏。默认模式下 608 至 672 DIP 逐步让出 64 DIP 图标栏，811 至 943 DIP 再连续扩展到 196 DIP。811 和 812 DIP 时正文同为 747 DIP。临时展开覆盖正文，保持原窗口内的预览宽度。页面分栏与右侧目录分别读取自身净宽，不能用子级断点反推外层宽度。详见[桌面导航基线](../../architecture/gallery-standard/workspace.md#桌面导航基线)。
 
-- 导航视图通过 `IGallerySidebarNavHost` 暴露可响应的侧栏。Shell 控制外层宽度，展开使用配置值，折叠使用 `InlineCollapsedWidth`，不重写导航控件宽度。未提供侧栏对象时保留配置宽度。
-- 现有行为以 `Medium` 及以下为紧凑区间。用户手动展开后，即使在同一紧凑区间改变窗口宽度，仍尊重该选择。跨越紧凑与宽屏边界时清除手动覆盖，恢复断点规则。
-- `GalleryMediaBreakPointResolver` 读取主题的屏幕阈值，从大到小选择命中的断点。阈值变化和尺寸变化都可能改变结果。解除媒体所有者时同步解除属性绑定和事件。
-
-例如，在窄屏手动打开导航后滚动页面，不应因为内容重新测量而把侧栏折回。此时要同时观察外层断点、内容宽度和手动覆盖状态。
+产品用 `Branding.Logo` 与 `CompactLogo` 提供完整标识与独立图标。目录来自已注册的导航树，`Catalog.Describe` 补充技术名和搜索别名。分组只展开导航，页面入口才发起路由。旧的 `IGallerySidebarNavHost` 分支继续服务既有消费方。
 
 ## Desktop 与 Browser 的所有权
 

@@ -28,6 +28,50 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
     private int _diagnosticRouteIndex;
 
     private EntityKey? _currentRoute;
+    private GalleryCatalogAnchor? _origin;
+    private GalleryCatalogAnchor? _restoring;
+
+    /// <summary>The current navigation key, independent of translated headers.</summary>
+    public EntityKey? CurrentRoute => _currentRoute;
+
+    /// <summary>The shared search index for this workspace.</summary>
+    public GalleryCatalog Catalog => _configuration.Catalog;
+
+    /// <summary>Opens a component from a catalog and records its return position.</summary>
+    public void OpenFromCatalog(GalleryCatalogAnchor origin)
+    {
+        if (_isDisposed || !CanNavigateTo(origin.Source) || origin.Source != _currentRoute ||
+            Catalog.Find(origin.Entry)?.Category is null || !double.IsFinite(origin.Offset))
+        {
+            return;
+        }
+        Navigate(origin.Entry, origin, null);
+    }
+
+    /// <summary>Returns to the originating catalog or the supplied category landing page for a direct visit.</summary>
+    public void ReturnToCatalog(EntityKey defaultCatalog)
+    {
+        if (_isDisposed || _currentRoute is not { } route)
+        {
+            return;
+        }
+        var location = _origin ?? new GalleryCatalogAnchor(defaultCatalog, route, Catalog.Find(route)?.Category?.Key,
+            string.Empty, false, 0);
+        Navigate(location.Source, null, location);
+    }
+
+    /// <summary>Consumes a return location once, only on its destination page.</summary>
+    public GalleryCatalogAnchor? TakeReturnLocation(EntityKey page)
+    {
+        if (_currentRoute != page || _restoring?.Source != page)
+        {
+            return null;
+        }
+        var location = _restoring;
+        _restoring = null;
+        return location;
+    }
+
     private INavNode? _selectedItem;
 
     /// <summary>
@@ -140,6 +184,25 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
 
     private void DoNavigateTo(EntityKey routeKey)
     {
+        Navigate(routeKey, null, null);
+    }
+
+    private GalleryNavigationNode? _currentCategory;
+
+    /// <summary>The selected group on the catalog page, or null for the unfiltered page.</summary>
+    public GalleryNavigationNode? CurrentCategory => _currentCategory;
+
+    internal void OpenCategory(GalleryNavigationNode group)
+    {
+        if (!group.IsRoute && Catalog.CategoryPageKey is { } page)
+        {
+            Navigate(page, null, null, group);
+        }
+    }
+
+    private void Navigate(EntityKey routeKey, GalleryCatalogAnchor? origin, GalleryCatalogAnchor? restoring,
+                          GalleryNavigationNode? category = null)
+    {
         if (_isDisposed)
         {
             return;
@@ -150,13 +213,20 @@ public class GalleryNavigationViewModel : ReactiveObject, IActivatableViewModel,
             return;
         }
 
-        if (_currentRoute is not null && _currentRoute.Value == routeKey)
+        if (restoring?.Category is { } group && routeKey == Catalog.CategoryPageKey)
+        {
+            category = Walk(_configuration.NavigationNodes).FirstOrDefault(node => !node.IsRoute && node.Key == group);
+        }
+        if (_currentRoute == routeKey && _currentCategory == category)
         {
             return;
         }
 
-        _currentRoute = routeKey;
         var viewModel = _configuration.Routes.CreateViewModel(routeKey, HostScreen);
+        _origin = origin;
+        _restoring = restoring;
+        this.RaiseAndSetIfChanged(ref _currentCategory, category, nameof(CurrentCategory));
+        this.RaiseAndSetIfChanged(ref _currentRoute, routeKey, nameof(CurrentRoute));
         HostScreen.Router.NavigateAndReset.Execute(viewModel)
                   .Subscribe();
     }

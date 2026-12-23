@@ -14,7 +14,7 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 public enum ShowCaseItemSpan
 {
     /// <summary>
-    /// The item takes the width of one column of the masonry grid. This is the default value.
+    /// The item uses one column when its MinColumnWidth fits. This is the default value.
     /// </summary>
     Auto,
     /// <summary>
@@ -101,6 +101,13 @@ public class ShowCaseItem : ContentControl
     /// </summary>
     public static readonly StyledProperty<ShowCaseItemSpan> SpanProperty =
         AvaloniaProperty.Register<ShowCaseItem, ShowCaseItemSpan>(nameof(Span));
+
+    /// <summary>
+    /// Identifies the <see cref="MinColumnWidth" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> MinColumnWidthProperty =
+        AvaloniaProperty.Register<ShowCaseItem, double>(nameof(MinColumnWidth),
+            validate: static value => double.IsFinite(value) && value >= 0);
 
     internal static readonly StyledProperty<bool> IsFakeProperty =
         AvaloniaProperty.Register<ShowCaseItem, bool>(nameof(IsFake), false);
@@ -252,13 +259,24 @@ public class ShowCaseItem : ContentControl
 
     /// <summary>
     /// Column span of the item in <see cref="ShowCaseMasonryPanel" />. The default is
-    /// <see cref="ShowCaseItemSpan.Auto" />, one column; <see cref="ShowCaseItemSpan.Full" /> gives the item
+    /// <see cref="ShowCaseItemSpan.Auto" />, subject to <see cref="MinColumnWidth" />; <see cref="ShowCaseItemSpan.Full" /> gives the item
     /// the full width of the grid, like <see cref="IsOccupyEntireRow" />.
     /// </summary>
     public ShowCaseItemSpan Span
     {
         get => GetValue(SpanProperty);
         set => SetValue(SpanProperty, value);
+    }
+
+    /// <summary>
+    /// Smallest column slot in DIPs that can display this whole card, including its insets.
+    /// Below this width the card spans the row. Zero follows the panel's column sizing.
+    /// Unlike MinWidth, this hint never makes a narrow viewport overflow.
+    /// </summary>
+    public double MinColumnWidth
+    {
+        get => GetValue(MinColumnWidthProperty);
+        set => SetValue(MinColumnWidthProperty, value);
     }
 
     /// <summary>

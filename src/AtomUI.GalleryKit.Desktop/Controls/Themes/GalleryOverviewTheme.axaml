@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+                    xmlns:antdicons="using:AtomUI.Icons.AntDesign">
+    <ControlTheme x:Key="{x:Type gallery:GalleryShortcut}" TargetType="gallery:GalleryShortcut">
+        <Setter Property="IsMotionEnabled" Value="{gallery:GalleryNavigationViewTokenResource EnableMotion}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="{gallery:GalleryNavigationViewTokenResource ShortcutPadding}" />
+        <Setter Property="FontSize" Value="{gallery:GalleryNavigationViewTokenResource FontSize}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryShortcut">
+                <Grid>
+                    <Border Name="Separator" IsVisible="False" Height="{gallery:GalleryNavigationViewTokenResource LineWidth}" VerticalAlignment="Top" Margin="{gallery:GalleryNavigationViewTokenResource DividerMargin}" />
+                    <Border Background="{TemplateBinding Background}" CornerRadius="{gallery:GalleryNavigationViewTokenResource InputRadius}" Padding="{TemplateBinding Padding}">
+                        <Grid Name="Body" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                            <ContentPresenter Content="{TemplateBinding Icon}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="{gallery:GalleryNavigationViewTokenResource FooterSpacing}" VerticalAlignment="Center">
+                                <ContentPresenter Content="{TemplateBinding Content}" RecognizesAccessKey="True"
+                                                  FontSize="{TemplateBinding FontSize}" FontWeight="SemiBold"
+                                                  Foreground="{TemplateBinding Foreground}" />
+                                <TextBlock Text="{TemplateBinding Description}" TextWrapping="Wrap" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="17"
+                                           IsVisible="{TemplateBinding IsDescriptionVisible}"
+                                           Foreground="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
+                            </StackPanel>
+                            <Grid Name="Arrow" Grid.Column="2">
+                                <antdicons:RightOutlined StrokeBrush="{TemplateBinding Foreground}"
+                                                         Width="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" Height="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#Separator">
+            <Setter Property="Background" Value="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}" />
+        </Style>
+        <Style Selector="^.following /template/ Border#Separator">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^.compact">
+            <Setter Property="Padding" Value="{gallery:GalleryNavigationViewTokenResource CompactShortcutPadding}" />
+            <Setter Property="FontSize" Value="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" />
+        </Style>
+        <Style Selector="^.compact /template/ Grid#Body">
+            <Setter Property="ColumnSpacing" Value="9" />
+        </Style>
+        <Style Selector="^.compact /template/ Border#Separator">
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource CompactDividerMargin}" />
+        </Style>
+        <Style Selector="^.inline /template/ Grid#Body">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="ColumnSpacing" Value="7" />
+        </Style>
+        <Style Selector="^.inline /template/ Grid#Arrow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.inline /template/ Border#Separator">
+            <Setter Property="Width" Value="{gallery:GalleryNavigationViewTokenResource LineWidth}" />
+            <Setter Property="Height" Value="{gallery:GalleryNavigationViewTokenResource InlineDividerLength}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="^[IsMotionEnabled=True]">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                    <atom:SolidColorBrushTransition Property="Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^[IsMotionEnabled=True] /template/ Border#Separator">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="^:pointerover /template/ Border#Separator, ^.after-hover /template/ Border#Separator">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{gallery:GalleryNavigationViewTokenResource ColorFillQuaternary}" />
+            <Setter Property="Foreground" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimary}" />
+        </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryInstallCommand}" TargetType="gallery:GalleryInstallCommand">
+        <Setter Property="Background" Value="{gallery:ShowCaseItemTokenResource ColorFillQuaternary}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryInstallCommand">
+                <Border Background="{TemplateBinding Background}" Padding="{gallery:GalleryNavigationViewTokenResource CommandPadding}" MinHeight="{gallery:GalleryNavigationViewTokenResource CommandHeight}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <SelectableTextBlock Name="PART_Command" Text="{TemplateBinding Text}" TextWrapping="Wrap"
+                                             VerticalAlignment="Center" FlowDirection="LeftToRight" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="21"
+                                             FontFamily="Menlo, Consolas, monospace" />
+                        <gallery:GalleryCopyButton Grid.Column="1" Text="{TemplateBinding Text}" CopyLabel="{TemplateBinding CopyLabel}"
+                                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

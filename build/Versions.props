@@ -1,7 +1,7 @@
 <Project>
     <PropertyGroup>
-        <GalleryKitVersion>6.4.0-preview.1</GalleryKitVersion>
-        <AtomUIBuildVersion>6.4.0-preview.1</AtomUIBuildVersion>
+        <GalleryKitVersion>6.4.0-preview.2</GalleryKitVersion>
+        <AtomUIBuildVersion>6.4.0-preview.2</AtomUIBuildVersion>
         <AtomUIMaxVersion>$(AtomUIBuildVersion)</AtomUIMaxVersion>
         <AtomUICompatibilityRange>[$(AtomUIBuildVersion)]</AtomUICompatibilityRange>
         <!-- Only versions exercised against the same runtime binary are admitted by the package. -->

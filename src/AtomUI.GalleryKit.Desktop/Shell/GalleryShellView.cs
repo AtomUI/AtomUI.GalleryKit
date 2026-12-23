@@ -6,6 +6,10 @@ using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using AtomUI.GalleryKit.Desktop.Configuration;
 using AtomUI.GalleryKit.Desktop.Controls;
+using AtomUI.GalleryKit.Desktop.Localization;
+using AtomUI.Icons.AntDesign;
+using Avalonia.Automation;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -71,7 +75,14 @@ public sealed class GalleryShellView : UserControl, IDisposable
     private const MediaBreakPoint SidebarAutoCollapseBreakPoint = MediaBreakPoint.Medium;
     private readonly CompositeDisposable _themeBindings = new();
     private readonly CompositeDisposable _sidebarBindings = new();
-    private readonly Border              _navigationSeparator;
+    /// <summary>
+    /// Native title bar or browser toolbar add-on for an adaptive navigation view.
+    /// A legacy sidebar supplies its own toggle and leaves this null.
+    /// </summary>
+    public Control? NavigationToggle { get; }
+
+    /// <summary>The navigation scope shared by product pages in an adaptive shell.</summary>
+    public Navigation.GalleryNavigationViewModel? NavigationModel { get; }
     private readonly GalleryContentMediaBreakHost? _contentMediaBreakHost;
     private DesktopSideNav? _responsiveSidebarNav;
     private IMediaBreakAwareControl? _mediaOwner;
@@ -102,7 +113,8 @@ public sealed class GalleryShellView : UserControl, IDisposable
     /// Supplies the branding and the sidebar settings of the shell.
     /// </param>
     /// <param name="navigationView">
-    /// The view shown below the brand header of the sidebar. When it implements <see cref="IGallerySidebarNavHost" />
+    /// Supply a <see cref="GalleryNavigationView"/> for a continuous two-pane sidebar and search.
+    /// For legacy layouts the view is shown below the brand header of the sidebar. When it implements <see cref="IGallerySidebarNavHost" />
     /// with a side navigation, the collapsed state of that navigation collapses the sidebar, and the shell switches the
     /// sidebar between the configured width and the collapsed width of the navigation.
     /// </param>
@@ -121,25 +133,6 @@ public sealed class GalleryShellView : UserControl, IDisposable
                               RoutingState router,
                               bool enableContentMediaBreakpoints)
     {
-        var sidebarHost = navigationView as IGallerySidebarNavHost;
-        var sidebarNav  = sidebarHost?.SidebarNav;
-        _responsiveSidebarNav = sidebarNav;
-
-        var sidebar = new Border
-        {
-            Name         = "WorkspaceSidebar",
-            ClipToBounds = sidebarNav is not null,
-            Child        = CreateSidebar(configuration,
-                                         navigationView,
-                                         sidebarNav,
-                                         sidebarHost?.SidebarHeaderAction)
-        };
-        BindToken(sidebar, Border.BackgroundProperty, SharedTokenKey.ColorBgContainer);
-        if (sidebarNav is not null)
-        {
-            BindSidebarWidth(sidebar, sidebarNav, configuration.Shell.SidebarWidth);
-        }
-
         RoutedViewHost = new RoutedViewHost
         {
             Name           = "RoutedViewHost",
@@ -162,44 +155,112 @@ public sealed class GalleryShellView : UserControl, IDisposable
         {
             Child = content
         };
-        BindToken(ContentHost, Border.BackgroundProperty, SharedTokenKey.ColorBgLayout);
-        Grid.SetColumn(ContentHost, 2);
-
-        _navigationSeparator = new Border
+        BindToken(ContentHost, Border.BackgroundProperty,
+                  navigationView is GalleryNavigationView ? SharedTokenKey.ColorBgContainer : SharedTokenKey.ColorBgLayout);
+        Control rootLayout;
+        if (navigationView is GalleryNavigationView navigation)
         {
-            Name             = "WorkspaceNavigationSeparator",
-            Width            = 1,
-            IsHitTestVisible = false
-        };
-        BindToken(_navigationSeparator, Border.BackgroundProperty, SharedTokenKey.ColorBorderSecondary);
-        Grid.SetColumn(_navigationSeparator, 1);
-
-        var rootLayout = new Grid
-        {
-            Name = "WorkspaceRootLayout",
-            ColumnDefinitions = sidebarNav is not null
-                ? new ColumnDefinitions("Auto,Auto,*")
-                : new ColumnDefinitions($"{configuration.Shell.SidebarWidth},Auto,*"),
-            Children =
+            NavigationModel = navigation.Navigation;
+            var adaptive = new GalleryAdaptiveWorkspace(navigation, ContentHost);
+            // The mask is a sibling created by the adaptive workspace, outside the navigation template.
+            _sidebarBindings.Add(adaptive.Mask.Bind(Border.BackgroundProperty,
+                navigation.GetObservable(GalleryNavigationView.OverlayBrushProperty)));
+            var toggle = new AtomUI.Desktop.Controls.Button
             {
-                sidebar,
-                _navigationSeparator,
-                ContentHost
+                Name = "NavigationToggle",
+                Width = 28,
+                Height = 28,
+                Padding = new Thickness(0),
+                ButtonType = AtomUI.Desktop.Controls.ButtonType.Text
+            };
+            var mark = GalleryNavigationView.Brand(configuration.Branding.CompactLogo is Control
+                ? null : configuration.Branding.CompactLogo, true, configuration.Branding.AppName);
+            var menu = new Avalonia.Controls.Shapes.Path
+            {
+                Data = Geometry.Parse("M3 1H13Q14.5 1 14.5 2.5V12.5Q14.5 14 13 14H3Q1.5 14 1.5 12.5V2.5Q1.5 1 3 1Z M6 1V14"),
+                Width = 16, Height = 15
+            };
+            // The glyph belongs to a platform add-on hosted outside the shell template.
+            BindToken(menu, Avalonia.Controls.Shapes.Shape.StrokeThicknessProperty, SharedTokenKey.LineWidth);
+            BindToken(menu, Avalonia.Controls.Shapes.Shape.StrokeProperty, SharedTokenKey.ColorTextSecondary);
+            mark.Width = 24;
+            mark.Height = 24;
+            toggle.Content = mark;
+            // The platform title bar hosts this instance outside the shell's template and resource scope.
+            _sidebarBindings.Add(toggle.Bind(AutomationProperties.NameProperty,
+                new DynamicResourceExtension(GalleryReadingLangResourceKind.Navigation)));
+            void HandleModeChanged(object? sender, EventArgs e)
+            {
+                toggle.Content = adaptive.Mode == GalleryNavigationMode.Hidden ? mark : menu;
             }
-        };
-        BindToken(rootLayout, Panel.BackgroundProperty, SharedTokenKey.ColorBgContainer);
-
-        var codeDrawerHost = new GalleryShowCaseCodeDrawerHost(configuration)
+            void HandleToggle(object? sender, RoutedEventArgs e)
+            {
+                adaptive.ToggleNavigation();
+            }
+            adaptive.ModeChanged += HandleModeChanged;
+            toggle.Click += HandleToggle;
+            _sidebarBindings.Add(Disposable.Create(() =>
+            {
+                adaptive.ModeChanged -= HandleModeChanged;
+                toggle.Click -= HandleToggle;
+            }));
+            adaptive.Toggle = toggle;
+            NavigationToggle = toggle;
+            rootLayout = adaptive;
+        }
+        else
         {
-            PageContent = rootLayout
-        };
+            var sidebarHost = navigationView as IGallerySidebarNavHost;
+            var sidebarNav  = sidebarHost?.SidebarNav;
+            _responsiveSidebarNav = sidebarNav;
 
-        var zoomOverlayHost = new ShowCaseZoomOverlayHost
+            var sidebar = new Border
+            {
+                Name         = "WorkspaceSidebar",
+                ClipToBounds = sidebarNav is not null,
+                Child        = CreateSidebar(configuration,
+                                             navigationView,
+                                             sidebarNav,
+                                             sidebarHost?.SidebarHeaderAction)
+            };
+            BindToken(sidebar, Border.BackgroundProperty, SharedTokenKey.ColorBgContainer);
+            if (sidebarNav is not null)
+            {
+                BindSidebarWidth(sidebar, sidebarNav, configuration.Shell.SidebarWidth);
+            }
+
+            Grid.SetColumn(ContentHost, 2);
+
+            var separator = new Border
+            {
+                Name             = "WorkspaceNavigationSeparator",
+                Width            = 1,
+                IsHitTestVisible = false
+            };
+            BindToken(separator, Border.BackgroundProperty, SharedTokenKey.ColorBorderSecondary);
+            Grid.SetColumn(separator, 1);
+
+            rootLayout = new Grid
+            {
+                Name = "WorkspaceRootLayout",
+                ColumnDefinitions = sidebarNav is not null
+                    ? new ColumnDefinitions("Auto,Auto,*")
+                    : new ColumnDefinitions($"{configuration.Shell.SidebarWidth},Auto,*"),
+                Children =
+                {
+                    sidebar,
+                    separator,
+                    ContentHost
+                }
+            };
+            BindToken(rootLayout, Panel.BackgroundProperty, SharedTokenKey.ColorBgContainer);
+
+        }
+
+        Content = new GalleryShowCaseCodeDrawerHost(configuration)
         {
-            PageContent = codeDrawerHost
+            PageContent = new ShowCaseZoomOverlayHost { PageContent = rootLayout }
         };
-
-        Content = zoomOverlayHost;
     }
 
     /// <summary>

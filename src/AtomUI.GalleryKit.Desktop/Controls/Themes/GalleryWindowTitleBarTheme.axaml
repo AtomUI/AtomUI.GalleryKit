@@ -11,6 +11,10 @@
         <Setter Property="FontWeight"
                 Value="{gallery:GalleryWindowTitleBarTokenResource MenuFontWeight}" />
 
+        <Style Selector="^:compact-title /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Content" Value="{TemplateBinding CompactTitle}" />
+        </Style>
+
         <Style Selector="^ /template/ ContentPresenter#PART_LeftAddOn">
             <Setter Property="Margin"
                     Value="{gallery:GalleryWindowTitleBarTokenResource MenuMargin}" />

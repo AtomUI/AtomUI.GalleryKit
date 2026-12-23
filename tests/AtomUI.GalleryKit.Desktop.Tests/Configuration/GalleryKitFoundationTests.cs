@@ -5,7 +5,10 @@ using AtomUI.GalleryKit.Desktop.Navigation;
 using AtomUI.GalleryKit.Desktop.Routing;
 using AtomUI.GalleryKit.Desktop.Shell;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using Avalonia;
 using ReactiveUI;
 using Shouldly;
@@ -14,6 +17,124 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Configuration;
 
 public class GalleryKitFoundationTests
 {
+    [AvaloniaFact]
+    public void Search_Ranks_Aliases_Once_And_Restores_Catalog_Only_On_Explicit_Return()
+    {
+        var options = new GalleryKitOptions();
+        options.Navigation.AddPage("Index", "图鉴").AddGroup("Layout", "布局")
+               .AddPage("Data", "数据表格").AddPage("Grid", "栅格布局").AddPage("Row", "行");
+        options.Navigation.DefaultRoute = "Index";
+        foreach (var key in new[] { "Index", "Data", "Grid", "Row" })
+        {
+            options.Routes.Map(key, screen => new TestRouteViewModel(screen), () => new TestRouteView());
+        }
+        var names = new[] { "Grid", "格線", "Grid layout" };
+        options.Catalog.Describe("Data", "DataGrid");
+        options.Catalog.Describe("Grid", "Grid", names);
+        options.Catalog.Describe("Row", "Row", ["Grid row"]);
+        var configuration = options.BuildConfiguration();
+        names[1] = "changed";
+        configuration.Catalog.Search(" grid ").Select(x => x.DisplayName).ShouldBe(["栅格布局", "行", "数据表格"]);
+        configuration.Catalog.Search("格線").Single().Key.Value.ShouldBe("Grid");
+        configuration.Catalog.Components.Count.ShouldBe(3);
+        using var model = new GalleryNavigationViewModel(new TestScreen(), configuration);
+        model.NavigateToCommand.Execute("Index").Subscribe();
+        var anchor = new GalleryCatalogAnchor("Index", "Grid", "Layout", "grid", false, -10);
+        model.OpenFromCatalog(anchor);
+        model.CurrentRoute!.Value.Value.ShouldBe("Grid");
+        model.ReturnToCatalog("Index");
+        model.TakeReturnLocation("Index").ShouldBe(anchor);
+        model.TakeReturnLocation("Index").ShouldBeNull();
+        model.OpenFromCatalog(anchor);
+        model.NavigateToCommand.Execute("Index").Subscribe();
+        model.TakeReturnLocation("Index").ShouldBeNull();
+        options.Catalog.Describe("Layout", "Invalid");
+        Should.Throw<GalleryConfigurationException>(() => options.BuildConfiguration());
+    }
+
+    [AvaloniaFact]
+    public void Adaptive_Navigation_Search_Opens_One_Menu_And_Uses_The_Workspace_Router()
+    {
+        var config = CreateNavigationConfiguration(new Dictionary<EntityKey, int>());
+        using var model = new GalleryNavigationViewModel(new TestScreen(), config);
+        var navigation = new GalleryNavigationView(config, model);
+        var page = new Border();
+        var shell = new GalleryAdaptiveWorkspace(navigation, page);
+        var window = new Window { Width = 1100, Height = 760, Content = shell };
+        try
+        {
+            window.Show();
+            Flush();
+            model.CurrentRoute!.Value.Value.ShouldBe("Overview");
+            var search = navigation.GetVisualDescendants().OfType<AtomUI.Desktop.Controls.LineEdit>().Single();
+            var results = navigation.GetVisualDescendants().OfType<AtomUI.Desktop.Controls.ListBox>().Single();
+            var row = navigation.GetVisualDescendants().OfType<GalleryNavigationRow>().First();
+            row.Label.ShouldBe("Overview");
+            shell.Width = 761;
+            Flush();
+            row.IsLabelVisible.ShouldBeFalse();
+            var left = row.TranslatePoint(default, shell)!.Value.X;
+            shell.Width = 812;
+            Flush();
+            row.TranslatePoint(default, shell)!.Value.X.ShouldBe(left);
+            shell.Width = 540;
+            Flush();
+            shell.Mode.ShouldBe(GalleryNavigationMode.Hidden);
+            window.KeyPress(Key.K, RawInputModifiers.Control, PhysicalKey.K, null);
+            Flush();
+            page.Bounds.Width.ShouldBe(540);
+            shell.IsOverlayOpen.ShouldBeTrue();
+            search.IsFocused.ShouldBeTrue();
+            search.Text = "but";
+            Flush();
+            results.ItemCount.ShouldBe(1);
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            Flush();
+            shell.IsOverlayOpen.ShouldBeFalse();
+            model.CurrentRoute!.Value.Value.ShouldBe("Button");
+            shell.Width = 1010;
+            Flush();
+            search.IsEffectivelyVisible.ShouldBeTrue();
+            search.Text.ShouldBe(string.Empty);
+            row.ShouldBeSameAs(navigation.GetVisualDescendants().OfType<GalleryNavigationRow>().First());
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        void Flush()
+        {
+            window.UpdateLayout();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Shell_Rejects_Nonfinite_And_Nonpositive_Sizes_And_Duplicate_Link_Keys()
+    {
+        var options = new GalleryKitOptions();
+        options.Navigation.DefaultRoute = "Overview";
+        options.Navigation.AddPage("Overview", "Overview");
+        options.Routes.Map("Overview", screen => new TestRouteViewModel(screen), () => new TestRouteView());
+        foreach (var value in new[] { double.NaN, double.PositiveInfinity, 0, -1 })
+        {
+            options.Shell.SidebarWidth = value;
+            Should.Throw<GalleryConfigurationException>(() => options.BuildConfiguration());
+            options.Shell.SidebarWidth = 196;
+            options.Shell.InitialDesktopWindowSize = new Size(value, 720);
+            Should.Throw<GalleryConfigurationException>(() => options.BuildConfiguration());
+            options.Shell.InitialDesktopWindowSize = new Size(1280, 900);
+            options.Shell.MinDesktopWindowSize = new Size(520, value);
+            Should.Throw<GalleryConfigurationException>(() => options.BuildConfiguration());
+            options.Shell.MinDesktopWindowSize = new Size(520, 500);
+        }
+        options.Branding.Links.Add(new GalleryLink("docs", "https://example.org"));
+        options.Branding.Links.Add(new GalleryLink("docs", "https://example.org/other"));
+        Should.Throw<GalleryConfigurationException>(() => options.BuildConfiguration());
+    }
+
     [AvaloniaFact]
     public void Route_Registry_Creates_ViewModel_And_Rejects_Duplicate_Routes()
     {

@@ -27,6 +27,9 @@ public sealed class GalleryKitOptions
     /// </summary>
     public GalleryNavigationBuilder Navigation { get; } = new();
 
+    /// <summary>Optional localized search aliases and lightweight component previews.</summary>
+    public GalleryCatalogOptions Catalog { get; } = new();
+
     /// <summary>
     /// The registry of the routes that the Gallery can navigate to. Building the configuration takes a read-only
     /// snapshot of the registry and validates <see cref="Navigation" /> against it.
@@ -88,6 +91,9 @@ public sealed class GalleryBrandingOptions
     /// <see cref="AppName" /> as text instead.
     /// </summary>
     public object? Logo { get; set; }
+
+    /// <summary>Independent compact mark for the icon rail and the temporary navigation trigger.</summary>
+    public object? CompactLogo { get; set; }
 
     /// <summary>
     /// The version shown as a tag in the sidebar footer. A <see langword="null" />, empty or whitespace value

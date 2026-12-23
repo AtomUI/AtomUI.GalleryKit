@@ -4,13 +4,16 @@ using Avalonia.Controls;
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
 /// <summary>
-/// A panel that lays its children out in up to <see cref="MaxColumns" /> columns of equal width, placing each
-/// item at the bottom of the shortest column. A <see cref="ShowCaseItem" /> whose <c>Span</c> is
-/// <c>ShowCaseItemSpan.Full</c> or whose <c>IsOccupyEntireRow</c> is <see langword="true" /> takes the full
-/// width. Items keep their column from one layout pass to the next as long as the column count is unchanged.
+/// Arranges showcase cards in stable masonry columns or aligned rows. Both modes resolve
+/// <see cref="ShowCaseItem.MinColumnWidth" /> against the available column slot before
+/// measuring any card content.
 /// </summary>
 public class ShowCaseMasonryPanel : Panel
 {
+    /// <summary>Identifies the <see cref="LayoutMode" /> property.</summary>
+    public static readonly StyledProperty<ShowCaseLayoutMode> LayoutModeProperty =
+        AvaloniaProperty.Register<ShowCaseMasonryPanel, ShowCaseLayoutMode>(nameof(LayoutMode));
+
     /// <summary>
     /// Identifies the <see cref="MinItemWidth" /> property.
     /// </summary>
@@ -35,16 +38,33 @@ public class ShowCaseMasonryPanel : Panel
     public static readonly StyledProperty<double> RowGapProperty =
         AvaloniaProperty.Register<ShowCaseMasonryPanel, double>(nameof(RowGap), 16);
 
-    private List<Rect> _arrangeRects = new();
-    private MasonryLayout? _measuredLayout;
-    private double _measuredEffectiveWidth;
-    private int _measuredChildCount;
-    private bool _hasMeasuredLayout;
+    private Layout? _measuredLayout;
     private double _previousAvailableWidth = double.NaN;
     private double? _arrangedEffectiveWidth;
-    private readonly Dictionary<Control, int> _stableColumns = new(ReferenceEqualityComparer.Instance);
+    private Assignment[]? _stableColumns;
     private int _stableColumnCount;
-    private bool _hasStableAssignments;
+
+    internal bool IsSingleColumn
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Selects stable masonry columns (the default) or aligned rows. Both respect full-width cards.
+    /// </summary>
+    public ShowCaseLayoutMode LayoutMode
+    {
+        get => GetValue(LayoutModeProperty);
+        set => SetValue(LayoutModeProperty, value);
+    }
 
     /// <summary>
     /// The minimum width of a column in DIPs. The column count is the largest number up to
@@ -92,10 +112,15 @@ public class ShowCaseMasonryPanel : Panel
     static ShowCaseMasonryPanel()
     {
         AffectsMeasure<ShowCaseMasonryPanel>(
+            LayoutModeProperty,
             MinItemWidthProperty,
             MaxColumnsProperty,
             ColumnGapProperty,
             RowGapProperty);
+        AffectsParentMeasure<ShowCaseMasonryPanel>(
+            ShowCaseItem.SpanProperty,
+            ShowCaseItem.IsOccupyEntireRowProperty,
+            ShowCaseItem.MinColumnWidthProperty);
     }
 
     /// <summary>
@@ -115,12 +140,8 @@ public class ShowCaseMasonryPanel : Panel
         // measure constraint is unchanged. Reuse that width on the follow-up measure
         // so arrange-time child measurement does not invalidate us on every pass.
         var effectiveWidth = _arrangedEffectiveWidth ?? ResolveAvailableWidth(availableSize.Width);
-        var layout = CalculateLayout(effectiveWidth, true);
+        var layout = CalculateLayout(effectiveWidth);
         _measuredLayout = layout;
-        _measuredEffectiveWidth = layout.Width;
-        _measuredChildCount = Children.Count;
-        _hasMeasuredLayout = true;
-        _arrangeRects = layout.Rects;
         return new Size(layout.Width, layout.Height);
     }
 
@@ -134,26 +155,20 @@ public class ShowCaseMasonryPanel : Panel
     {
         var effectiveWidth = ResolveAvailableWidth(finalSize.Width);
         _arrangedEffectiveWidth = effectiveWidth;
-        var canReuseMeasuredLayout = _hasMeasuredLayout &&
-                                      _measuredChildCount == Children.Count &&
-                                      AreClose(_measuredEffectiveWidth, effectiveWidth);
-        // A ScrollViewer (and similar hosts) can measure us with an unbounded width and then
-        // arrange us at the viewport width. The child DesiredSize then belongs to a different
-        // column width; remeasure before arranging so height-dependent Masonry positions do not
-        // lag one layout pass behind the actual viewport.
-        var layout = canReuseMeasuredLayout
-            ? _measuredLayout!.Value
-            : CalculateLayout(finalSize.Width, measureChildren: true);
-        _hasMeasuredLayout = false;
+        // The viewport can impose a finite width after an unbounded measure.
+        var layout = _measuredLayout is { } measured &&
+                     measured.Rects.Length == Children.Count && measured.Width == effectiveWidth
+            ? measured
+            : CalculateLayout(effectiveWidth);
         _measuredLayout = null;
-        _arrangeRects = layout.Rects;
 
         for (var i = 0; i < Children.Count; i++)
         {
-            Children[i].Arrange(_arrangeRects[i]);
+            Children[i].Arrange(layout.Rects[i]);
         }
 
-        CommitStableAssignments(layout);
+        _stableColumns = layout.Columns;
+        _stableColumnCount = layout.ColumnCount;
         return finalSize;
     }
 
@@ -163,73 +178,128 @@ public class ShowCaseMasonryPanel : Panel
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _hasMeasuredLayout = false;
         _measuredLayout = null;
         _previousAvailableWidth = double.NaN;
         _arrangedEffectiveWidth = null;
-        ClearStableAssignments();
+        _stableColumns = null;
         base.OnDetachedFromVisualTree(e);
     }
 
-    private static bool AreClose(double left, double right)
+    private Layout CalculateLayout(double width)
     {
-        return Math.Abs(left - right) < 0.01;
+        var count = IsSingleColumn ? 1 : CalculateColumnCount(width);
+        var gap   = Math.Max(0, ColumnGap);
+        var grid  = new GridMetrics(width, count, (width - gap * (count - 1)) / count, gap, Math.Max(0, RowGap));
+        return LayoutMode == ShowCaseLayoutMode.Rows ? CalculateRows(grid) : CalculateMasonry(grid);
     }
 
-    private MasonryLayout CalculateLayout(double availableWidth, bool measureChildren)
+    private Layout CalculateRows(GridMetrics grid)
     {
-        var width       = ResolveAvailableWidth(availableWidth);
-        var columnCount = CalculateColumnCount(width);
-        var columnGap   = Math.Max(0, ColumnGap);
-        var rowGap      = Math.Max(0, RowGap);
-        var columnWidth = columnCount == 1
-            ? width
-            : Math.Max(0, (width - columnGap * (columnCount - 1)) / columnCount);
-        var columnHeights = new double[columnCount];
-        var rects         = new List<Rect>(Children.Count);
-        var columns       = new List<int>(Children.Count);
-        var fullSpans     = new List<bool>(Children.Count);
-
-        foreach (var child in Children)
+        var rects = new Rect[Children.Count];
+        var bottom = 0d;
+        var start = 0;
+        while (start < Children.Count)
         {
-            if (!child.IsVisible)
+            if (!Children[start].IsVisible)
             {
-                rects.Add(default);
-                columns.Add(-1);
-                fullSpans.Add(false);
+                start++;
                 continue;
             }
 
-            var isFullSpan  = IsFullSpan(child);
-            var targetWidth = isFullSpan ? width : columnWidth;
-            if (measureChildren)
+            // Gather the row before measuring. A single card before a full span or at the end
+            // can use the whole row without first constructing a narrow version of the demo.
+            var end = start + 1;
+            var count = 1;
+            if (!IsFullSpan(Children[start], grid.ColumnWidth))
             {
-                child.Measure(new Size(targetWidth, double.PositiveInfinity));
+                while (end < Children.Count && count < grid.Columns)
+                {
+                    if (Children[end].IsVisible)
+                    {
+                        if (IsFullSpan(Children[end], grid.ColumnWidth))
+                        {
+                            break;
+                        }
+
+                        count++;
+                    }
+
+                    end++;
+                }
             }
 
-            var childHeight = child.DesiredSize.Height;
-            if (isFullSpan)
+            var width = count == 1 ? grid.Width : grid.ColumnWidth;
+            var height = 0d;
+            for (var i = start; i < end; i++)
             {
-                var top = Max(columnHeights);
-                var y   = top > 0 ? top + rowGap : 0;
-                rects.Add(new Rect(0, y, width, childHeight));
-                columns.Add(0);
-                fullSpans.Add(true);
-                Fill(columnHeights, y + childHeight);
+                if (Children[i].IsVisible)
+                {
+                    Children[i].Measure(new Size(width, double.PositiveInfinity));
+                    height = Math.Max(height, Children[i].DesiredSize.Height);
+                }
+            }
+
+            var y = bottom > 0 ? bottom + grid.RowGap : 0;
+            var x = 0d;
+            for (var i = start; i < end; i++)
+            {
+                if (Children[i].IsVisible)
+                {
+                    rects[i] = new Rect(x, y, width, height);
+                    x += width + grid.ColumnGap;
+                }
+            }
+
+            bottom = y + height;
+            start = end;
+        }
+
+        return new Layout(grid.Width, bottom, grid.Columns, rects, null);
+    }
+
+    private Layout CalculateMasonry(GridMetrics grid)
+    {
+        var heights = new double[grid.Columns];
+        var rects = new Rect[Children.Count];
+        var columns = new Assignment[Children.Count];
+        var previous = _stableColumnCount == grid.Columns ? _stableColumns : null;
+
+        for (var i = 0; i < Children.Count; i++)
+        {
+            var child = Children[i];
+            var isFull = child.IsVisible && IsFullSpan(child, grid.ColumnWidth);
+            // Heights may change after deferred loading. Reuse placements only up to the
+            // first structural change, since a new or removed full row resets every column.
+            if (previous != null && (i >= previous.Length ||
+                previous[i].Item != (child.IsVisible ? child : null) || previous[i].IsFull != isFull))
+            {
+                previous = null;
+            }
+
+            if (!child.IsVisible)
+            {
+                continue;
+            }
+
+            var width = isFull ? grid.Width : grid.ColumnWidth;
+            child.Measure(new Size(width, double.PositiveInfinity));
+            var column = isFull ? 0 : previous?[i].Column ?? IndexOfShortestColumn(heights);
+            var top = isFull ? Max(heights) : heights[column];
+            var y = top > 0 ? top + grid.RowGap : 0;
+            var rect = new Rect(column * (grid.ColumnWidth + grid.ColumnGap), y, width, child.DesiredSize.Height);
+            rects[i] = rect;
+            columns[i] = new Assignment(child, column, isFull);
+            if (isFull)
+            {
+                Array.Fill(heights, rect.Bottom);
             }
             else
             {
-                var columnIndex = ResolveColumnIndex(child, columnHeights, columnCount);
-                var x           = columnIndex * (columnWidth + columnGap);
-                var y           = columnHeights[columnIndex] > 0 ? columnHeights[columnIndex] + rowGap : 0;
-                rects.Add(new Rect(x, y, columnWidth, childHeight));
-                columns.Add(columnIndex);
-                fullSpans.Add(false);
-                columnHeights[columnIndex] = y + childHeight;
+                heights[column] = rect.Bottom;
             }
         }
 
-        return new MasonryLayout(width, Max(columnHeights), columnCount, rects, columns, fullSpans);
+        return new Layout(grid.Width, Max(heights), grid.Columns, rects, columns);
     }
 
     private double ResolveAvailableWidth(double availableWidth)
@@ -239,7 +309,7 @@ public class ShowCaseMasonryPanel : Panel
             return Math.Max(0, availableWidth);
         }
 
-        var maxColumns   = Math.Max(1, MaxColumns);
+        var maxColumns   = IsSingleColumn ? 1 : Math.Max(1, MaxColumns);
         var minItemWidth = Math.Max(1, MinItemWidth);
         return minItemWidth * maxColumns + Math.Max(0, ColumnGap) * (maxColumns - 1);
     }
@@ -253,9 +323,10 @@ public class ShowCaseMasonryPanel : Panel
         return Math.Clamp(columnCount, 1, maxColumns);
     }
 
-    private static bool IsFullSpan(Control child)
+    private static bool IsFullSpan(Control child, double columnWidth)
     {
-        return child is ShowCaseItem { Span: ShowCaseItemSpan.Full } or ShowCaseItem { IsOccupyEntireRow: true };
+        return child is ShowCaseItem item &&
+               (item.Span == ShowCaseItemSpan.Full || item.IsOccupyEntireRow || item.MinColumnWidth > columnWidth);
     }
 
     private static int IndexOfShortestColumn(double[] columnHeights)
@@ -274,49 +345,6 @@ public class ShowCaseMasonryPanel : Panel
         return columnIndex;
     }
 
-    private int ResolveColumnIndex(Control child, double[] columnHeights, int columnCount)
-    {
-        var shortestColumn = IndexOfShortestColumn(columnHeights);
-        if (!_hasStableAssignments ||
-            _stableColumnCount != columnCount ||
-            !_stableColumns.TryGetValue(child, out var previousColumn) ||
-            previousColumn < 0 ||
-            previousColumn >= columnCount)
-        {
-            return shortestColumn;
-        }
-
-        return previousColumn;
-    }
-
-    private void CommitStableAssignments(MasonryLayout layout)
-    {
-        _stableColumns.Clear();
-        for (var i = 0; i < Children.Count && i < layout.Columns.Count; i++)
-        {
-            if (!Children[i].IsVisible || layout.FullSpans[i])
-            {
-                continue;
-            }
-
-            var column = layout.Columns[i];
-            if (column >= 0 && column < layout.ColumnCount)
-            {
-                _stableColumns[Children[i]] = column;
-            }
-        }
-
-        _stableColumnCount    = layout.ColumnCount;
-        _hasStableAssignments = true;
-    }
-
-    private void ClearStableAssignments()
-    {
-        _stableColumns.Clear();
-        _stableColumnCount    = 0;
-        _hasStableAssignments = false;
-    }
-
     private static double Max(double[] values)
     {
         var max = 0d;
@@ -328,19 +356,11 @@ public class ShowCaseMasonryPanel : Panel
         return max;
     }
 
-    private static void Fill(double[] values, double value)
-    {
-        for (var i = 0; i < values.Length; i++)
-        {
-            values[i] = value;
-        }
-    }
+    private readonly record struct GridMetrics(
+        double Width, int Columns, double ColumnWidth, double ColumnGap, double RowGap);
 
-    private readonly record struct MasonryLayout(
-        double Width,
-        double Height,
-        int ColumnCount,
-        List<Rect> Rects,
-        List<int> Columns,
-        List<bool> FullSpans);
+    private readonly record struct Assignment(Control? Item, int Column, bool IsFull);
+
+    private readonly record struct Layout(
+        double Width, double Height, int ColumnCount, Rect[] Rects, Assignment[]? Columns);
 }
