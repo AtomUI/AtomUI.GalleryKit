@@ -1,5 +1,7 @@
 # Desktop 示例展示与放大
 
+[PC 版响应式 ShowCase 页面设计规范](../../architecture/gallery-standard/showcase.md)规定目标体验与 [Button 验收方法](../../architecture/gallery-standard/showcase.md#7-button-复盘与验收)。本页说明运行库提供的能力与默认值。
+
 [Desktop 模块](overview.md)把页面切换、滚动、卡片排布和示例内容创建分开管理。判断一次加载是否合理时，应分别观察卡片是否挂载、内容是否构造、页面是否处于活动状态。
 
 ## 页面层次

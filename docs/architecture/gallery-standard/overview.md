@@ -6,7 +6,7 @@
 
 ## 标准原型
 
-**[打开交互原型](prototype/index.html)**　·　[12 个场景](prototype/overview.md)　·　[20 项验收](adoption.md#3-体验验收矩阵)　·　[导航连续分配](workspace.md#3-宽度与导航状态)　·　[示例分栏与专注阅读](showcase.md#1-页面组成)
+**[打开交互原型](prototype/index.html)**　·　[12 个场景](prototype/overview.md)　·　[24 项验收](adoption.md#3-体验验收矩阵)　·　[导航连续分配](workspace.md#3-宽度与导航状态)　·　[PC 响应式 ShowCase](showcase.md)
 
 [![桌面标准原型，完整字标、系统标题栏、概览横幅和快捷入口](prototype/overview.svg)](prototype/index.html#overview)
 
@@ -34,7 +34,7 @@
 | 划分基础库、产品和平台责任 | [基础库与产品接入契约](foundation.md) | 包选择、能力清单、配置与数据身份 |
 | 设计主窗体、侧栏和搜索 | [工作区与视觉规范](workspace.md) | 宿主策略、导航状态、主题和语言规则 |
 | 编排概览、图鉴和社区 | [产品页面规范](pages.md) | 页面内容、响应式分区、预览和资源入口 |
-| 新增组件或调整一个示例 | [ShowCase 编排规范](showcase.md) | 页面结构、分栏决策、目录、源码与放大 |
+| 新增组件或调整一个示例 | [PC 版响应式 ShowCase 页面设计规范](showcase.md) | 页面结构、分栏、目录、滚动、延迟加载、源码与放大，参见 [Button 复盘](showcase.md#7-button-复盘与验收) |
 | 设计或接入手机 Gallery | [移动端呈现规范](mobile.md) | 页面对应、导航与返回、触控尺寸、示例与详情、性能边界 |
 | 新产品接入或存量产品迁移 | [产品接入与验收](adoption.md) | 可复用的产品声明模板、验收矩阵和差异记录 |
 

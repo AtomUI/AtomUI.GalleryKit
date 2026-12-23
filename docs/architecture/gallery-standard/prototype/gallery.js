@@ -133,7 +133,7 @@
     overview: { title: '概览与安装', page: 'overview', rules: 'G04' },
     catalog: { title: '组件图鉴', page: 'home', rules: 'G01 · G05 · G20' },
     community: { title: '社区与支持', page: 'community', rules: 'G10' },
-    rows: { title: '按钮 · 混合分栏', page: 'Button', focus: false, width: 1242, rules: 'G06 · G16' },
+    rows: { title: '按钮 · 混合分栏', page: 'Button', focus: false, width: 1242, rules: 'G06 · G16 · G21 · G22 · G24' },
     focus: { title: '间距 · 右侧目录', page: 'SpaceShowCase', width: 984, rules: 'G07 · G11 · G16' },
     compact: { title: '紧凑 · 图标栏', page: 'SpaceShowCase', width: 761, rules: 'G02 · G07' },
     narrow: { title: '窄窗 · 临时导航', page: 'SpaceShowCase', width: 520, rules: 'G02 · G12' },

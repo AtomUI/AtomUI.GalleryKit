@@ -9,6 +9,7 @@ AtomUI.GalleryKit 为 AtomUI 生态产品提供搭建 Gallery 所需的基础库
 | 想了解的问题 | 入口 |
 | --- | --- |
 | 各生态产品怎样统一设计、接入和验收 Gallery？ | [AtomUI 生态 Gallery 设计与架构规范](architecture/gallery-standard/overview.md) |
+| PC 版 ShowCase 如何分栏、切换阅读方式、加载和放大示例？ | [响应式页面设计规范](architecture/gallery-standard/showcase.md) · [Button 复盘](architecture/gallery-standard/showcase.md#7-button-复盘与验收) · [验收清单](architecture/gallery-standard/adoption.md#pc-响应式示例页验收) |
 | 如何查看标准原型，复现不同宽度下的界面？ | [设计图版与场景索引](architecture/gallery-standard/prototype/overview.md) · [交互原型](architecture/gallery-standard/prototype/index.html) |
 | 哪些能力归工具包，哪些留在产品仓？ | [架构设计](architecture/overview.md) |
 | 四个工程分别交付什么？ | [模块总览](modules/overview.md) |
