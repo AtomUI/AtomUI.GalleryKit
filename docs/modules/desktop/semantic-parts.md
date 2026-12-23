@@ -25,6 +25,7 @@
 
 - 悬停提供临时选中，固定项优先于悬停项。切换部件时清理上一会话，再按当前可见树建立描边。
 - `SemanticPartHighlightSession` 管理 Adorner、弹层和跨根提供者的订阅。弹层打开、关闭或重新物化后重新定位。会话结束时移除描边、解除订阅并清除目标引用。
+- [预览模板](../../../src/AtomUI.GalleryKit.Desktop/Controls/Themes/SemanticPartPreviewTheme.axaml) 用 `VisualLayerManager` 包裹整个预览区。区内目标的描边跟随内容滚动，由视口裁剪、吸顶栏遮挡。弹层和独立窗口使用目标所在的装饰层。自定义模板也应让预览内容和描边共用这个容器。
 - 描边不能改变目标尺寸、裁剪、命中或滚动。真实 Popup 的打开与关闭由控件、示例和宿主负责。
 - 产品定制使用生成的专用 Semantic Part Style 在 AXAML 声明。预览命中与样式生效是两项独立检查。样式未命中时核查 `SelectorRoute` 与真实模板树、逻辑子树或跨根关系，不能直接写目标属性遮盖契约问题。
 

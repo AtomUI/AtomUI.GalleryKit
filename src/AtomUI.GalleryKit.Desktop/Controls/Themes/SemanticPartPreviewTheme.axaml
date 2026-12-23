@@ -33,27 +33,32 @@
                                                                     Spacing="0"
                                                                     PreviewStageMinHeight="{TemplateBinding PreviewStageMinHeight}"
                                                                     PaneMaxHeight="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=MaxHeight, Converter={x:Static gallery:SemanticPartPreview.PaneMaxHeightConverter}}">
-                                <Border Name="PART_PreviewStage"
-                                        Background="{gallery:SemanticPartPreviewTokenResource ColorBgLayout}"
-                                        Padding="{gallery:SemanticPartPreviewTokenResource Padding}">
-                                    <Grid RowDefinitions="Auto,*">
-                                        <!-- layout: Preserve the inspector workspace gutter and minimum stage geometry independently of the demonstrated control. -->
-                                        <TextBlock Name="PART_Title"
-                                                   Margin="0,0,0,12"
-                                                   Text="{TemplateBinding Title}"
-                                                   FontSize="{gallery:SemanticPartPreviewTokenResource FontSizeLG}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{gallery:SemanticPartPreviewTokenResource ColorText}"
-                                                   IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                        <ContentPresenter Name="PART_PreviewContentHost"
-                                                          Grid.Row="1"
-                                                          Content="{TemplateBinding PreviewContent}"
-                                                          HorizontalAlignment="Stretch"
-                                                          VerticalAlignment="Stretch"
-                                                          HorizontalContentAlignment="Stretch"
-                                                          VerticalContentAlignment="{TemplateBinding PreviewContentAlignment}" />
-                                    </Grid>
-                                </Border>
+                                <!-- Share the scroll viewport and stacking order with the sample. Window-level overlays stay outside this surface. -->
+                                <VisualLayerManager atom:LayerLadder.IsSurfaceHost="True"
+                                                    EnableAdornerLayer="True"
+                                                    ClipToBounds="True">
+                                    <Border Name="PART_PreviewStage"
+                                            Background="{gallery:SemanticPartPreviewTokenResource ColorBgLayout}"
+                                            Padding="{gallery:SemanticPartPreviewTokenResource Padding}">
+                                        <Grid RowDefinitions="Auto,*">
+                                            <!-- layout: Preserve the inspector workspace gutter and minimum stage geometry independently of the demonstrated control. -->
+                                            <TextBlock Name="PART_Title"
+                                                       Margin="0,0,0,12"
+                                                       Text="{TemplateBinding Title}"
+                                                       FontSize="{gallery:SemanticPartPreviewTokenResource FontSizeLG}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{gallery:SemanticPartPreviewTokenResource ColorText}"
+                                                       IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            <ContentPresenter Name="PART_PreviewContentHost"
+                                                              Grid.Row="1"
+                                                              Content="{TemplateBinding PreviewContent}"
+                                                              HorizontalAlignment="Stretch"
+                                                              VerticalAlignment="Stretch"
+                                                              HorizontalContentAlignment="Stretch"
+                                                              VerticalContentAlignment="{TemplateBinding PreviewContentAlignment}" />
+                                        </Grid>
+                                    </Border>
+                                </VisualLayerManager>
 
                                 <Border Name="PART_PartsPane"
                                         ClipToBounds="True"

@@ -8,7 +8,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -621,18 +620,11 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
             return;
         }
 
-        // The highlight is clipped to the preview stage: a part that overflows the stage is highlighted only
-        // inside it, because a stroke outside the stage suggests that other regions of the page are Semantic
-        // Parts too.
-        var stage = this.GetTemplateDescendants()
-                        .OfType<Border>()
-                        .FirstOrDefault(static border => border.Name == "PART_PreviewStage");
         _activeHighlightSession = SemanticPartHighlightSession.Start(
             CollectOwnerInstances(anchor, item.OwnerType),
             item.Descriptor,
             registry,
-            AdditionalRoots,
-            stage);
+            AdditionalRoots);
     }
 
     private IReadOnlyList<Control> CollectOwnerInstances(Control anchor, Type ownerType)
