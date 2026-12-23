@@ -2135,6 +2135,7 @@
       DataGrid: 760, AdaptiveLayoutShowCase: 760, GridShowCase: 760,
       SplitterShowCase: 760, MasonryShowCase: 760, FlexPanelShowCase: 760,
     };
+    const stretchExamples = new Set(['Watermark']);
     const singleColumn = new Set([
       'AdaptiveLayoutShowCase', 'GridShowCase', 'SplitterShowCase', 'MasonryShowCase', 'FlexPanelShowCase',
     ]);
@@ -2341,13 +2342,28 @@
       pos.className = 'keepPos';
       pos.style.height = live.offsetHeight + 'px';
       live.replaceWith(pos);
+      const close = t('退出放大', 'Exit zoom');
+      const stretch = stretchExamples.has(s.page);
       app.insertAdjacentHTML(
         'beforeend',
-        `<section class="replace show-zoom scroll" role="dialog" aria-label="${titleFor(i)}"><div class="row spread"><h2>${titleFor(i)}</h2><div class="row">${codeAt(i) ? ib('openCode:' + i, 'code-xml', t('查看源码', 'View code')) : ''}${ib('exitBig', 'minimize-2', t('退出放大', 'Exit zoom'))}</div></div><div class="zoomBody"></div></section>`,
+        `<section class="replace show-zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title">
+          <div class="zoomLayout${stretch ? ' stretch' : ''}">
+            <div class="zoomHeader">
+              <h2 id="zoom-title">${eHTML(titleFor(i))}</h2>
+              <div class="row">
+                ${codeAt(i) ? ib('openCode:' + i, 'code-xml', t('查看源码', 'View code')) : ''}
+                ${action('exitBig', icon('minimize-2') + close + '<kbd>Esc</kbd>', 'row zoomExit', `aria-label="${close}"`)}
+              </div>
+              ${description(i) ? `<p class="scroll">${eHTML(description(i))}</p>` : ''}
+            </div>
+            <div class="zoomBody scroll"></div>
+          </div>
+        </section>`,
       );
       $('.zoomBody').append(live);
       $('.replace').dataset.which = i;
       $('.workspace').inert = true;
+      $('.toolbar').inert = true;
       $('.show-zoom [data-act="exitBig"]').focus({ preventScroll: true });
     }
     function exitZoom() {
@@ -2357,6 +2373,7 @@
       $('.keepPos')?.replaceWith(xx.querySelector('.liveDemo'));
       xx.remove();
       $('.workspace').inert = false;
+      $('.toolbar').inert = false;
       const trigger = $('[data-act="big:' + xx.dataset.which + '"]');
       restoreFocus(zoomOrigin, trigger);
       zoomOrigin = null;
@@ -2568,7 +2585,7 @@
     function dismiss() {
       $('.modal-slot').replaceChildren();
       ($('.show-zoom') || $('.workspace')).inert = false;
-      $('.toolbar').inert = false;
+      $('.toolbar').inert = !!$('.show-zoom');
       restoreFocus(dialogOrigin, $('.show-zoom [data-act="exitBig"]'));
       dialogOrigin = null;
     }

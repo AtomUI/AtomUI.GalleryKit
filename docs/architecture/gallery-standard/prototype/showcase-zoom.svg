@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1160" height="440" viewBox="0 0 1160 440" role="img" aria-labelledby="title description">
+  <title id="title">Button 形状示例的自然尺寸放大预览</title>
+  <desc id="description">两张局部图以相同大小显示按钮。宽窗中标题、说明和画布一起居中。矮窗压缩画布留白，保留标题、说明与退出操作。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif }
+    .label { font-size: 16px; font-weight: 600; fill: #222630 }
+    .heading { font-size: 22px; font-weight: bold }
+    .examples { font-size: 13px; text-anchor: middle }
+    .light { color: #191d25; --sub: #656c79; --surface: #fff; --border: #dbe0e9; --action: #1769ed; --key: #f7f8fb }
+    .dark { color: #f2f3f6; --sub: #b2b9ca; --surface: #24272e; --border: #434956; --action: #6aa6ff; --key: #1b1e24 }
+  </style>
+  <defs>
+    <linearGradient id="day" x2="100%" y2="70%">
+      <stop stop-color="#eef4ff"/><stop offset=".48" stop-color="#f9fbff"/><stop offset="1" stop-color="#f1f1ff"/>
+    </linearGradient>
+    <linearGradient id="night" x2="100%" y2="70%">
+      <stop stop-color="#1c273c"/><stop offset=".48" stop-color="#1b1f28"/><stop offset="1" stop-color="#252339"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r=".9" fill="#8ca4ca" opacity=".44"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".28" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
+    </radialGradient>
+    <mask id="edges" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#fade)"/>
+    </mask>
+    <g id="exit" font-size="12" fill="currentColor">
+      <g stroke="var(--sub)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m-23 11 -5 5 5 5m8 -10 5 5 -5 5m-2 -12 -4 14"/>
+      </g>
+      <rect width="120" height="32" rx="7" stroke="var(--border)" fill="var(--surface)"/>
+      <path d="M12 22l5 -5m-5 0h5v5m8 -13 -5 5m0 -5v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="32" y="20" font-weight="500">退出放大</text>
+      <rect x="86" y="7" width="26" height="18" rx="4" stroke="var(--border)" fill="var(--key)"/>
+      <text x="99" y="19.5" text-anchor="middle" fill="var(--sub)" font-size="10">Esc</text>
+    </g>
+    <g id="row-labels" class="examples">
+      <text x="40" y="20" fill="white">主要按钮</text>
+      <text x="130" y="20" fill="currentColor">默认按钮</text>
+      <text x="220" y="20" fill="currentColor">文本按钮</text>
+      <text x="310" y="20" fill="var(--action)">链接按钮</text>
+    </g>
+    <g id="shapes">
+      <rect width="80" height="30" rx="6" fill="#1769ed"/>
+      <rect x="90" width="80" height="30" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+      <use xlink:href="#row-labels"/>
+      <rect y="42" width="80" height="30" rx="15" fill="#1769ed"/>
+      <rect x="90" y="42" width="80" height="30" rx="15" fill="var(--surface)" stroke="var(--border)"/>
+      <use y="42" xlink:href="#row-labels"/>
+      <g transform="translate(115 99)" class="examples">
+        <circle r="15" fill="#1769ed"/>
+        <circle cx="40" r="15" fill="var(--surface)" stroke="var(--border)"/>
+        <text y="5" fill="white">Aa</text>
+        <text x="40" y="5" fill="currentColor">Aa</text>
+        <text x="80" y="5" fill="currentColor">Aa</text>
+        <text x="120" y="5" fill="var(--action)">Aa</text>
+      </g>
+    </g>
+    <g id="intro">
+      <text class="heading" y="24" fill="currentColor">按钮形状</text>
+      <text y="51" font-size="13" fill="var(--sub)">对比默认、胶囊和圆形按钮。</text>
+    </g>
+  </defs>
+  <rect width="1160" height="440" rx="14" fill="#f4f6f9"/>
+  <text x="18" y="33" class="label">宽窗　/　标题与画布共用阅读列</text>
+  <text x="668" y="33" class="label">矮窗　/　先收缩留白，保留退出操作</text>
+  <g transform="translate(18 52)" class="light">
+    <rect width="632" height="370" rx="11" fill="white" stroke="#e3e6ec"/>
+    <use x="36" y="28" xlink:href="#intro"/>
+    <use x="476" y="28" xlink:href="#exit"/>
+    <rect x="36" y="102" width="560" height="239" rx="16" fill="url(#day)" stroke="#dee5f3"/>
+    <rect x="36" y="102" width="560" height="239" rx="16" fill="url(#dots)" mask="url(#edges)"/>
+    <use x="141" y="165" xlink:href="#shapes"/>
+  </g>
+  <g transform="translate(668 52)" class="dark">
+    <rect width="474" height="286" rx="11" fill="#19191c"/>
+    <use x="22" y="21" xlink:href="#intro"/>
+    <use x="332" y="21" xlink:href="#exit"/>
+    <rect x="22" y="95" width="430" height="169" rx="16" fill="url(#night)" stroke="#343b4b"/>
+    <rect x="22" y="95" width="430" height="169" rx="16" fill="url(#dots)" mask="url(#edges)"/>
+    <use x="62" y="123" xlink:href="#shapes"/>
+  </g>
+  <g fill="#515d70" font-size="14">
+    <text x="670" y="374">两图中的按钮保持相同尺寸。内容过高时在画布内滚动。</text>
+    <text x="670" y="400">按 Esc 或点“退出放大”，回到原示例。</text>
+  </g>
+</svg>
