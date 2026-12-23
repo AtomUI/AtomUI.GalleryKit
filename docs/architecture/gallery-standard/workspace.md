@@ -93,7 +93,7 @@
 
 **复核 811 → 812 DIP。** 新增的 1 DIP 分给文字槽，正文保持 747 DIP。相同内容和滚动条条件下，已经并排的示例不得退回单列，已显示的右侧目录不得闪退。继续增大到 943 后，新增空间全部归正文。详见[联合验收 G16](adoption.md#3-体验验收矩阵)。
 
-**实现边界。** [现有 Shell](../../modules/desktop/shell-and-platform.md) 通过媒体断点、`InlineCollapsedWidth` 和展开宽度切换侧栏。上述区间是 v1.0 设计基线，不能从现有配置默认值推断已符合。产品接入时复用 AtomUI 布局求解与 GalleryKit 组合能力，不另写窗口监听器重复分配宽度。HTML 原型仅模拟分配结果。
+**实现边界。** [现有 Shell](../../modules/desktop/shell-and-platform.md) 通过媒体断点、`InlineCollapsedWidth` 和展开宽度切换侧栏。应按上述区间实测布局，不能仅凭配置默认值判断是否符合规范。产品接入时复用 AtomUI 布局求解与 GalleryKit 组合能力，不另写窗口监听器重复分配宽度。HTML 原型仅模拟分配结果。
 
 ## 4. 品牌、导航和检索
 

@@ -178,7 +178,7 @@
   window.addEventListener('hashchange', () => location.reload());
   document.getElementById('restart').onclick = () => location.reload();
   document.getElementById('requirements').textContent = scene.rules;
-  document.title = scene.title + ' · AtomUI 生态 Gallery 设计与架构规范 v1.0';
+  document.title = scene.title + ' · ' + document.title;
   function build(app, id) {
     const defaults = () => ({
       page: scene.page,
