@@ -17,6 +17,8 @@
 
 在仓库根执行 `pwsh -NoProfile -File scripts/BuildNuGetPackages.ps1 -VerifyCompatibility`。脚本完成结构和程序集检查后，将同一对包交给[兼容验证脚本](../../scripts/verification/Test-GalleryKitCompatibility.ps1)。按[版本配置](../../build/Versions.props)逐个选择宿主，检查解析图、两包 SHA-256、实际加载的程序集、分组导航、AXAML 卡片布局、源码片段及中文资源。临时消费者不直接引用 AtomUI 通用生成器，依靠所选的控件包提供工具。
 
+加上 `-VerifyApiBreaks` 会将候选包与已发布版本比较，并核对[已审核的 API 变动](../engineering/changelog.md#api-变动清单)。该选项只用于 Release。
+
 Release 运行三个目标框架，Debug 只运行 `net10.0`。脚本还使用模拟的已解析引用元数据，分别验证越界、基础包混版和专用生成器错配的诊断。模拟检查不代表实际安装过未发布的版本。测试结束后清理临时工程和包缓存。
 
 Mobile 包实现后，同一入口为两个移动包建立只引用移动控件的临时消费者。检查解析图中没有[禁止的桌面依赖](dependency-graph.md)，再验证移动诊断和场景目录查询。

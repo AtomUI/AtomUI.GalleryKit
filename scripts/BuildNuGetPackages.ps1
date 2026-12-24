@@ -4,11 +4,15 @@ param(
     [string]$BuildType = 'Release',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$')]
     [string]$VersionOverride,
+    [switch]$VerifyApiBreaks,
     [switch]$VerifyCompatibility
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+if ($VerifyApiBreaks -and ($BuildType -ne 'Release' -or $VersionOverride)) {
+    throw 'API breaks must be verified against the release version and Release assets.'
+}
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $properties = @("-p:Configuration=$BuildType", '-p:GalleryKitPackaging=true')
@@ -46,6 +50,13 @@ try {
     }
 
     & "$PSScriptRoot/verification/Assert-GalleryKitPackages.ps1" -Directory $output -Policy $policy -BuildType $BuildType
+    if ($VerifyApiBreaks) {
+        $python = if ($IsWindows) { 'python' } else { 'python3' }
+        & $python "$PSScriptRoot/verification/api-breaks/release.py" --packages $output --stage
+        if ($LASTEXITCODE -ne 0) {
+            throw "API breaks verification failed for $version."
+        }
+    }
     if ($VerifyCompatibility) {
         & "$PSScriptRoot/verification/Test-GalleryKitCompatibility.ps1" -Directory $output -Policy $policy -BuildType $BuildType
     }
