@@ -7,13 +7,14 @@
 - [文档总览](docs/overview.md)与[模块归属](docs/modules/overview.md)。
 - 跨产品 Gallery 的交互、布局、公共展示能力和验收遵循[AtomUI 生态 Gallery 设计与架构规范](docs/architecture/gallery-standard/overview.md)。
 - [依赖边界](docs/architecture/dependency-graph.md)、[命名与包契约](docs/architecture/package-contracts.md)、[验证范围](docs/architecture/verification.md)。
-- [NuGet 可信发布](docs/engineering/nuget-trusted-publishing.md)使用 GitHub OIDC。手动运行默认只构建，正式发布仅从 `main` 经 `production` 环境推送已验证的两个包。
+- [NuGet 可信发布](docs/engineering/nuget-trusted-publishing.md)使用 GitHub OIDC。手动运行默认只构建，正式发布仅从 `release/6.0` 经 `production` 环境推送已验证的两个包，成功后创建标签和 GitHub Release。
+- [Changelog 与 API 变动](docs/engineering/changelog.md)沿用 AtomUI 的方式。影响消费方的改动同步更新中英文 Changelog，破坏性变更还需迁移指南、审核文件和机器清单。
 - `AtomUI.GalleryKit.slnx` 包含 Desktop 运行库、源码生成器及对应测试。Mobile 尚在设计阶段。
 - 通过 NuGet 消费 AtomUI。版本维护在 `build/Versions.props`，依赖集中在 `Directory.Packages.props`。禁止跨仓工程引用、链接相邻仓库源码或提交本机配置。
 
 ## 开发与验证
 
-所有开发和发版均以 `release/6.0` 为基线。修改或打包前核对当前分支。经同意新建的开发分支从 `release/6.0` 切出，合并请求以它为目标。本地预览包直接从 `release/6.0` 构建。正式发版先在 `release/6.0` 验证候选提交，再由 `main` 对同一提交执行可信发布。
+所有开发和发版均以 `release/6.0` 为基线。修改或打包前核对当前分支。经同意新建的开发分支从 `release/6.0` 切出，合并请求以它为目标。本地预览包直接从 `release/6.0` 构建。正式发版也从 `release/6.0` 执行可信发布，构建、验证和推送在同一次运行中完成。
 
 沿用 `.editorconfig`。C# 控制流始终使用大括号，新定义的 Boolean 属性使用 `Is` 前缀。公开 API 用英文 XML 文档说明。模板绑定优先放在 AXAML ControlTheme 中，语义部件使用生成的专用 Style。明确订阅的释放位置，生成文件由生成器重建。
 

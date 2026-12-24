@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       TargetRef:
-        description: Branch, tag or commit for validation. For publication, enter main or its dispatch SHA.
+        description: Branch, tag or commit for validation. For publication, enter release/6.0 or its dispatch SHA.
         type: string
         required: true
         default: release/6.0
@@ -32,6 +32,7 @@ jobs:
   build:
     name: Build and verify GalleryKit
     runs-on: windows-latest
+    timeout-minutes: 20
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
       manifest_sha256: ${{ steps.manifest.outputs.sha256 }}
@@ -45,21 +46,43 @@ jobs:
         env:
           TARGET_REF: ${{ inputs.TargetRef }}
         run: |
-          if ($env:GITHUB_REPOSITORY -ine 'AtomUI/AtomUI.GalleryKit' -or $env:GITHUB_REF -cne 'refs/heads/main') {
-            throw 'Dispatch publication from main in AtomUI/AtomUI.GalleryKit.'
+          if ($env:GITHUB_REPOSITORY -ine 'AtomUI/AtomUI.GalleryKit' -or $env:GITHUB_REF -cne 'refs/heads/release/6.0') {
+            throw 'Dispatch publication from release/6.0 in AtomUI/AtomUI.GalleryKit.'
           }
           if ($env:BUILD_TYPE -cne 'Release') {
             throw 'Publication requires a Release build.'
           }
-          if ($env:TARGET_REF -cne 'main' -and $env:TARGET_REF -ine $env:GITHUB_SHA) {
-            throw 'Publication requires main or the exact dispatch SHA.'
+          if ($env:TARGET_REF -cne 'release/6.0' -and $env:TARGET_REF -ine $env:GITHUB_SHA) {
+            throw 'Publication requires release/6.0 or the exact dispatch SHA.'
           }
 
       - name: Check out the selected source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.PublishToNuget && github.sha || inputs.TargetRef }}
+          # The API review compares the sources with the commits of the published baselines.
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Require an unused version
+        if: ${{ inputs.PublishToNuget }}
+        run: |
+          [xml]$settings = Get-Content -LiteralPath build/Versions.props -Raw
+          $version = ([string]$settings.Project.PropertyGroup.GalleryKitVersion).Trim()
+          foreach ($id in 'atomui.gallerykit.desktop', 'atomui.gallerykit.desktop.generator') {
+            $uri = "https://api.nuget.org/v3-flatcontainer/$id/$($version.ToLowerInvariant())/$id.nuspec"
+            $status = [int](Invoke-WebRequest -Uri $uri -Method Head -SkipHttpErrorCheck -TimeoutSec 30).StatusCode
+            if ($status -eq 200) { throw "$id $version is already on nuget.org. Update GalleryKitVersion." }
+            if ($status -ne 404) { throw "Cannot check $id $version (HTTP $status)." }
+          }
+          $tag = git ls-remote --tags origin "refs/tags/v$version"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read the repository tags.' }
+          if ($tag) { throw "Tag v$version already exists." }
+          Write-Host "GalleryKit $version is available for publication."
+
+      - name: Check that the API review covers the current sources
+        if: ${{ inputs.BuildType == 'Release' }}
+        run: python scripts/verification/api-breaks/release.py --sources-only
 
       - name: Install SDK and compatibility runtimes
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
@@ -77,7 +100,21 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sdk -ne $env:PACK_SDK) {
             throw "Expected .NET SDK $env:PACK_SDK for packaging, got '$sdk'."
           }
-          ./scripts/BuildNuGetPackages.ps1 -BuildType $env:BUILD_TYPE -VerifyCompatibility
+          ./scripts/BuildNuGetPackages.ps1 -BuildType $env:BUILD_TYPE -VerifyApiBreaks:($env:BUILD_TYPE -ceq 'Release') -VerifyCompatibility
+
+      - name: Retain API comparison evidence
+        if: ${{ always() && inputs.BuildType == 'Release' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: API-Breaks-${{ github.run_attempt }}
+          path: |
+            .artifacts/api-breaks/*/*.log
+            .artifacts/api-breaks/*/facts.jsonl
+            .artifacts/api-breaks/*/coverage.jsonl
+            .artifacts/api-breaks/*/comparison.json
+            .artifacts/api-breaks/*/receipt.json
+          include-hidden-files: true
+          if-no-files-found: warn
 
       - name: Run both module test projects
         run: |
@@ -111,6 +148,15 @@ jobs:
               sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
             }
           }
+          $apiBreaks = if ($env:BUILD_TYPE -ceq 'Release') {
+            $name = "$version-api-breaks.json"
+            $file = Copy-Item -LiteralPath (Join-Path $output $name) -Destination $stage.FullName -PassThru
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+            if ($hash -cne (Get-FileHash -LiteralPath "docs/releases/$name" -Algorithm SHA256).Hash) {
+              throw 'API breaks differ from the checked-out release.'
+            }
+            [ordered]@{ fileName = $name; sha256 = $hash }
+          }
           $path = Join-Path $stage.FullName 'release-manifest.json'
           [ordered]@{
             repository = $env:GITHUB_REPOSITORY
@@ -120,6 +166,7 @@ jobs:
             configuration = $env:BUILD_TYPE
             version = $version
             packages = $packages
+            apiBreaks = $apiBreaks
           } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $path -Encoding utf8
           "sha256=$((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash)" >> $env:GITHUB_OUTPUT
 
@@ -134,8 +181,9 @@ jobs:
   publish:
     name: Publish GalleryKit to nuget.org
     needs: build
-    if: ${{ inputs.PublishToNuget && github.repository == 'AtomUI/AtomUI.GalleryKit' && github.ref == 'refs/heads/main' && inputs.BuildType == 'Release' }}
+    if: ${{ inputs.PublishToNuget && github.repository == 'AtomUI/AtomUI.GalleryKit' && github.ref == 'refs/heads/release/6.0' && inputs.BuildType == 'Release' }}
     runs-on: windows-latest
+    timeout-minutes: 30
     environment: production
     permissions:
       id-token: write
@@ -182,10 +230,15 @@ jobs:
           }
           $ids = @('AtomUI.GalleryKit.Desktop', 'AtomUI.GalleryKit.Desktop.Generator')
           $names = @($ids | ForEach-Object { "$_.$($manifest.version).nupkg" })
+          $breaks = "$($manifest.version)-api-breaks.json"
           $actual = @(Get-ChildItem -LiteralPath $dir -Force | ForEach-Object Name)
-          if ((Compare-Object ($names + 'release-manifest.json') $actual -CaseSensitive) -or
+          if ((Compare-Object ($names + $breaks + 'release-manifest.json') $actual -CaseSensitive) -or
               (Compare-Object $ids @($manifest.packages.id) -CaseSensitive)) {
-            throw 'The artifact must contain exactly the GalleryKit runtime, generator and manifest.'
+            throw 'The artifact must contain exactly the GalleryKit runtime, generator, API breaks and manifest.'
+          }
+          if ($manifest.apiBreaks.fileName -cne $breaks -or
+              (Get-FileHash -LiteralPath (Join-Path $dir $breaks) -Algorithm SHA256).Hash -cne $manifest.apiBreaks.sha256) {
+            throw 'API breaks differ from the verified build.'
           }
           foreach ($package in $manifest.packages) {
             if ($package.fileName -cne "$($package.id).$($manifest.version).nupkg" -or
@@ -274,7 +327,8 @@ jobs:
           if (!$names.Count) { throw 'No verified packages were selected.' }
           foreach ($name in $names) {
             $file = Join-Path $env:RUNNER_TEMP "gallerykit-release/$name"
-            dotnet nuget push $file --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+            # A retry can precede indexing of an accepted package. The confirmation step compares contents.
+            dotnet nuget push $file --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
             if ($LASTEXITCODE -ne 0) { throw "Failed to publish $name." }
           }
 
@@ -283,3 +337,23 @@ jobs:
         env:
           CHECK_MODE: confirm
         run: *verify_packages
+
+  release:
+    name: Tag the commit and create the GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the published commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Create the release from the changelogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: python3 scripts/verification/github_release.py
