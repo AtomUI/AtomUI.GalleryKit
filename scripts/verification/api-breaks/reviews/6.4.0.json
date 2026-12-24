@@ -1,0 +1,47 @@
+{
+  "6.4.0-preview.1": {
+    "commit": "ae471efa6916a65c9de762159d91a570ca9cb05293f346321b05548aba3f8288",
+    "comparison": {
+      "count": 3,
+      "sha256": "083682eb87fa1bc9440ccf52c6f5e7bab86ea3cc832c629d67658071cc5d177f"
+    },
+    "reviewed": {
+      "configuration": "951e096d248239eaa632c8d47a2874b424a7574e53456669b61c8b989bff2341",
+      "packages": "6fa3cd96fe2a94ecb1b89aefd6dd35a6c8701067eeec545f76d58f8a26f309dc",
+      "semantic-preview": "8ca50621adceb4230075845ff3d0094d24bf39076ee64d0f2f5a89ea4b38056d",
+      "token-keys": "3ba883311a149891cf185d27cd0d8c8a8813a8f740cd34f74ac29d94cbfa56e2"
+    },
+    "routes": {
+      "AtomUI.GalleryKit.Desktop.Generator": "packages",
+      "build": "packages"
+    },
+    "rules": {
+      "configuration": {
+        "review": {
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryBrandingOptions.Links": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryBrandingOptions.Links",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.InitialDesktopWindowSize": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.InitialDesktopWindowSize",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.MinDesktopWindowSize": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.MinDesktopWindowSize",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.SidebarWidth": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.SidebarWidth"
+        }
+      },
+      "packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      },
+      "semantic-preview": {
+        "review": {
+          "T:AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreview": "T:AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreview"
+        }
+      },
+      "token-keys": {
+        "review": {
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MaxColumns": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MaxColumns",
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MinItemWidth": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MinItemWidth",
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.RowGap": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.RowGap"
+        }
+      }
+    },
+    "sources": {
+      "packages": "b11f3fac51ee195c7488827d75c0fbb8485a2f66455f7a75fb8e38104e3685b3"
+    }
+  }
+}

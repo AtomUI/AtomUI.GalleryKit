@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="build/Versions.props"><img alt="GalleryKit preview" src="https://img.shields.io/badge/GalleryKit-preview-1677ff?style=flat-square"></a>
+  <a href="https://www.nuget.org/packages/AtomUI.GalleryKit.Desktop"><img alt="GalleryKit on NuGet" src="https://img.shields.io/nuget/v/AtomUI.GalleryKit.Desktop?style=flat-square&amp;label=GalleryKit&amp;color=1677ff"></a>
   <a href="docs/architecture/package-contracts.md"><img alt=".NET 8, 10 and 11" src="https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-512bd4?style=flat-square"></a>
   <a href="LICENSE"><img alt="License LGPL-3.0" src="https://img.shields.io/badge/license-LGPL--3.0-087f5b?style=flat-square"></a>
 </p>
@@ -13,6 +13,8 @@
   <a href="README.nuget.md#add-a-showcase-card">Quick start</a> ·
   <a href="docs/architecture/gallery-standard/overview.md">Gallery design standard (中文)</a> ·
   <a href="docs/overview.md">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/releases/6.4.0-api-changes.md">Migration guide</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">Issues</a>
 </p>
 

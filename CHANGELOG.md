@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to AtomUI.GalleryKit are documented in this file.
+
+`AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
+
+## 6.4.0
+
+`2026-12-24`
+
+This release includes the changes listed under 6.4.0-preview.1. The items below cover the changes made since that preview.
+
+- Breaking Changes
+  - Update AtomUI and both GalleryKit packages to `6.4.0` together, then rebuild compiled AXAML. [Packages](docs/releases/6.4.0-api-changes.md#packages)
+  - Recompile code that uses `ShowCasePanelTokenKey`. Migrate keys stored as numbers, since `MaxColumns`, `MinItemWidth` and `RowGap` have new values. [Token keys](docs/releases/6.4.0-api-changes.md#token-keys)
+  - Remove duplicate branding link keys and supply positive, finite window sizes. `UseGalleryKit` now rejects other values. [Configuration checks](docs/releases/6.4.0-api-changes.md#configuration)
+  - Update custom `SemanticPartPreview` templates to host the sample in a `VisualLayerManager`. [Semantic previews](docs/releases/6.4.0-api-changes.md#semantic-preview)
+- Navigation
+  - Add `GalleryNavigationView`, a searchable sidebar that narrows to an icon rail and opens over the page in small windows. Existing `IGallerySidebarNavHost` sidebars keep working.
+  - Search pages by localized title, technical name or alias. Register aliases and previews with `GalleryKitOptions.Catalog`.
+  - Return from a component to its catalog position with `OpenFromCatalog` and `ReturnToCatalog`.
+- ShowCase
+  - Read one example at a time with `ShowCaseExplorer`, which lists the other examples beside or above it.
+  - Align cards in rows with `ShowCasePanel.LayoutMode`. Set `ShowCaseItem.MinColumnWidth` to give wide examples a full row when columns are too narrow.
+  - Open the source drawer above an enlarged example.
+- Page controls
+  - Build overview and resource pages with `GalleryPageFrame`, `GalleryTilePanel`, `GalleryOverviewPanel`, `GalleryShortcut` and `GalleryResourcePreview`.
+  - Copy source or installation commands with `GalleryCopyButton` and `GalleryInstallCommand`. Show dialogs above the workspace with `GalleryOverlay`.
+- GalleryWindowTitleBar
+  - Show a shorter caption in narrow windows with `CompactTitle` and place a navigation button with `NavigationToggle`. Supply a small product mark through `Branding.CompactLogo`.
+- Semantic previews
+  - Keep highlights inside the preview while scrolling and below sticky headers.
+
+## 6.4.0-preview.1
+
+`2026-12-20`
+
+First release of GalleryKit as separate packages. It replaces `AtomUI.Toolkits.GalleryBase` 6.3.5.
+
+- Breaking Changes
+  - Replace the `AtomUI.Toolkits.GalleryBase` package, namespaces and AXAML namespace, and call `UseGalleryKit` in place of `UseGalleryBase`. [Packages and names](docs/releases/6.4.0-preview.1-api-changes.md#gallery-base)
+  - Replace the `*TokenKind` enums with `*TokenKey` and remove `MetadataItemSpacing` overrides. [Token keys](docs/releases/6.4.0-preview.1-api-changes.md#token-keys)
+  - Rename `GalleryCodeViewer.ShowLineNumbers` to `IsLineNumberColumnVisible`. [Code viewer](docs/releases/6.4.0-preview.1-api-changes.md#code-viewer)
+- Generator
+  - Publish `AtomUI.GalleryKit.Desktop.Generator`, which extracts AXAML and C# snippets for each showcase card.
+- Source viewer
+  - Fix the first request to open the source drawer being dropped.
+  - Keep search controls visible in every theme and keep the match counter in step with the editor selection.
+- Semantic previews
+  - Refresh part descriptions when the interface language changes.

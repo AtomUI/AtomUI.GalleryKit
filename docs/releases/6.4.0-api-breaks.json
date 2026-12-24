@@ -1,0 +1,31 @@
+{
+  "baselines": {
+    "6.4.0-preview.1": {
+      "configuration": {
+        "review": {
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryBrandingOptions.Links": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryBrandingOptions.Links",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.InitialDesktopWindowSize": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.InitialDesktopWindowSize",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.MinDesktopWindowSize": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.MinDesktopWindowSize",
+          "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.SidebarWidth": "P:AtomUI.GalleryKit.Desktop.Configuration.GalleryShellOptions.SidebarWidth"
+        }
+      },
+      "packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      },
+      "semantic-preview": {
+        "review": {
+          "T:AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreview": "T:AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreview"
+        }
+      },
+      "token-keys": {
+        "review": {
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MaxColumns": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MaxColumns",
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MinItemWidth": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.MinItemWidth",
+          "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.RowGap": "F:AtomUI.GalleryKit.Desktop.Controls.DesignTokens.ShowCasePanelTokenKey.RowGap"
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.0"
+}

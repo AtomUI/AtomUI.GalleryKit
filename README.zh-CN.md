@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="build/Versions.props"><img alt="GalleryKit 预览版" src="https://img.shields.io/badge/GalleryKit-preview-1677ff?style=flat-square"></a>
+  <a href="https://www.nuget.org/packages/AtomUI.GalleryKit.Desktop"><img alt="NuGet 上的 GalleryKit" src="https://img.shields.io/nuget/v/AtomUI.GalleryKit.Desktop?style=flat-square&amp;label=GalleryKit&amp;color=1677ff"></a>
   <a href="docs/architecture/package-contracts.md"><img alt=".NET 8、10 和 11" src="https://img.shields.io/badge/.NET-8%20%7C%2010%20%7C%2011-512bd4?style=flat-square"></a>
   <a href="LICENSE"><img alt="LGPL-3.0 许可证" src="https://img.shields.io/badge/license-LGPL--3.0-087f5b?style=flat-square"></a>
 </p>
@@ -13,6 +13,8 @@
   <a href="README.nuget.md#add-a-showcase-card">接入示例</a> ·
   <a href="docs/architecture/gallery-standard/overview.md">生态 Gallery 设计规范</a> ·
   <a href="docs/overview.md">项目文档</a> ·
+  <a href="CHANGELOG.zh-CN.md">更新日志</a> ·
+  <a href="docs/releases/6.4.0-api-changes.zh-CN.md">迁移指南</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">问题反馈</a>
 </p>
 
