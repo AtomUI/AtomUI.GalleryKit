@@ -59,10 +59,28 @@
 | `InitialDeferredLoadItemCount` | 4 | 首批主动创建的延迟内容数 |
 | `DeferredLoadBatchSize` | 2 | 一次视口处理最多创建的内容数，最小按 1 处理 |
 | `DeferredLoadViewportBuffer` | 600 DIP | 在可见区域外提前准备的距离，负值按 0 处理 |
+| `IsDeferredContentReleaseEnabled` | false | 远离视口的卡片释放已创建的内容，靠近时重新创建 |
+| `DeferredReleaseViewportBuffer` | 1600 DIP | 超出可见区域多远才释放，小于 `DeferredLoadViewportBuffer` 时按后者处理 |
 
 在 Browser 的渐进挂载路径中，面板先挂载一部分卡片外壳，后续调度再追加。卡片已经挂到布局树上仍可能只显示占位。`IsDeferredContentEnabled` 与 `DeferredContentTemplate` 决定卡片能否真正延迟创建。
 
 `MaterializeDeferredContent()` 对已创建的内容重复调用不会再次构造。模板数据优先采用 `DeferredContent`，缺省时使用卡片的 `DataContext`。以继承上下文为输入的内容要跟随上下文变化。放大一个尚未构造的示例时先完成构造。
+
+### 释放离开视口的内容
+
+开启面板的 `IsDeferredContentReleaseEnabled` 后，长页面只保留阅读位置附近的示例。卡片整体离开扩展后的释放区域时会丢弃内容，并按原高度显示占位，周围卡片和滚动位置保持不动。卡片回到加载区域时，用 `DeferredContentTemplate` 构造新实例。离开页面仍会释放全部内容。
+
+以下情况保留内容：
+
+- 用户在示例内按下、输入、获得焦点或放大过示例，示例内的选择、输入和展开状态保留到离开页面。滚轮不算操作。
+- 卡片的 `IsDeferredContentReleaseEnabled` 为 false。
+- `Content` 已不是模板构造的实例，例如产品替换了内容或示例正在放大。
+- `ShowCaseExplorer` 正在专注阅读一个示例。
+- 进入页面后视口还没有移动过。
+
+只有在每个示例都能由模板和数据重建时才开启此开关。代码隐藏应在示例挂载时按实例配置控件，例如处理 `AttachedToVisualTree`，不要在页面加载时只配置一次，也不要长期持有示例中的控件。不满足的示例单独设置 `IsDeferredContentReleaseEnabled="False"`。即时加载路径不会释放内容。
+
+在 macOS Desktop Debug 的 AtomUI Gallery 中，DataGrid 页滚到底时，开启前保留全部 26 个示例和约 18,000 个视觉节点。开启后保留 4 个示例和约 5,400 个节点。依次往返 6 个长页两轮，进程峰值从 762 MiB 降到 540 MiB。
 
 诊断开关 `ATOMUI_GALLERY_DISABLE_SHOWCASE_DEFERRED` 或 `GalleryShowCaseRuntimeOptions` 可强制走即时加载路径。比较首屏表现时记录开关状态。两条路径最终应产生相同的内容和交互。
 

@@ -4,6 +4,13 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 `AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
 
+## 6.4.1
+
+`Unreleased`
+
+- ShowCase
+  - Set `ShowCasePanel.IsDeferredContentReleaseEnabled` to free the examples of a long page that lie far from the viewport and rebuild them when they come near again, which lowers memory use. Examples the user has used keep their state. Opt a single example out with `ShowCaseItem.IsDeferredContentReleaseEnabled` and set the distance with `DeferredReleaseViewportBuffer`. [Releasing off-screen content](docs/modules/desktop/showcase.md#释放离开视口的内容)
+
 ## 6.4.0
 
 `2026-12-24`

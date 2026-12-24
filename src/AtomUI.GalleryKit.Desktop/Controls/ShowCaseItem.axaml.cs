@@ -137,6 +137,12 @@ public class ShowCaseItem : ContentControl
         AvaloniaProperty.Register<ShowCaseItem, double>(nameof(DeferredPlaceholderHeight), 160);
 
     /// <summary>
+    /// Identifies the <see cref="IsDeferredContentReleaseEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsDeferredContentReleaseEnabledProperty =
+        AvaloniaProperty.Register<ShowCaseItem, bool>(nameof(IsDeferredContentReleaseEnabled), true);
+
+    /// <summary>
     /// Identifies the <see cref="BadgeText" /> property.
     /// </summary>
     public static readonly StyledProperty<string?> BadgeTextProperty =
@@ -172,6 +178,16 @@ public class ShowCaseItem : ContentControl
     internal static readonly StyledProperty<bool> IsBadgeVisibleProperty =
         AvaloniaProperty.Register<ShowCaseItem, bool>(nameof(IsBadgeVisible), false);
 
+    // The content this item built from DeferredContentTemplate. Only that instance is released: a zoom moves it
+    // out of Content for a while, and a consumer may replace Content.
+    private object? _materializedContent;
+    // Height of the whole card when its content was released, kept until the content is built again so that
+    // the cards around it and the scroll offset do not move.
+    private double? _releasedHeight;
+    // Set when the user acts inside the built content. Its state (selection, input, expansion) lives in the
+    // content and cannot be rebuilt from the template, so the content is kept until the page goes away.
+    private bool _hasContentInteraction;
+
     /// <summary>
     /// Raised when the show-source button is clicked and the source snippet of the item can be identified. That
     /// needs a named <see cref="ShowCasePanel" /> with the item as a direct child and a showcase view above it.
@@ -199,6 +215,11 @@ public class ShowCaseItem : ContentControl
     public ShowCaseItem()
     {
         AddHandler(Button.ClickEvent, HandleButtonClick);
+        // Tunnel with handled events too: a control in the example may handle the press or key itself.
+        AddHandler(PointerPressedEvent, HandleContentInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(KeyDownEvent, HandleContentInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(TextInputEvent, HandleContentInput, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(GotFocusEvent, HandleContentInput, RoutingStrategies.Bubble, handledEventsToo: true);
         UpdateCodeActionVisibility();
         UpdateZoomActionVisibility();
     }
@@ -338,6 +359,21 @@ public class ShowCaseItem : ContentControl
     }
 
     /// <summary>
+    /// <see langword="true" /> lets a <see cref="ShowCasePanel" /> whose
+    /// <see cref="ShowCasePanel.IsDeferredContentReleaseEnabled" /> is <see langword="true" /> release the built
+    /// deferred content again when the item moves far from the viewport.
+    /// The content is rebuilt from <see cref="DeferredContentTemplate" /> when the item comes near the viewport
+    /// again. Set it to <see langword="false" /> for an example whose state cannot be rebuilt from its template and
+    /// its data, such as one that code-behind configures only once. Content the user has pressed, typed into,
+    /// focused or zoomed is kept in any case. The default is <see langword="true" />.
+    /// </summary>
+    public bool IsDeferredContentReleaseEnabled
+    {
+        get => GetValue(IsDeferredContentReleaseEnabledProperty);
+        set => SetValue(IsDeferredContentReleaseEnabledProperty, value);
+    }
+
+    /// <summary>
     /// The text of the ribbon badge on the card, typically a version such as <c>v6.0.8</c>.
     /// <see langword="null" />, empty or white space hides the badge. The default is <see langword="null" />.
     /// </summary>
@@ -369,9 +405,10 @@ public class ShowCaseItem : ContentControl
     }
 
     /// <summary>
-    /// <see langword="true" /> once the deferred content has been built and assigned to
-    /// <see cref="ContentControl.Content" />; <see langword="false" /> while the content is still deferred or
-    /// deferred content is not enabled. <see cref="MaterializeDeferredContent" /> sets it; the setter is private.
+    /// <see langword="true" /> while the deferred content is built and assigned to
+    /// <see cref="ContentControl.Content" />; <see langword="false" /> while the content is still deferred, after
+    /// <see cref="ShowCasePanel" /> has released it again, or when deferred content is not enabled.
+    /// <see cref="MaterializeDeferredContent" /> sets it; the setter is private.
     /// </summary>
     public bool IsDeferredContentMaterialized
     {
@@ -429,8 +466,60 @@ public class ShowCaseItem : ContentControl
             styledElement.DataContext = data;
         }
 
+        _materializedContent = content;
+        _releasedHeight      = null;
         SetCurrentValue(ContentProperty, content);
         IsDeferredContentMaterialized = true;
+    }
+
+    /// <summary>
+    /// Whether the built deferred content can be released: the item and its panel allow it, the content is the
+    /// instance the template built and is in place, and the user has not acted inside it and does not hold the
+    /// keyboard focus in it.
+    /// </summary>
+    internal bool CanReleaseDeferredContent =>
+        IsDeferredContentMaterialized &&
+        IsDeferredContentEnabled &&
+        IsDeferredContentReleaseEnabled &&
+        DeferredContentTemplate is not null &&
+        !_hasContentInteraction &&
+        _materializedContent is not null &&
+        ReferenceEquals(Content, _materializedContent) &&
+        !IsKeyboardFocusWithin;
+
+    /// <summary>
+    /// Removes the built deferred content so that it can be collected and shows the placeholder again at the
+    /// current height of the card. <see cref="MaterializeDeferredContent" /> builds a new instance later. Returns
+    /// <see langword="false" /> and keeps the content when <see cref="CanReleaseDeferredContent" /> is
+    /// <see langword="false" />.
+    /// </summary>
+    internal bool ReleaseDeferredContent()
+    {
+        if (!CanReleaseDeferredContent)
+        {
+            return false;
+        }
+
+        _releasedHeight      = Bounds.Height > 0 ? Bounds.Height : null;
+        _materializedContent = null;
+        SetCurrentValue(ContentProperty, null);
+        IsDeferredContentMaterialized = false;
+        return true;
+    }
+
+    /// <summary>
+    /// Measures the template. While released content waits to be built again, the card keeps at least the
+    /// height it had with that content.
+    /// </summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        if (_releasedHeight is { } releasedHeight && !IsDeferredContentMaterialized && releasedHeight > size.Height)
+        {
+            size = size.WithHeight(Math.Min(releasedHeight, availableSize.Height));
+        }
+
+        return size;
     }
 
     /// <summary>
@@ -547,6 +636,17 @@ public class ShowCaseItem : ContentControl
         }
     }
 
+    private void HandleContentInput(object? sender, RoutedEventArgs e)
+    {
+        if (!_hasContentInteraction &&
+            _materializedContent is Visual content &&
+            e.Source is Visual source &&
+            (ReferenceEquals(source, content) || content.IsVisualAncestorOf(source)))
+        {
+            _hasContentInteraction = true;
+        }
+    }
+
     private void HandleZoomButtonClick(Button button, RoutedEventArgs e)
     {
         if (!IsZoomEnabled ||
@@ -556,6 +656,8 @@ public class ShowCaseItem : ContentControl
         }
 
         MaterializeDeferredContent();
+        // Input in the zoom stage does not route through the card, so a zoomed example counts as used.
+        _hasContentInteraction = true;
         RaiseEvent(new ShowCaseZoomRequestedEventArgs(
             ZoomRequestedEvent, this, Title, Description));
         e.Handled = true;

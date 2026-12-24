@@ -202,7 +202,7 @@
 | 进入专注、放大或源码 | 确保目标已构造，复用已有实例。只为需要显示的片段创建查看器 | 为目录再挂一份控件树，或每次点切换器都重建所有示例和编辑器 |
 | 离开、关闭或换模板 | 按页面缓存策略保留必要状态 | 旧任务回写、重复订阅、已关闭的查看器或浮层继续持有页面 |
 
-标准面板设置 `IsScrollEnabled="False"`、`IsDeferredLoadingEnabled="True"`。每个演示使用 `IsDeferredContentEnabled="True"` 和有类型的 `DeferredContentTemplate`。外框挂载、演示实例化和源码着色是三个不同的成本。首批 4、每批 2 是常规起点。Button 首项为通栏，取首批 1、每批 2、视口缓冲 24。首批数不等于首屏最终实例数。应记录实际构造次数与切换耗时后再调节，参见[加载参数与诊断开关](../../modules/desktop/showcase.md#挂载和内容创建)。
+标准面板设置 `IsScrollEnabled="False"`、`IsDeferredLoadingEnabled="True"`。每个演示使用 `IsDeferredContentEnabled="True"` 和有类型的 `DeferredContentTemplate`。外框挂载、演示实例化和源码着色是三个不同的成本。首批 4、每批 2 是常规起点。Button 首项为通栏，取首批 1、每批 2、视口缓冲 24。首批数不等于首屏最终实例数。应记录实际构造次数与切换耗时后再调节，参见[加载参数与诊断开关](../../modules/desktop/showcase.md#挂载和内容创建)。示例较多的长页面在所有示例都能由模板重建时开启 `IsDeferredContentReleaseEnabled`，只保留阅读位置附近的内容，参见[释放离开视口的内容](../../modules/desktop/showcase.md#释放离开视口的内容)。
 
 **覆盖整个内容生命周期的测量约束。** 纵向滚动宿主可以用无限高度测量阅读列。延迟模板挂载、辅助槽显现或换行后，布局必须按最新槽宽和父级原有高度约束重新测量。排列时的有限高度不可反过来成为下一次测量的上限。原本有界的表格、编辑器或画布仍须尊重其有限约束。
 

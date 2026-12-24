@@ -99,11 +99,27 @@ public class ShowCasePanel : TemplatedControl
     public static readonly StyledProperty<double> DeferredLoadViewportBufferProperty =
         AvaloniaProperty.Register<ShowCasePanel, double>(nameof(DeferredLoadViewportBuffer), 600);
 
+    /// <summary>
+    /// Identifies the <see cref="IsDeferredContentReleaseEnabled" /> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsDeferredContentReleaseEnabledProperty =
+        AvaloniaProperty.Register<ShowCasePanel, bool>(nameof(IsDeferredContentReleaseEnabled), false);
+
+    /// <summary>
+    /// Identifies the <see cref="DeferredReleaseViewportBuffer" /> property.
+    /// </summary>
+    public static readonly StyledProperty<double> DeferredReleaseViewportBufferProperty =
+        AvaloniaProperty.Register<ShowCasePanel, double>(nameof(DeferredReleaseViewportBuffer), 1600);
+
     private ShowCaseMasonryPanel? _layoutPanel;
     private ShowCaseItem? _focusedItem;
     private DispatcherTimer? _progressiveMountTimer;
     private int _nextProgressiveMountIndex;
     private Rect? _lastEffectiveViewport;
+    // The first viewport seen after attaching. Nothing is released before the viewport has moved away from it once,
+    // so the initial items are not built and dropped again before the user scrolls.
+    private Rect? _initialEffectiveViewport;
+    private bool _hasEffectiveViewportMoved;
     private bool _deferredViewportMaterializationQueued;
     private bool _isEffectiveViewportSubscribed;
     private bool _isAttachedToVisualTree;
@@ -241,6 +257,35 @@ public class ShowCasePanel : TemplatedControl
     }
 
     /// <summary>
+    /// Whether items release their built deferred content again once they lie farther than
+    /// <see cref="DeferredReleaseViewportBuffer" /> from the viewport, so that a long page keeps only the examples
+    /// around the reading position alive. A released item shows its placeholder at the height it had and builds new
+    /// content from its template when it comes near the viewport again. Items keep their content while the user has
+    /// pressed, typed into, focused or zoomed it, while <see cref="ShowCaseItem.IsDeferredContentReleaseEnabled" />
+    /// is <see langword="false" />, while one item is focused, and until the viewport first moves after the panel is
+    /// attached. Release is in effect only while deferred loading is in effect. Turn it on only when every example
+    /// can be rebuilt from its template and data, including what code-behind sets up when the content attaches.
+    /// The default is <see langword="false" />.
+    /// </summary>
+    public bool IsDeferredContentReleaseEnabled
+    {
+        get => GetValue(IsDeferredContentReleaseEnabledProperty);
+        set => SetValue(IsDeferredContentReleaseEnabledProperty, value);
+    }
+
+    /// <summary>
+    /// The distance in DIPs by which the viewport is enlarged on every side when the panel decides which items
+    /// release their deferred content: only items wholly outside the enlarged area are released. A value below
+    /// <see cref="DeferredLoadViewportBuffer" /> is treated as that buffer, so an item is never released inside the
+    /// area where it would be built again. Changing the value requests a viewport pass. The default is 1600.
+    /// </summary>
+    public double DeferredReleaseViewportBuffer
+    {
+        get => GetValue(DeferredReleaseViewportBufferProperty);
+        set => SetValue(DeferredReleaseViewportBufferProperty, value);
+    }
+
+    /// <summary>
     /// Empties the layout panel of the previously applied template, calls the base method and then mounts the items
     /// into <c>PART_MainPanel</c>. A focused explorer mounts only its selection. Otherwise the panel mounts
     /// cards all at once, or on the browser, while deferred loading is not disabled
@@ -335,6 +380,8 @@ public class ShowCasePanel : TemplatedControl
         UpdateEffectiveViewportSubscription(false);
         StopProgressiveMountTimer();
         _lastEffectiveViewport                  = null;
+        _initialEffectiveViewport               = null;
+        _hasEffectiveViewportMoved              = false;
         _deferredViewportMaterializationQueued = false;
         base.OnDetachedFromVisualTree(e);
     }
@@ -367,7 +414,9 @@ public class ShowCasePanel : TemplatedControl
             MaterializeInitialDeferredContent();
         }
         else if (change.Property == DeferredLoadBatchSizeProperty ||
-                 change.Property == DeferredLoadViewportBufferProperty)
+                 change.Property == DeferredLoadViewportBufferProperty ||
+                 change.Property == DeferredReleaseViewportBufferProperty ||
+                 change.Property == IsDeferredContentReleaseEnabledProperty)
         {
             QueueDeferredViewportMaterialization();
         }
@@ -481,7 +530,9 @@ public class ShowCasePanel : TemplatedControl
 
     private void HandleEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
-        _lastEffectiveViewport = e.EffectiveViewport;
+        _lastEffectiveViewport     =   e.EffectiveViewport;
+        _initialEffectiveViewport  ??= e.EffectiveViewport;
+        _hasEffectiveViewportMoved |=  e.EffectiveViewport != _initialEffectiveViewport;
         QueueDeferredViewportMaterialization();
     }
 
@@ -576,15 +627,61 @@ public class ShowCasePanel : TemplatedControl
             remainingCount--;
         }
 
+        if (ReleaseDeferredContentOutsideViewport(viewport))
+        {
+            hasMoreInViewport = true;
+        }
+
         if (hasMoreInViewport)
         {
             QueueDeferredViewportMaterialization();
         }
     }
 
+    // Releases at most one batch of built content that lies outside the release area. Returns whether more
+    // items wait to be released.
+    private bool ReleaseDeferredContentOutsideViewport(Rect viewport)
+    {
+        if (!IsDeferredContentReleaseEnabled ||
+            _focusedItem != null ||
+            _layoutPanel is null ||
+            !_hasEffectiveViewportMoved)
+        {
+            return false;
+        }
+
+        var releaseViewport = ExpandViewport(viewport, Math.Max(DeferredReleaseViewportBuffer, DeferredLoadViewportBuffer));
+        var remainingCount  = Math.Max(1, DeferredLoadBatchSize);
+        foreach (var child in _layoutPanel.Children)
+        {
+            if (child is not ShowCaseItem { CanReleaseDeferredContent: true } item ||
+                IsItemInViewport(item, releaseViewport))
+            {
+                continue;
+            }
+
+            if (remainingCount <= 0)
+            {
+                return true;
+            }
+
+            if (item.ReleaseDeferredContent())
+            {
+                remainingCount--;
+            }
+        }
+
+        return false;
+    }
+
     private Rect ExpandViewport(Rect viewport)
     {
-        var buffer = Math.Max(0, DeferredLoadViewportBuffer);
+        return ExpandViewport(viewport, DeferredLoadViewportBuffer);
+    }
+
+    private static Rect ExpandViewport(Rect viewport, double distance)
+    {
+        var buffer = Math.Max(0, distance);
         return new Rect(
             viewport.X - buffer,
             viewport.Y - buffer,
