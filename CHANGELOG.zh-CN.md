@@ -8,8 +8,11 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 ## 6.4.1
 
-`未发布`
+`2026-12-25`
 
+- Breaking Changes
+  - 将 `AtomUI.GalleryKit.Desktop` 和已使用的示例源码生成器一起升级至 `6.4.1`。AtomUI 保持 `6.4.0`。[包版本](docs/releases/6.4.1-api-changes.zh-CN.md#packages)
+  - 重新编译引用旧版生成注册类型的应用及其 AXAML。[生成注册类型](docs/releases/6.4.1-api-changes.zh-CN.md#registration)
 - 工作区
   - 使用 `GalleryWindowTitleBar.UseWorkspaceTools` 在标题栏显示可用的设计语言、界面语言与外观选项。宽度低于 890 DIP 时合并为一个菜单。自定义工具可用 `Tools` 与 `CompactTools`。[工作区](docs/modules/desktop/shell-and-platform.md)
   - 自适应侧栏显示已登记的品牌链接。展开时显示版本，收起时纵向排列链接图标。

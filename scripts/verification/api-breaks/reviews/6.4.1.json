@@ -1,0 +1,26 @@
+{
+  "6.4.0": {
+    "commit": "250aa2ac6d7644258f20bc35c7771d2d86798ced67aeeeb139923822885f4393",
+    "comparison": {
+      "count": 1,
+      "sha256": "c82d05e8723067ce4cdea193ded2db568ee83e7863c5093caee8f2a47791ace9"
+    },
+    "reviewed": {
+      "packages": "cfce6c4ce5d4a894b1ff6dae99d180cc19f4b937c7da2fc50cc178927dcdd136",
+      "registration": "fec0f69a35ccdcba15a8871a02c6c6a58bfc9a134a573f44cad6f8a843ecc316"
+    },
+    "rules": {
+      "packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      },
+      "registration": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_FA0E02D51600BB70": "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_DD4317040BA12ABB"
+        }
+      }
+    },
+    "sources": {
+      "packages": "233f33637d83d5a42c86ff185334f5f690019c95b1577749e8d4a78f118918e0"
+    }
+  }
+}

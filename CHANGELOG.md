@@ -6,8 +6,11 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 ## 6.4.1
 
-`Unreleased`
+`2026-12-25`
 
+- Breaking Changes
+  - Update `AtomUI.GalleryKit.Desktop` and its optional snippet generator together to `6.4.1`. Keep AtomUI at `6.4.0`. [Package versions](docs/releases/6.4.1-api-changes.md#packages)
+  - Rebuild applications and AXAML that reference the previous generated registration type. [Generated registration](docs/releases/6.4.1-api-changes.md#registration)
 - Workspace
   - Use `GalleryWindowTitleBar.UseWorkspaceTools` to show available design language, interface language and appearance settings in the title bar. Access them from one menu below 890 DIPs. Keep custom tools through `Tools` and `CompactTools`. [Workspace](docs/modules/desktop/shell-and-platform.md)
   - Show registered branding links in the adaptive sidebar. Keep the version visible when expanded and stack link icons vertically when collapsed.

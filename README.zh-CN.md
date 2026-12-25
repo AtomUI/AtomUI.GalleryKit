@@ -14,7 +14,7 @@
   <a href="docs/architecture/gallery-standard/overview.md">生态 Gallery 设计规范</a> ·
   <a href="docs/overview.md">项目文档</a> ·
   <a href="CHANGELOG.zh-CN.md">更新日志</a> ·
-  <a href="docs/releases/6.4.0-api-changes.zh-CN.md">迁移指南</a> ·
+  <a href="docs/releases/6.4.1-api-changes.zh-CN.md">迁移指南</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">问题反馈</a>
 </p>
 

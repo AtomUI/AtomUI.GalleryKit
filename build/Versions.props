@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup>
-        <GalleryKitVersion>6.4.0</GalleryKitVersion>
+        <GalleryKitVersion>6.4.1</GalleryKitVersion>
         <AtomUIBuildVersion>6.4.0</AtomUIBuildVersion>
         <AtomUIMaxVersion>$(AtomUIBuildVersion)</AtomUIMaxVersion>
         <AtomUICompatibilityRange>[$(AtomUIBuildVersion)]</AtomUICompatibilityRange>

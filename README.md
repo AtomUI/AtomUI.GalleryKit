@@ -14,7 +14,7 @@
   <a href="docs/architecture/gallery-standard/overview.md">Gallery design standard (中文)</a> ·
   <a href="docs/overview.md">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="docs/releases/6.4.0-api-changes.md">Migration guide</a> ·
+  <a href="docs/releases/6.4.1-api-changes.md">Migration guide</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">Issues</a>
 </p>
 
