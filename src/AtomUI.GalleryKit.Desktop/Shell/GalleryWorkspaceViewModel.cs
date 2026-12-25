@@ -31,6 +31,8 @@ public class GalleryWorkspaceViewModel : ReactiveObject, IScreen, IDisposable
 {
     private readonly IThemeManager? _themeManager;
     private readonly ILanguageManager? _languageManager;
+    internal ILanguageManager? LanguageManager => _languageManager;
+    internal bool IsThemeAvailable => _themeManager is not null;
     private readonly FlowDirectionSettings? _flowDirectionSettings;
     private readonly IGallerySystemAppearanceSource _systemAppearanceSource;
     private readonly EventHandler<ThemeChangedEventArgs>? _themeChangedHandler;

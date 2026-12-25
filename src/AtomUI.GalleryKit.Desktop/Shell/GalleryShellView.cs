@@ -20,7 +20,6 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
-using DesktopHyperLinkButton = AtomUI.Desktop.Controls.HyperLinkButton;
 using DesktopSideNav = AtomUI.Desktop.Controls.SideNav;
 using DesktopTag = AtomUI.Desktop.Controls.Tag;
 using SvgControl = Avalonia.Svg.Svg;
@@ -632,7 +631,7 @@ public sealed class GalleryShellView : UserControl, IDisposable
         };
         foreach (var link in configuration.Branding.Links)
         {
-            linkButtons.Children.Add(CreateFooterLinkButton(link));
+            linkButtons.Children.Add(GalleryLinkButtonFactory.Create(link));
         }
         footerLayout.Children.Add(linkButtons);
 
@@ -663,30 +662,6 @@ public sealed class GalleryShellView : UserControl, IDisposable
                 : AvaloniaProperty.UnsetValue));
         BindToken(footer, Border.BorderBrushProperty, SharedTokenKey.ColorBorderSecondary);
         return footer;
-    }
-
-    private static DesktopHyperLinkButton CreateFooterLinkButton(GalleryLink link)
-    {
-        return new DesktopHyperLinkButton
-        {
-            Width       = 40,
-            Height      = 40,
-            IconWidth   = 22,
-            IconHeight  = 22,
-            Icon        = ResolveLinkIcon(link.Icon),
-            NavigateUri = new Uri(link.Uri)
-        };
-    }
-
-    private static PathIcon? ResolveLinkIcon(object? icon)
-    {
-        return icon switch
-        {
-            null                   => null,
-            PathIcon pathIcon      => pathIcon,
-            Func<PathIcon> factory => factory(),
-            _                      => null
-        };
     }
 
     private void BindToken(AvaloniaObject target, AvaloniaProperty property, SharedTokenKey tokenKind)

@@ -133,6 +133,7 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
     private Control? _rail;
     private Control? _searchAction;
     private Control? _version;
+    private WrapPanel? _links;
     private Control? _wordmark;
     private IDisposable? _activation;
     private double _iconSlot;
@@ -192,6 +193,15 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
         var version = names.Get<TextBlock>("PART_Version");
         version.Text = branding.VersionText;
         _version = version;
+        _links?.Children.Clear();
+        _links = names.Find<WrapPanel>("PART_Links");
+        if (_links is not null)
+        {
+            foreach (var link in branding.Links)
+            {
+                _links.Children.Add(GalleryLinkButtonFactory.Create(link));
+            }
+        }
         names.Get<TextBlock>("PART_Shortcut").Text = OperatingSystem.IsMacOS() ? "⌘ K" : "Ctrl K";
         _items.Clear();
         _section = null;
@@ -333,6 +343,10 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
         PseudoClasses.Set(":compact", !full);
         _search.IsVisible = full;
         _searchAction!.IsVisible = !full;
+        if (_links is not null)
+        {
+            _links.Orientation = full ? Avalonia.Layout.Orientation.Horizontal : Avalonia.Layout.Orientation.Vertical;
+        }
         _version!.IsVisible = full && !string.IsNullOrWhiteSpace(_configuration.Branding.VersionText);
         if (_section is not null)
         {

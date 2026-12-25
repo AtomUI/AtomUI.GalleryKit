@@ -10,6 +10,9 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 `未发布`
 
+- 工作区
+  - 使用 `GalleryWindowTitleBar.UseWorkspaceTools` 在标题栏显示可用的设计语言、界面语言与外观选项。宽度低于 890 DIP 时合并为一个菜单。自定义工具可用 `Tools` 与 `CompactTools`。[工作区](docs/modules/desktop/shell-and-platform.md)
+  - 自适应侧栏显示已登记的品牌链接。展开时显示版本，收起时纵向排列链接图标。
 - ShowCase
   - 开启 `ShowCasePanel.IsDeferredContentReleaseEnabled` 后，长页面会释放远离视口的示例，以降低内存，回到附近时重新创建。用户操作过的示例保留原状态，单个示例可用 `ShowCaseItem.IsDeferredContentReleaseEnabled` 退出，释放距离由 `DeferredReleaseViewportBuffer` 控制。[释放离开视口的内容](docs/modules/desktop/showcase.md#释放离开视口的内容)
 

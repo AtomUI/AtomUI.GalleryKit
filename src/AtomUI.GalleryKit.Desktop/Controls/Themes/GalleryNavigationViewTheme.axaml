@@ -112,13 +112,17 @@
                         </Grid>
                         <Border Grid.Row="3" BorderThickness="{gallery:GalleryNavigationViewTokenResource SectionDivider}"
                                 BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}">
-                            <Grid Height="{gallery:GalleryNavigationViewTokenResource FooterHeight}">
+                            <StackPanel MinHeight="{gallery:GalleryNavigationViewTokenResource FooterHeight}"
+                                        Spacing="{gallery:GalleryNavigationViewTokenResource FooterSpacing}">
                                 <ContentPresenter Content="{TemplateBinding Footer}" VerticalAlignment="Center"
+                                                  IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                   HorizontalContentAlignment="Stretch" />
+                                <WrapPanel Name="PART_Links" HorizontalAlignment="Center"
+                                           IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNull}}" />
                                 <TextBlock Name="PART_Version" TextTrimming="CharacterEllipsis" Margin="{gallery:GalleryNavigationViewTokenResource FooterMargin}"
                                            FontSize="{gallery:GalleryNavigationViewTokenResource MetaFontSize}" FontFamily="Menlo, Consolas, monospace" IsHitTestVisible="False"
-                                           Foreground="{TemplateBinding Foreground}" />
-                            </Grid>
+                                           Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+                            </StackPanel>
                         </Border>
                     </Grid>
                 </Border>

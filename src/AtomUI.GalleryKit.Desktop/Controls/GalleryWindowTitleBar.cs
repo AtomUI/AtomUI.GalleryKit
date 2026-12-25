@@ -1,4 +1,6 @@
 using AtomUI.Desktop.Controls;
+using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Shell;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -8,9 +10,32 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// <summary>
 /// The title bar of the Gallery workspace window. It adds a <see cref="Menu" /> area on the left of the bar.
 /// </summary>
-[PseudoClasses(CompactTitlePseudoClass)]
+[PseudoClasses(CompactTitlePseudoClass, CompactToolsPseudoClass)]
 public class GalleryWindowTitleBar : WindowTitleBar
 {
+    /// <summary>Identifies the <see cref="Tools"/> property.</summary>
+    public static readonly StyledProperty<Control?> ToolsProperty =
+        AvaloniaProperty.Register<GalleryWindowTitleBar, Control?>(nameof(Tools));
+
+    /// <summary>Workspace tools displayed in the right add-on area at 890 DIPs and above.</summary>
+    public Control? Tools
+    {
+        get => GetValue(ToolsProperty);
+        set => SetValue(ToolsProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="CompactTools"/> property.</summary>
+    public static readonly StyledProperty<Control?> CompactToolsProperty =
+        AvaloniaProperty.Register<GalleryWindowTitleBar, Control?>(nameof(CompactTools));
+
+    /// <summary>Optional menu replacing the wide tools below 890 DIPs.</summary>
+    public Control? CompactTools
+    {
+        get => GetValue(CompactToolsProperty);
+        set => SetValue(CompactToolsProperty, value);
+    }
+
+    private const string CompactToolsPseudoClass = ":compact-tools";
     private const string CompactTitlePseudoClass = ":compact-title";
     private const double CompactTitleThreshold = 890;
 
@@ -69,14 +94,27 @@ public class GalleryWindowTitleBar : WindowTitleBar
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        if ((e.PreviousSize.Width < CompactTitleThreshold) != (e.NewSize.Width < CompactTitleThreshold))
+        if (e.PreviousSize.Width == 0 ||
+            (e.PreviousSize.Width < CompactTitleThreshold) != (e.NewSize.Width < CompactTitleThreshold))
         {
             UpdateTitleMode();
         }
     }
 
+    /// <summary>
+    /// Installs standard design language, UI language and appearance menus for the given workspace.
+    /// Only enabled capabilities are offered. Custom right add-ons still take precedence.
+    /// </summary>
+    public void UseWorkspaceTools(GalleryKitConfiguration configuration, GalleryWorkspaceViewModel workspace)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(workspace);
+        (Tools, CompactTools) = GalleryWorkspaceTools.Create(configuration.Shell, workspace);
+    }
+
     private void UpdateTitleMode()
     {
+        PseudoClasses.Set(CompactToolsPseudoClass, Bounds.Width < CompactTitleThreshold);
         PseudoClasses.Set(CompactTitlePseudoClass,
             Bounds.Width < CompactTitleThreshold && !string.IsNullOrWhiteSpace(CompactTitle));
     }

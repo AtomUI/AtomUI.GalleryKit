@@ -32,6 +32,10 @@ GalleryShellView
 | 断点 | 使用可用媒体所有者和内容宽度 | 启用浏览器断点时按根视图自身宽度计算。关闭时保持 `ExtraLarge` |
 | 平台能力 | 窗口标题、初始尺寸、系统外观和诊断由宿主接入 | 宿主提供浏览器启动与资源，Shell 按配置组织视图和浮层 |
 
+自适应侧栏直接读取 `Branding.Links` 和 `VersionText`。展开时链接横排并显示版本，紧凑时链接纵排并隐藏版本。显式提供 `GalleryNavigationView.Footer` 会替代默认链接。标识和链接需要在不同位置重复创建时，提供工厂或标识资源路径，避免两个位置同时挂载同一控件。
+
+`GalleryWindowTitleBar.UseWorkspaceTools(configuration, workspace)` 可按工作区配置安装设计语言、界面语言与外观菜单。界面语言来自语言管理器，单一语言不显示选择器。宽度低于 890 DIP 时合并为设置菜单。产品也可直接提供 `Tools` 和 `CompactTools`。已有的显式 `RightAddOn` 优先。菜单沿用工作区命令，侧栏折叠和展开无需重建页面。
+
 桌面窗口可用 `GalleryWindowTitleBar.Menu` 在标题栏承载菜单。Browser 使用可选的工具栏工厂，并按 `ConfigureBrowserOverlayLayers` 配置 `VisualLayerManager`。两处的命令都作用于当前工作区。
 
 ## 页面激活与订阅

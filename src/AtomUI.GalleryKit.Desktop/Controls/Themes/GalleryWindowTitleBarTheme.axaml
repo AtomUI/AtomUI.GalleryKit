@@ -11,6 +11,13 @@
         <Setter Property="FontWeight"
                 Value="{gallery:GalleryWindowTitleBarTokenResource MenuFontWeight}" />
 
+        <!-- Explicit RightAddOn values continue to take precedence over these theme defaults. -->
+        <Setter Property="RightAddOn"
+                Value="{CompiledBinding Tools, RelativeSource={RelativeSource Self}, DataType={x:Type gallery:GalleryWindowTitleBar}}" />
+        <Style Selector="^:compact-tools">
+            <Setter Property="RightAddOn"
+                    Value="{CompiledBinding CompactTools, RelativeSource={RelativeSource Self}, DataType={x:Type gallery:GalleryWindowTitleBar}}" />
+        </Style>
         <Style Selector="^:compact-title /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Content" Value="{TemplateBinding CompactTitle}" />
         </Style>

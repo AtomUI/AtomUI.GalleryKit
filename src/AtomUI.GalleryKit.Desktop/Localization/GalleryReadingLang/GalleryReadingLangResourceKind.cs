@@ -49,5 +49,19 @@ public enum GalleryReadingLangResourceKind
     /// <summary>All components.</summary>
     ViewAll,
     /// <summary>Enlarge example.</summary>
-    Zoom
+    Zoom,
+    /// <summary>Design language.</summary>
+    DesignLanguage,
+    /// <summary>Interface language.</summary>
+    InterfaceLanguage,
+    /// <summary>Appearance.</summary>
+    Appearance,
+    /// <summary>Light.</summary>
+    Light,
+    /// <summary>Dark.</summary>
+    Dark,
+    /// <summary>Follow system.</summary>
+    System,
+    /// <summary>Settings.</summary>
+    Settings
 }

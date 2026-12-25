@@ -53,6 +53,52 @@ public class GalleryKitFoundationTests
     }
 
     [AvaloniaFact]
+    public void Navigation_And_Title_Tools_Share_The_Registered_Workspace()
+    {
+        var config = CreateNavigationConfiguration(new Dictionary<EntityKey, int>(), options =>
+        {
+            options.Branding.VersionText = "6.4";
+            options.Branding.Links.Add(new GalleryLink("Guide", "https://atomui.net/", ToolTip: "Guide"));
+            options.Branding.Links.Add(new GalleryLink("Docs", "https://atomui.net/docs"));
+        });
+        using var workspace = new GalleryWorkspaceViewModel(config);
+        var navigation = new GalleryNavigationView(config, workspace.Navigation);
+        var title = new GalleryWindowTitleBar();
+        title.UseWorkspaceTools(config, workspace);
+        var shell = new GalleryAdaptiveWorkspace(navigation, new Border());
+        var root = new DockPanel();
+        DockPanel.SetDock(title, Dock.Top);
+        root.Children.Add(title);
+        root.Children.Add(shell);
+        var window = new AtomUI.Desktop.Controls.Window { Content = root, Width = 1100, Height = 620 };
+        try
+        {
+            window.Show();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var links = navigation.GetVisualDescendants().OfType<AtomUI.Desktop.Controls.HyperLinkButton>().ToArray();
+            links.Length.ShouldBe(2);
+            links[0].Bounds.Right.ShouldBeLessThanOrEqualTo(links[1].Bounds.Left);
+            shell.Width = 761;
+            title.Width = 761;
+            window.UpdateLayout();
+            links[0].Bounds.Bottom.ShouldBeLessThanOrEqualTo(links[1].Bounds.Top);
+            var button = title.RightAddOn.ShouldBeOfType<AtomUI.Desktop.Controls.IconButton>();
+            var menu = button.Flyout.ShouldBeOfType<AtomUI.Desktop.Controls.MenuFlyout>();
+            menu.Items.Count.ShouldBe(0);
+            menu.ShowAt(button);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            var groups = menu.Items.OfType<AtomUI.Desktop.Controls.MenuItem>().ToArray();
+            var languages = groups.Single(group => group.Header?.ToString() == "Interface language");
+            languages.Items.Count.ShouldBe(3);
+            menu.Hide();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void Adaptive_Navigation_Search_Opens_One_Menu_And_Uses_The_Workspace_Router()
     {
         var config = CreateNavigationConfiguration(new Dictionary<EntityKey, int>());
@@ -421,9 +467,10 @@ public class GalleryKitFoundationTests
     }
 
     private static GalleryKitConfiguration CreateNavigationConfiguration(
-        IDictionary<EntityKey, int> routeCreationCounts)
+        IDictionary<EntityKey, int> routeCreationCounts, Action<GalleryKitOptions>? configure = null)
     {
         var options = new GalleryKitOptions();
+        configure?.Invoke(options);
         options.Navigation.DefaultRoute = "Overview";
         options.Navigation.AddPage("Overview", "Overview");
         options.Navigation.AddGroup("Components", "Components")

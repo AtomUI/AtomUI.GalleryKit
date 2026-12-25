@@ -133,5 +133,47 @@
         <target state="translated">Ampliar exemplo</target>
       </segment>
     </unit>
+    <unit id="DesignLanguage">
+      <segment>
+        <source>Design language</source>
+        <target state="translated">Linguagem de design</target>
+      </segment>
+    </unit>
+    <unit id="InterfaceLanguage">
+      <segment>
+        <source>Interface language</source>
+        <target state="translated">Idioma da interface</target>
+      </segment>
+    </unit>
+    <unit id="Appearance">
+      <segment>
+        <source>Appearance</source>
+        <target state="translated">Aparência</target>
+      </segment>
+    </unit>
+    <unit id="Light">
+      <segment>
+        <source>Light</source>
+        <target state="translated">Claro</target>
+      </segment>
+    </unit>
+    <unit id="Dark">
+      <segment>
+        <source>Dark</source>
+        <target state="translated">Escuro</target>
+      </segment>
+    </unit>
+    <unit id="System">
+      <segment>
+        <source>Follow system</source>
+        <target state="translated">Seguir o sistema</target>
+      </segment>
+    </unit>
+    <unit id="Settings">
+      <segment>
+        <source>Settings</source>
+        <target state="translated">Configurações</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

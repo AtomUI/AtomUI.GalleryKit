@@ -23,7 +23,7 @@ internal sealed class GenericGalleryNavigationViewTokenRule : IControlTokenRule<
         token.SearchMargin = new Thickness(13, 0, 13, 13);
         token.ActionMargin = new Thickness(0, 0, 0, 13);
         token.MessageMargin = new Thickness(unit * 3, unit * 2);
-        token.FooterMargin = new Thickness(50, 35, 4, 0);
+        token.FooterMargin = new Thickness(unit, 0, unit, unit);
         token.FooterSpacing = unit * 0.5;
         token.RowRadius = new CornerRadius(7);
         token.RowMargin = new Thickness(11, global.LineWidth);
