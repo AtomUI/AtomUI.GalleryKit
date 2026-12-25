@@ -63,11 +63,22 @@ public class ShowCaseItem : ContentControl
     public static readonly StyledProperty<ShowCaseItemPresentation> PresentationProperty =
         AvaloniaProperty.Register<ShowCaseItem, ShowCaseItemPresentation>(nameof(Presentation));
 
+    /// <summary>Identifies the <see cref="IsSourceCodeEnabled"/> property.</summary>
+    public static readonly StyledProperty<bool> IsSourceCodeEnabledProperty =
+        AvaloniaProperty.Register<ShowCaseItem, bool>(nameof(IsSourceCodeEnabled), true);
+
     /// <summary>Card order and role in browse mode. Focus mode always shows the preview first.</summary>
     public ShowCaseItemPresentation Presentation
     {
         get => GetValue(PresentationProperty);
         set => SetValue(PresentationProperty, value);
+    }
+
+    /// <summary>Allows source actions when configured by the application. Defaults to true.</summary>
+    public bool IsSourceCodeEnabled
+    {
+        get => GetValue(IsSourceCodeEnabledProperty);
+        set => SetValue(IsSourceCodeEnabledProperty, value);
     }
 
     private const string ShowSourceButtonPart = "PART_ShowSourceButton";
@@ -212,6 +223,8 @@ public class ShowCaseItem : ContentControl
     // content and cannot be rebuilt from the template, so the content is kept until the page goes away.
     private bool _hasContentInteraction;
     private bool _isFocusPresentation;
+
+    internal event EventHandler? AvailabilityChanged;
 
     internal void SetFocusPresentation(bool value)
     {
@@ -637,9 +650,21 @@ public class ShowCaseItem : ContentControl
             UpdateBadgeVisibility();
         }
 
-        if (change.Property == PresentationProperty)
+        if (change.Property == IsVisibleProperty)
+        {
+            AvailabilityChanged?.Invoke(this, EventArgs.Empty);
+            if (IsVisible)
+            {
+                this.FindAncestorOfType<ShowCasePanel>()?.OnItemShown(this);
+            }
+        }
+        else if (change.Property == PresentationProperty)
         {
             UpdatePresentation();
+        }
+        else if (change.Property == IsSourceCodeEnabledProperty)
+        {
+            UpdateCodeActionVisibility();
         }
         else if (change.Property == IsZoomEnabledProperty)
         {
@@ -671,7 +696,10 @@ public class ShowCaseItem : ContentControl
 
     private void UpdateCodeActionVisibility()
     {
-        IsCodeActionVisible = GalleryKitConfigurationProvider.Current?.SourceCodeDisplay.CanShowSourceCode == true;
+        IsCodeActionVisible = IsSourceCodeEnabled &&
+                              GalleryKitConfigurationProvider.Current?.SourceCodeDisplay.CanShowSourceCode == true &&
+                              !string.IsNullOrWhiteSpace(this.FindAncestorOfType<ShowCasePanel>()?.Name) &&
+                              ResolveViewTypeName() is not null;
     }
 
     private void UpdateZoomActionVisibility()
@@ -695,11 +723,7 @@ public class ShowCaseItem : ContentControl
 
         if (button.Name == ShowSourceButtonPart)
         {
-            if (TryCreateSnippetKey(out var key))
-            {
-                RaiseEvent(new ShowCaseSourceCodeRequestedEventArgs(SourceCodeRequestedEvent, key, Title));
-                e.Handled = true;
-            }
+            e.Handled = RequestSource();
         }
     }
 
@@ -730,7 +754,18 @@ public class ShowCaseItem : ContentControl
         e.Handled = true;
     }
 
-    private bool TryCreateSnippetKey(out ShowCaseCodeSnippetKey key)
+    internal bool RequestSource()
+    {
+        if (!IsSourceCodeEnabled || !TryCreateSnippetKey(out var key))
+        {
+            return false;
+        }
+
+        RaiseEvent(new ShowCaseSourceCodeRequestedEventArgs(SourceCodeRequestedEvent, key, Title));
+        return true;
+    }
+
+    internal bool TryCreateSnippetKey(out ShowCaseCodeSnippetKey key)
     {
         key = default;
         var panel = this.FindAncestorOfType<ShowCasePanel>();
@@ -739,8 +774,18 @@ public class ShowCaseItem : ContentControl
             return false;
         }
 
-        var itemIndex = panel.Children.OfType<ShowCaseItem>().ToList().IndexOf(this);
-        if (itemIndex < 0)
+        // The generator numbers declarations, including cards filtered out of the index.
+        var itemIndex = 0;
+        var position = 0;
+        while (position < panel.Children.Count && !ReferenceEquals(panel.Children[position], this))
+        {
+            if (panel.Children[position++] is ShowCaseItem)
+            {
+                itemIndex++;
+            }
+        }
+
+        if (position == panel.Children.Count)
         {
             return false;
         }
@@ -757,10 +802,14 @@ public class ShowCaseItem : ContentControl
 
     private string? ResolveViewTypeName()
     {
-        return this.GetVisualAncestors()
-                   .OfType<UserControl>()
-                   .Select(static control => control.GetType())
-                   .FirstOrDefault(static type => type.Namespace?.Contains(".ShowCases.") == true)
-                   ?.FullName;
+        for (var parent = this.GetVisualParent(); parent is not null; parent = parent.GetVisualParent())
+        {
+            if (parent is UserControl && parent.GetType().Namespace?.Contains(".ShowCases.", StringComparison.Ordinal) == true)
+            {
+                return parent.GetType().FullName;
+            }
+        }
+
+        return null;
     }
 }

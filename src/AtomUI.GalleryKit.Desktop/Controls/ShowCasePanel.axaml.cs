@@ -31,10 +31,6 @@ public enum ShowCaseLayoutMode
 /// </remarks>
 public class ShowCasePanel : TemplatedControl
 {
-    internal const string MainPanelPart = "PART_MainPanel";
-    private const int BrowserInitialShowCaseItemCount = 4;
-    private static readonly TimeSpan s_browserProgressiveMountInterval = TimeSpan.FromMilliseconds(650);
-
     /// <summary>Identifies the <see cref="LayoutMode" /> property.</summary>
     public static readonly StyledProperty<ShowCaseLayoutMode> LayoutModeProperty =
         ShowCaseMasonryPanel.LayoutModeProperty.AddOwner<ShowCasePanel>();
@@ -110,19 +106,6 @@ public class ShowCasePanel : TemplatedControl
     /// </summary>
     public static readonly StyledProperty<double> DeferredReleaseViewportBufferProperty =
         AvaloniaProperty.Register<ShowCasePanel, double>(nameof(DeferredReleaseViewportBuffer), 1600);
-
-    private ShowCaseMasonryPanel? _layoutPanel;
-    private ShowCaseItem? _focusedItem;
-    private DispatcherTimer? _progressiveMountTimer;
-    private int _nextProgressiveMountIndex;
-    private Rect? _lastEffectiveViewport;
-    // The first viewport seen after attaching. Nothing is released before the viewport has moved away from it once,
-    // so the initial items are not built and dropped again before the user scrolls.
-    private Rect? _initialEffectiveViewport;
-    private bool _hasEffectiveViewportMoved;
-    private bool _deferredViewportMaterializationQueued;
-    private bool _isEffectiveViewportSubscribed;
-    private bool _isAttachedToVisualTree;
 
     /// <summary>
     /// The items to display. They are the XAML content of the panel, and only items that are
@@ -285,6 +268,24 @@ public class ShowCasePanel : TemplatedControl
         set => SetValue(DeferredReleaseViewportBufferProperty, value);
     }
 
+    internal const string MainPanelPart = "PART_MainPanel";
+    private const int BrowserInitialShowCaseItemCount = 4;
+    private static readonly TimeSpan s_browserProgressiveMountInterval = TimeSpan.FromMilliseconds(650);
+
+    private ShowCaseMasonryPanel? _layoutPanel;
+    private ShowCaseItem? _focusedItem;
+    private DispatcherTimer? _progressiveMountTimer;
+    private int _nextProgressiveMountIndex;
+    private int _mountedPrefixLength;
+    private Rect? _lastEffectiveViewport;
+    // The first viewport seen after attaching. Nothing is released before the viewport has moved away from it once,
+    // so the initial items are not built and dropped again before the user scrolls.
+    private Rect? _initialEffectiveViewport;
+    private bool _hasEffectiveViewportMoved;
+    private bool _deferredViewportMaterializationQueued;
+    private bool _isEffectiveViewportSubscribed;
+    private bool _isAttachedToVisualTree;
+
     /// <summary>
     /// Empties the layout panel of the previously applied template, calls the base method and then mounts the items
     /// into <c>PART_MainPanel</c>. A focused explorer mounts only its selection. Otherwise the panel mounts
@@ -300,6 +301,12 @@ public class ShowCasePanel : TemplatedControl
         _layoutPanel?.Children.Clear();
 
         base.OnApplyTemplate(e);
+        if (_layoutPanel is null)
+        {
+            // Declarations belong to the page even while the visual layout hosts only
+            // one card. Keep inherited bindings alive for filtering and index titles.
+            LogicalChildren.AddRange(Children.OfType<ShowCaseItem>());
+        }
         _layoutPanel = e.NameScope.Get<ShowCaseMasonryPanel>(MainPanelPart);
         UpdateEffectiveViewportSubscription();
         MountItems();
@@ -316,7 +323,6 @@ public class ShowCasePanel : TemplatedControl
         _focusedItem = item;
         item?.SetFocusPresentation(true);
         StopProgressiveMountTimer();
-        _layoutPanel?.Children.Clear();
         MountItems();
     }
 
@@ -333,7 +339,20 @@ public class ShowCasePanel : TemplatedControl
         if (_focusedItem != null)
         {
             _nextProgressiveMountIndex = Children.Count;
-            _layoutPanel.Children.Add(_focusedItem);
+            // Keep the selected visual attached. Detaching a live editor can discard
+            // its composition, focus and transient state even if the instance survives.
+            var mounted = _layoutPanel.Children;
+            var index = mounted.IndexOf(_focusedItem);
+            if (index < 0)
+            {
+                mounted.Clear();
+                mounted.Add(_focusedItem);
+            }
+            else
+            {
+                mounted.RemoveRange(index + 1, mounted.Count - index - 1);
+                mounted.RemoveRange(0, index);
+            }
             _focusedItem.MaterializeDeferredContent();
             return;
         }
@@ -446,14 +465,22 @@ public class ShowCasePanel : TemplatedControl
             return startIndex;
         }
 
+        // A focused item may already be mounted beyond the browser's current batch.
+        // Insert its predecessors before it and leave the retained item in place.
+        var mounted = _layoutPanel.Children;
+        var position = startIndex == 0 ? 0 : _mountedPrefixLength;
         var mountedCount = 0;
         var index        = startIndex;
         while (index < Children.Count && mountedCount < maxCount)
         {
             if (Children[index] is ShowCaseItem item)
             {
-                _layoutPanel.Children.Add(item);
-                if (!IsDeferredLoadingEffectivelyEnabled)
+                if (position == mounted.Count || !ReferenceEquals(mounted[position], item))
+                {
+                    mounted.Insert(position, item);
+                }
+                position++;
+                if (item.IsVisible && !IsDeferredLoadingEffectivelyEnabled)
                 {
                     item.MaterializeDeferredContent();
                 }
@@ -463,7 +490,20 @@ public class ShowCasePanel : TemplatedControl
             index++;
         }
 
+        _mountedPrefixLength = position;
         return index;
+    }
+
+    internal void OnItemShown(ShowCaseItem item)
+    {
+        if (!IsDeferredLoadingEffectivelyEnabled)
+        {
+            item.MaterializeDeferredContent();
+        }
+        else
+        {
+            QueueDeferredViewportMaterialization();
+        }
     }
 
     private void StartProgressiveMountTimer()
@@ -559,7 +599,7 @@ public class ShowCasePanel : TemplatedControl
 
         foreach (var child in Children)
         {
-            if (child is ShowCaseItem item)
+            if (child is ShowCaseItem { IsVisible: true } item)
             {
                 item.MaterializeDeferredContent();
             }
@@ -581,7 +621,7 @@ public class ShowCasePanel : TemplatedControl
                 return;
             }
 
-            if (child is ShowCaseItem { IsDeferredContentEnabled: true, DeferredContentTemplate: not null } item)
+            if (child is ShowCaseItem { IsVisible: true, IsDeferredContentEnabled: true, DeferredContentTemplate: not null } item)
             {
                 item.MaterializeDeferredContent();
                 remainingCount--;
@@ -621,7 +661,7 @@ public class ShowCasePanel : TemplatedControl
 
         foreach (var child in _layoutPanel.Children)
         {
-            if (child is not ShowCaseItem item ||
+            if (child is not ShowCaseItem { IsVisible: true } item ||
                 item.IsDeferredContentMaterialized ||
                 !item.IsDeferredContentEnabled ||
                 item.DeferredContentTemplate is null ||

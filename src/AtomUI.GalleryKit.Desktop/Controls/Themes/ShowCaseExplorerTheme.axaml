@@ -21,14 +21,21 @@
                         <Grid RowDefinitions="Auto,*,Auto">
                             <atom:ComboBox Name="PART_IndexPicker"
                                            Margin="{gallery:ShowCasePanelTokenResource IndexPickerMargin}"
+                                           AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}"
                                            HorizontalAlignment="Stretch"
                                            IsVisible="{TemplateBinding IsPickerVisible}"
                                            ItemsSource="{TemplateBinding Entries}"
                                            ItemTemplate="{StaticResource IndexLabel}"
-                                           SelectedIndex="{CompiledBinding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                           SelectedIndex="{CompiledBinding VisibleSelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
                             <ContentPresenter Grid.Row="1" Content="{TemplateBinding Examples}" />
-                            <ContentPresenter Grid.Row="2" Content="{TemplateBinding FocusFooter}"
-                                              IsVisible="{TemplateBinding IsFocusMode}" />
+                            <atom:TextBlock Grid.Row="1" HorizontalAlignment="Center"
+                                            IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNull}}"
+                                            Text="{gallery:GalleryReadingLangResource Empty}" />
+                            <StackPanel Grid.Row="2" IsVisible="{TemplateBinding IsFocusMode}">
+                                <ContentPresenter Content="{TemplateBinding FocusSource}" MaxHeight="480" />
+                                <ContentPresenter Content="{TemplateBinding FocusFooter}"
+                                                  IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
                         </Grid>
                     </atom:AdaptivePane>
                     <atom:AdaptivePane Name="PART_IndexPane"
@@ -39,9 +46,21 @@
                             <atom:ListBox Name="PART_IndexList"
                                           VerticalAlignment="Top"
                                           MaxHeight="480"
+                                          AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}"
                                           ItemsSource="{TemplateBinding Entries}"
                                           ItemTemplate="{StaticResource IndexLabel}"
-                                          SelectedIndex="{CompiledBinding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                          SelectedIndex="{CompiledBinding VisibleSelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <atom:ListBox.Styles>
+                                    <Style Selector="atom|ListBoxItem">
+                                        <Setter Property="CornerRadius" Value="0" />
+                                        <Setter Property="BorderThickness" Value="{gallery:GalleryNavigationViewTokenResource NestedDivider}" />
+                                        <Setter Property="BorderBrush" Value="Transparent" />
+                                    </Style>
+                                    <Style Selector="atom|ListBoxItem:selected">
+                                        <Setter Property="BorderBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimary}" />
+                                    </Style>
+                                </atom:ListBox.Styles>
+                            </atom:ListBox>
                         </Border>
                     </atom:AdaptivePane>
                 </atom:AdaptiveLayout>

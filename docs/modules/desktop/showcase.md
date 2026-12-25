@@ -23,7 +23,7 @@
 
 `GalleryShowCaseHeader.Breadcrumb` 承载产品提供的返回入口，`Actions` 放在同行末端。需要紧凑页首时，将 `IsSubtitleInline` 设为 true。译名与标题去除首尾空格后相同时只显示标题。将 `IsMetadataExpanded` 绑定到产品的资料开关即可展开或收起已有资料，默认展开。
 
-`GalleryShowCaseHost.ExampleCount`  表示可见用法数。空值不显示数字，0 表示当前没有可见用法。`ExampleTools` 可放置目录、列数或阅读模式切换器。即使没有语义部件，设置数量或工具也会显示示例页签。切换到语义部件会隐藏阅读工具。保留原页面布局时，两项均可省略。
+`GalleryShowCaseHost.ExampleCount` 可绑定到 `ShowCaseExplorer.ExampleCount`。空值不显示数字，0 表示当前没有可见用法。`ExampleTools` 可放置目录、列数或阅读模式切换器。即使没有语义部件，设置数量或工具也会显示示例页签。切换到语义部件会隐藏阅读工具。保留原页面布局时，两项均可省略。
 
 `ReadingMaxWidth` 默认不限制宽度。需要 1048 DIP 阅读列时，在 `GalleryShowCaseHost` 或直接使用的 `GalleryStickyTabsHost` 上设置该值。宽度限制只作用于滚动容器内的页首、吸顶栏与正文。滚动条保留在视口边缘。
 
@@ -33,7 +33,7 @@
 
 ### 浏览模式
 
-`ShowCaseItem.Presentation` 默认为 `PreviewFirst`。代表性用法可用 `Lead` 通栏展示，普通用法可用 `DescriptionFirst` 先说明再预览。进入专注时均先显示预览。
+`ShowCaseItem.Presentation` 默认为 `PreviewFirst`。代表性用法可用 `Lead` 通栏展示，普通用法可用 `DescriptionFirst` 先说明再预览。进入专注时均先显示预览。卡片可分别用 `IsZoomEnabled` 和 `IsSourceCodeEnabled` 关闭入口。
 
 用 `LayoutMode="Rows"` 按声明顺序从左到右排，同行卡片对齐到这一行的最大高度。布局按扣除页面边距、滚动条和 `ContentMargin` 后的宽度计算。建议最多两列，列间距 16 DIP，每列最少 320 DIP。这样，正文净宽达到 656 DIP 就可以并排，低于此值自然变成一列。用 `MaxColumns="1"` 可固定为单列。
 
@@ -49,7 +49,13 @@
 
 ### 专注模式
 
-以下描述当前源码的目录切换。用 `ShowCaseExplorer` 包裹原有的 `ShowCasePanel`，通过 `IsFocusMode` 切换阅读方式，`SelectedIndex` 记录当前示例。右侧容得下目录时显示列表，宽度不足时改用预览上方的下拉选择器。`FocusFooter` 可承载当前示例的源码区域。
+用 `ShowCaseExplorer` 包裹原有的具名 `ShowCasePanel`，通过 `IsFocusMode` 切换阅读方式。浏览时点击或输入会选中对应卡片。切换模式时当前卡片保持挂载。目录自动定位只滚动目录本身。专注内容过短导致滚动偏移收敛到末端时，返回浏览会在布局恢复后还原原位置。偏移仍有效或已在专注中另行滚动时，保留当前阅读位置。专注时改选其他项，专注预览和返回浏览后的卡片都会在布局完成后按实际吸顶栏高度定位。剩余内容不足一屏时，滚动至页面末端。
+
+`SelectedIndex` 延续声明序号，从 0 开始计算所有直接声明的 `ShowCaseItem`，包含隐藏项。目录只显示可见项并从 1 连续编号，`ExampleCount` 也是可见项数。例如依次声明 A、B、C 并隐藏 A 时，B 在目录中显示为 01，`SelectedIndex` 与源码键的 `ItemIndex` 仍为 1。
+
+隐藏当前项时优先选后继，末项隐藏时退至前一项。重新显示已隐藏的卡片不会抢走选择。卡片在应用模板前声明完毕，运行中通过 `IsVisible` 筛选。面板保留所有卡片的逻辑归属，专注时未挂载到视觉树的卡片也能随页面的 `DataContext` 更新筛选结果。空目录下 `SelectedItem` 为 null。只有一个示例时省略切换器。多项时右侧可容纳目录就显示列表，窄窗改用预览上方的下拉选择器。
+
+`IsFocusSourceEnabled` 默认关闭。开启后使用[源码显示配置](source-code.md)和原始声明序号查询当前示例，未命中时省略内联区域。重复切换同一项时复用查看器，换项、关闭该选项或卸载时释放。`FocusFooter` 仍可承载产品补充内容。
 
 ### 滚动
 
@@ -95,6 +101,28 @@
 诊断开关 `ATOMUI_GALLERY_DISABLE_SHOWCASE_DEFERRED` 或 `GalleryShowCaseRuntimeOptions` 可强制走即时加载路径。比较首屏表现时记录开关状态。两条路径最终应产生相同的内容和交互。
 
 需要多场景切换的页面可使用 `GalleryShowCaseScenarioController`。附加时接收当前数据上下文，非默认场景按首次选中创建并缓存，解除附加时清空该批缓存。外部提供的默认示例由原页面持有。
+
+### 接入示例
+
+外层页面负责滚动时关闭面板内层滚动。在以下结构中，产品提供两个预览，并可将页签工具绑定到 `Reader.IsFocusMode` 和 `Examples.MaxColumns`。
+
+```xml
+<gallery:GalleryShowCaseHost ReadingMaxWidth="1048" ExampleCount="{Binding #Reader.ExampleCount}">
+    <gallery:GalleryShowCaseHost.ExamplesContent>
+        <gallery:ShowCaseExplorer Name="Reader" IsFocusSourceEnabled="True">
+            <gallery:ShowCasePanel Name="Examples" LayoutMode="Rows" MaxColumns="2"
+                                   IsScrollEnabled="False" IsDeferredLoadingEnabled="True">
+                <gallery:ShowCaseItem Title="Basic" Presentation="Lead" ZoomContentLayout="Stretch">
+                    <Button Content="Save" />
+                </gallery:ShowCaseItem>
+                <gallery:ShowCaseItem Title="Disabled" Presentation="DescriptionFirst">
+                    <Button Content="Save" IsEnabled="False" />
+                </gallery:ShowCaseItem>
+            </gallery:ShowCasePanel>
+        </gallery:ShowCaseExplorer>
+    </gallery:GalleryShowCaseHost.ExamplesContent>
+</gallery:GalleryShowCaseHost>
+```
 
 ## 放大时保留原实例
 

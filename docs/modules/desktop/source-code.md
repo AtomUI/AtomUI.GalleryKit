@@ -30,7 +30,7 @@ SourceKey    = readonly
 
 ## 入口、事件和查询
 
-1. 开启 `SourceCodeDisplay.IsEnabled` 并提供 `SnippetProvider` 后，`CanShowSourceCode` 才为真。按钮可见时尚未查过当前卡片。
+1. 开启 `SourceCodeDisplay.IsEnabled` 并提供 `SnippetProvider` 后，`CanShowSourceCode` 才为真。可用 `ShowCaseItem.IsSourceCodeEnabled` 单独关闭该卡片的入口。常规浏览不会为每张卡片预查片段。
 2. 点击时尝试构造键。无法找到具名面板、当前卡片不在直接子项内或找不到符合约定的页面祖先时，不发送请求。
 3. `SourceCodeRequested` 通过 `ShowCaseSourceCodeRequestedEventArgs` 携带键与标题向上路由。抽屉宿主调用 `TryGetSnippetGroup`。命中后优先使用卡片标题，缺少标题时使用片段组标题，再缺少时使用默认标题。
 4. `ShowCaseCodeSnippetGroup` 保存标题与有序片段。`ShowCaseCodeSnippet` 保存标签、语言、文本、可选源路径以及起止行。未找到组或组内为空时，抽屉显示包含页面、面板和序号的缺失提示。
