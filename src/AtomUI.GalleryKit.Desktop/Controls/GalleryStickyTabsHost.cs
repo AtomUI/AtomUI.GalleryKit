@@ -24,6 +24,18 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 [TemplatePart(ContentHostPart, typeof(ContentPresenter))]
 public class GalleryStickyTabsHost : TemplatedControl
 {
+    /// <summary>Identifies the <see cref="ReadingMaxWidth"/> property.</summary>
+    public static readonly StyledProperty<double> ReadingMaxWidthProperty =
+        AvaloniaProperty.Register<GalleryStickyTabsHost, double>(nameof(ReadingMaxWidth), double.PositiveInfinity,
+            validate: static value => value > 0);
+
+    /// <summary>Maximum width inside the scroll viewer, in DIPs. Unbounded by default.</summary>
+    public double ReadingMaxWidth
+    {
+        get => GetValue(ReadingMaxWidthProperty);
+        set => SetValue(ReadingMaxWidthProperty, value);
+    }
+
     private const string ScrollViewerPart      = "PART_ScrollViewer";
     private const string StickyPanelPart       = "PART_StickyPanel";
     private const string HeaderHostPart        = "PART_HeaderHost";
@@ -228,6 +240,9 @@ public class GalleryStickyTabsHost : TemplatedControl
         private set => SetAndRaise(ContentMaxHeightProperty, ref _contentMaxHeight, value);
     }
 
+    internal double StickyHeight => _stickySlotPlaceholder?.Bounds.Height
+                                    ?? _inlineStickyContentHost?.Bounds.Height ?? 0;
+
     private ScrollViewer? _scrollViewer;
     private double _contentMaxHeight = double.PositiveInfinity;
     private GalleryStickyTabsPanel? _stickyPanel;
@@ -264,6 +279,24 @@ public class GalleryStickyTabsHost : TemplatedControl
         _inlineStickyContentHost = e.NameScope.Get<Control>(StickyContentHostPart);
         _contentHost             = e.NameScope.Get<ContentPresenter>(ContentHostPart);
 
+        ObserveTemplateParts();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ObserveTemplateParts();
+    }
+
+    private void ObserveTemplateParts()
+    {
+        if (_stickyContentHostBoundsSubscription is not null || _stickyPanel is null || _scrollViewer is null ||
+            _headerHost is null || _inlineStickyContentHost is null)
+        {
+            return;
+        }
+
         _stickyPanel.PropertyChanged += HandleStickyPanelPropertyChanged;
         _scrollViewer.ScrollChanged  += HandleScrollChanged;
         _stickyContentHostBoundsSubscription = _inlineStickyContentHost.GetObservable(BoundsProperty)
@@ -276,17 +309,19 @@ public class GalleryStickyTabsHost : TemplatedControl
                                                        .Subscribe(_ => UpdateContentMaxHeight());
 
         UpdateContentMaxHeight();
-        UpdateStickyElevation();
+        // Resolving the first adorner layer can synchronously reattach this host.
+        // Finish the current tree change before deciding whether to elevate the slot.
+        QueueStickyElevationUpdate();
     }
 
     /// <summary>
-    /// Called when this control is detached from the visual tree. Before the base call it releases the template
-    /// parts: a sticky host that is elevated is moved back into the panel with the values of the elevation
-    /// cleared, and all subscriptions are disposed. Overrides must call the base member.
+    /// Returns elevated content to its slot and releases subscriptions before detaching.
+    /// The template parts remain available if the same page is attached again.
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        ReleaseTemplateParts();
+        // Reattaching an existing page does not reapply its control template.
+        StopObservingTemplateParts();
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -329,18 +364,26 @@ public class GalleryStickyTabsHost : TemplatedControl
 
     private void ReleaseTemplateParts()
     {
+        StopObservingTemplateParts();
+        _stickyPanel = null;
+        _scrollViewer = null;
+        _inlineStickyContentHost = null;
+        _headerHost = null;
+        _contentHost = null;
+    }
+
+    private void StopObservingTemplateParts()
+    {
         DemoteStickyContent();
 
         if (_stickyPanel is not null)
         {
             _stickyPanel.PropertyChanged -= HandleStickyPanelPropertyChanged;
-            _stickyPanel = null;
         }
 
         if (_scrollViewer is not null)
         {
             _scrollViewer.ScrollChanged -= HandleScrollChanged;
-            _scrollViewer = null;
         }
 
         _stickyContentHostBoundsSubscription?.Dispose();
@@ -352,9 +395,6 @@ public class GalleryStickyTabsHost : TemplatedControl
         _headerHostBoundsSubscription?.Dispose();
         _headerHostBoundsSubscription = null;
 
-        _inlineStickyContentHost = null;
-        _headerHost              = null;
-        _contentHost             = null;
         _stickyElevationUpdateQueued = false;
     }
 
@@ -387,14 +427,12 @@ public class GalleryStickyTabsHost : TemplatedControl
         }
 
         var headerHeight = _headerHost?.Bounds.Height ?? 0;
-        var stickyHeight = _stickySlotPlaceholder?.Bounds.Height
-                           ?? _inlineStickyContentHost?.Bounds.Height ?? 0;
         // Keep the lower bound when the remaining viewport height is below it: the content then takes part in
         // the page layout with its minimum usable height and makes the page scroll vertically, instead of
         // being clamped into the viewport, where it would be clipped and could not be scrolled to.
         _contentHost.MaxHeight = Math.Max(
             ContentMinHeight,
-            Math.Max(0, _scrollViewer.Viewport.Height - headerHeight - stickyHeight));
+            Math.Max(0, _scrollViewer.Viewport.Height - headerHeight - StickyHeight));
         ContentMaxHeight       = _contentHost.MaxHeight;
     }
 
@@ -415,7 +453,7 @@ public class GalleryStickyTabsHost : TemplatedControl
 
     private void UpdateStickyElevation()
     {
-        if (!IsStickyMirrorEnabled || IsStickyElevationSuppressed)
+        if (!this.IsAttachedToVisualTree() || !IsStickyMirrorEnabled || IsStickyElevationSuppressed)
         {
             DemoteStickyContent();
             return;
@@ -457,7 +495,8 @@ public class GalleryStickyTabsHost : TemplatedControl
         }
 
         var elevationLayer = ResolveStickyElevationLayer();
-        if (elevationLayer is null ||
+        if (elevationLayer is null || _stickySlotPlaceholder is not null ||
+            !ReferenceEquals(stickyHost.GetVisualParent(), stickyPanel) ||
             !ReferenceEquals(_stickyPanel, stickyPanel) ||
             !ReferenceEquals(_inlineStickyContentHost, stickyHost) ||
             !stickyPanel.IsStickyPinned)
@@ -467,6 +506,7 @@ public class GalleryStickyTabsHost : TemplatedControl
 
         var stickyIndex   = stickyPanel.StickyIndex;
         var desiredHeight = stickyHost.DesiredSize.Height;
+        var inheritedDataContext = stickyHost.DataContext;
 
         _stickySlotPlaceholder = new Border
         {
@@ -485,7 +525,6 @@ public class GalleryStickyTabsHost : TemplatedControl
 
         // After the elevation the DataContext is no longer inherited from the page, so the value inherited so far
         // is set as a local value.
-        var inheritedDataContext = stickyHost.DataContext;
         stickyHost.SetValue(DataContextProperty, inheritedDataContext);
         _elevatedDataContextApplied = true;
 

@@ -36,6 +36,39 @@ public enum GalleryShowCaseTab
 /// </summary>
 public class GalleryShowCaseHost : TemplatedControl
 {
+    /// <summary>Identifies the <see cref="ReadingMaxWidth"/> property.</summary>
+    public static readonly StyledProperty<double> ReadingMaxWidthProperty =
+        GalleryStickyTabsHost.ReadingMaxWidthProperty.AddOwner<GalleryShowCaseHost>();
+
+    /// <summary>Maximum width of the header, tabs and content. The scroll bar stays at the viewport edge.</summary>
+    public double ReadingMaxWidth
+    {
+        get => GetValue(ReadingMaxWidthProperty);
+        set => SetValue(ReadingMaxWidthProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="ExampleCount"/> property.</summary>
+    public static readonly StyledProperty<int?> ExampleCountProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHost, int?>(nameof(ExampleCount), validate: static value => value is null or >= 0);
+
+    /// <summary>Optional visible example count. A value of zero still displays the examples tab.</summary>
+    public int? ExampleCount
+    {
+        get => GetValue(ExampleCountProperty);
+        set => SetValue(ExampleCountProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="ExampleTools"/> property.</summary>
+    public static readonly StyledProperty<object?> ExampleToolsProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHost, object?>(nameof(ExampleTools));
+
+    /// <summary>Optional trailing tools visible only on the examples tab.</summary>
+    public object? ExampleTools
+    {
+        get => GetValue(ExampleToolsProperty);
+        set => SetValue(ExampleToolsProperty, value);
+    }
+
     private const string ExamplesContentHostPart   = "PART_ExamplesContentHost";
     private const string SemanticPartsContentHostPart = "PART_SemanticPartsContentHost";
     private const string StickyHostPart             = "PART_StickyHost";
@@ -106,6 +139,8 @@ public class GalleryShowCaseHost : TemplatedControl
             host => host.SemanticPartsContentMinHeight);
 
     private AtomUITabStrip? _tabStrip;
+    private ContentPresenter? _toolsPresenter;
+    private TextBlock? _countLabel;
     private ContentPresenter? _examplesContentHost;
     private ContentPresenter? _semanticPartsContentHost;
     private GalleryStickyTabsHost? _stickyHost;
@@ -242,8 +277,25 @@ public class GalleryShowCaseHost : TemplatedControl
         if (change.Property == SemanticPartsContentTemplateProperty)
         {
             ReleaseSemanticPartsContent();
+            HasSemanticParts = SemanticPartsContentTemplate is not null;
+            if (this.IsAttachedToVisualTree())
+            {
+                RebuildNavigation();
+                UpdateTabContent();
+            }
+        }
+        else if (change.Property == ExampleCountProperty && _countLabel is not null && ExampleCount is { } count)
+        {
+            _countLabel.Text = count.ToString();
+        }
+        else if (change.Property == ExampleToolsProperty && _toolsPresenter is not null && ExampleTools is not null)
+        {
+            _toolsPresenter.Content = ExampleTools;
+        }
+        else if ((change.Property == ExampleCountProperty || change.Property == ExampleToolsProperty) &&
+                 this.IsAttachedToVisualTree())
+        {
             RebuildNavigation();
-            UpdateTabContent();
         }
         else if (change.Property == ExamplesContentProperty ||
                  change.Property == SelectedTabProperty)
@@ -258,14 +310,14 @@ public class GalleryShowCaseHost : TemplatedControl
     }
 
     /// <summary>
-    /// Called when the host is attached to the visual tree. It builds the tab strip when it is missing
-    /// and a <see cref="SemanticPartsContentTemplate" /> is set, and then updates the tab contents.
-    /// Call the base member first.
+    /// Builds navigation from the configured tabs, count and tools after AXAML initialization.
+    /// Restores the page height subscription if the same host was previously detached.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (_tabStrip is null && SemanticPartsContentTemplate is not null)
+        ObserveHeight();
+        if (_tabStrip is null)
         {
             RebuildNavigation();
         }
@@ -285,7 +337,13 @@ public class GalleryShowCaseHost : TemplatedControl
         _stickyHost = e.NameScope.Find<GalleryStickyTabsHost>(StickyHostPart);
         _examplesContentHost = e.NameScope.Find<ContentPresenter>(ExamplesContentHostPart);
         _semanticPartsContentHost = e.NameScope.Find<ContentPresenter>(SemanticPartsContentHostPart);
-        if (_stickyHost is not null)
+        ObserveHeight();
+        UpdateTabContent();
+    }
+
+    private void ObserveHeight()
+    {
+        if (_stickyHost is not null && _contentMaxHeightSubscription is null)
         {
             _contentMaxHeightSubscription = _stickyHost
                 .GetObservable(GalleryStickyTabsHost.ContentMaxHeightProperty)
@@ -296,13 +354,7 @@ public class GalleryShowCaseHost : TemplatedControl
                         _semanticPartsContentHost.MaxHeight = value;
                     }
                 });
-            if (_semanticPartsContentHost is not null)
-            {
-                _semanticPartsContentHost.MaxHeight = _stickyHost.ContentMaxHeight;
-            }
         }
-
-        UpdateTabContent();
     }
 
     /// <summary>
@@ -315,7 +367,6 @@ public class GalleryShowCaseHost : TemplatedControl
         ReleaseNavigation();
         _contentMaxHeightSubscription?.Dispose();
         _contentMaxHeightSubscription = null;
-        _stickyHost = null;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -323,25 +374,38 @@ public class GalleryShowCaseHost : TemplatedControl
     {
         ReleaseNavigation();
 
-        HasSemanticParts = SemanticPartsContentTemplate is not null;
         if (!HasSemanticParts)
         {
             if (SelectedTab != GalleryShowCaseTab.Examples)
             {
                 SetCurrentValue(SelectedTabProperty, GalleryShowCaseTab.Examples);
             }
-            return;
+            if (ExampleTools is null && ExampleCount is null)
+            {
+                return;
+            }
         }
 
-        _tabStrip = new AtomUITabStrip
+        _tabStrip = new AtomUITabStrip();
+        if (ExampleCount is { } count)
         {
-            SelectedIndex = SelectedTab == GalleryShowCaseTab.SemanticParts ? 1 : 0,
-            Items =
-            {
-                CreateLocalizedTabItem(SemanticPartPreviewLangResourceKind.ExamplesTabLabel),
-                CreateLocalizedTabItem(SemanticPartPreviewLangResourceKind.SemanticPartsTabLabel)
-            }
-        };
+            var label = new TextBlock();
+            label.Bind(TextBlock.TextProperty, new DynamicResourceExtension(SemanticPartPreviewLangResourceKind.ExamplesTabLabel));
+            _countLabel = new TextBlock { Text = count.ToString() };
+            var caption = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
+            caption.Children.Add(label);
+            caption.Children.Add(_countLabel);
+            _tabStrip.Items.Add(new AtomUITabStripItem { Content = caption });
+        }
+        else
+        {
+            _tabStrip.Items.Add(CreateLocalizedTabItem(SemanticPartPreviewLangResourceKind.ExamplesTabLabel));
+        }
+        if (HasSemanticParts)
+        {
+            _tabStrip.Items.Add(CreateLocalizedTabItem(SemanticPartPreviewLangResourceKind.SemanticPartsTabLabel));
+        }
+        _tabStrip.SelectedIndex = SelectedTab == GalleryShowCaseTab.SemanticParts ? 1 : 0;
         _tabStrip.SelectionChanged += HandleTabSelectionChanged;
 
         // The sticky host mirrors or moves the TabStrip out of the visual inheritance chain of the page.
@@ -351,7 +415,20 @@ public class GalleryShowCaseHost : TemplatedControl
         _tabStrip.Bind(TemplatedControl.FontSizeProperty, this.GetObservable(TemplatedControl.FontSizeProperty));
         _tabStrip.Bind(TemplatedControl.FontWeightProperty, this.GetObservable(TemplatedControl.FontWeightProperty));
 
-        NavigationContent = _tabStrip;
+        if (ExampleTools is null)
+        {
+            NavigationContent = _tabStrip;
+            return;
+        }
+
+        _toolsPresenter = new ContentPresenter
+        {
+            Content = ExampleTools,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            IsVisible = SelectedTab == GalleryShowCaseTab.Examples
+        };
+        DockPanel.SetDock(_toolsPresenter, Dock.Right);
+        NavigationContent = new DockPanel { Children = { _toolsPresenter, _tabStrip } };
     }
 
     private void ReleaseNavigation()
@@ -362,6 +439,12 @@ public class GalleryShowCaseHost : TemplatedControl
             _tabStrip = null;
         }
 
+        if (_toolsPresenter is not null)
+        {
+            _toolsPresenter.Content = null;
+            _toolsPresenter = null;
+        }
+        _countLabel = null;
         NavigationContent = null;
     }
 
@@ -374,7 +457,7 @@ public class GalleryShowCaseHost : TemplatedControl
 
     private void HandleTabSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_isSynchronizingSelection || _tabStrip is null)
+        if (_isSynchronizingSelection || _tabStrip is null || !ReferenceEquals(e.Source, _tabStrip))
         {
             return;
         }
@@ -413,6 +496,11 @@ public class GalleryShowCaseHost : TemplatedControl
     private void UpdateTabContent()
     {
         var isSemanticTab = SelectedTab == GalleryShowCaseTab.SemanticParts && HasSemanticParts;
+        if (_toolsPresenter is not null)
+        {
+            _toolsPresenter.IsVisible = !isSemanticTab;
+        }
+
         if (isSemanticTab)
         {
             EnsureSemanticPartsContent();

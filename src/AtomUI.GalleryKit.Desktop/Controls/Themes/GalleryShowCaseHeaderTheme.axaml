@@ -14,8 +14,12 @@
             <ControlTemplate TargetType="{x:Type gallery:GalleryShowCaseHeader}">
                 <StackPanel Margin="{gallery:GalleryShowCaseHeaderTokenResource HeaderMargin}"
                             Spacing="{gallery:GalleryShowCaseHeaderTokenResource HeaderSpacing}">
+                    <Grid Name="PART_Location" ColumnDefinitions="*,Auto">
+                        <ContentPresenter Content="{TemplateBinding Breadcrumb}" VerticalAlignment="Center" />
+                        <ContentPresenter Grid.Column="1" Content="{TemplateBinding Actions}" VerticalAlignment="Center" />
+                    </Grid>
                     <StackPanel Spacing="{gallery:GalleryShowCaseHeaderTokenResource SummarySpacing}">
-                        <Grid ColumnDefinitions="Auto,*"
+                        <Grid ColumnDefinitions="Auto,Auto,*"
                               VerticalAlignment="Center">
                             <atom:TextBlock Name="PART_TitleText"
                                             Grid.Column="0"
@@ -23,8 +27,15 @@
                                             FontSize="{gallery:GalleryShowCaseHeaderTokenResource TitleFontSize}"
                                             FontWeight="{gallery:GalleryShowCaseHeaderTokenResource TitleFontWeight}"
                                             VerticalAlignment="Center" />
+                            <Border Grid.Column="1" Name="PART_InlineSubtitle"
+                                    Margin="{gallery:GalleryShowCaseHeaderTokenResource TagsMargin}">
+                                <atom:TextBlock Text="{TemplateBinding Subtitle}" VerticalAlignment="Center"
+                                                FontSize="{gallery:GalleryShowCaseHeaderTokenResource SubtitleFontSize}"
+                                                Foreground="{gallery:GalleryShowCaseHeaderTokenResource ColorTextSecondary}"
+                                                IsVisible="{TemplateBinding IsSubtitleVisible}" />
+                            </Border>
                             <WrapPanel Name="PART_TagsPanel"
-                                       Grid.Column="1"
+                                       Grid.Column="2"
                                        Margin="{gallery:GalleryShowCaseHeaderTokenResource TagsMargin}"
                                        ItemSpacing="{gallery:GalleryShowCaseHeaderTokenResource TagItemSpacing}"
                                        LineSpacing="{gallery:GalleryShowCaseHeaderTokenResource TagLineSpacing}"
@@ -47,11 +58,13 @@
                                           VerticalAlignment="Center" />
                             </WrapPanel>
                         </Grid>
-                        <atom:TextBlock Name="PART_SubtitleText"
+                        <Border Name="PART_StackedSubtitle" IsVisible="{TemplateBinding IsSubtitleVisible}">
+                            <atom:TextBlock Name="PART_SubtitleText"
                                         Text="{TemplateBinding Subtitle}"
                                         FontSize="{gallery:GalleryShowCaseHeaderTokenResource SubtitleFontSize}"
                                         Foreground="{gallery:GalleryShowCaseHeaderTokenResource ColorTextSecondary}"
                                         IsVisible="{TemplateBinding IsSubtitleVisible}" />
+                        </Border>
                         <atom:TextBlock Name="PART_DescriptionText"
                                         Text="{TemplateBinding Description}"
                                         HorizontalAlignment="Left"
@@ -147,5 +160,20 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^ /template/ Grid#PART_Location">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:has-location /template/ Grid#PART_Location">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ Border#PART_InlineSubtitle">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^[IsSubtitleInline=True] /template/ Border#PART_InlineSubtitle">
+            <Setter Property="IsVisible" Value="{TemplateBinding IsSubtitleVisible}" />
+        </Style>
+        <Style Selector="^[IsSubtitleInline=True] /template/ Border#PART_StackedSubtitle">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

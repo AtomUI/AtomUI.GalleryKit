@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
@@ -9,8 +11,53 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// namespace, package and base class rows. Every text element except the title is visible only while
 /// its text is not empty, and the metadata card only while at least one of its rows has text.
 /// </summary>
+[PseudoClasses(":has-location")]
 public class GalleryShowCaseHeader : TemplatedControl
 {
+    /// <summary>Identifies the <see cref="Breadcrumb"/> property.</summary>
+    public static readonly StyledProperty<object?> BreadcrumbProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHeader, object?>(nameof(Breadcrumb));
+
+    /// <summary>Optional product navigation above the heading.</summary>
+    public object? Breadcrumb
+    {
+        get => GetValue(BreadcrumbProperty);
+        set => SetValue(BreadcrumbProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="Actions"/> property.</summary>
+    public static readonly StyledProperty<object?> ActionsProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHeader, object?>(nameof(Actions));
+
+    /// <summary>Optional actions at the end of the breadcrumb row.</summary>
+    public object? Actions
+    {
+        get => GetValue(ActionsProperty);
+        set => SetValue(ActionsProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="IsMetadataExpanded"/> property.</summary>
+    public static readonly StyledProperty<bool> IsMetadataExpandedProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHeader, bool>(nameof(IsMetadataExpanded), true);
+
+    /// <summary>Whether to show populated metadata rows. Defaults to true.</summary>
+    public bool IsMetadataExpanded
+    {
+        get => GetValue(IsMetadataExpandedProperty);
+        set => SetValue(IsMetadataExpandedProperty, value);
+    }
+
+    /// <summary>Identifies the <see cref="IsSubtitleInline"/> property.</summary>
+    public static readonly StyledProperty<bool> IsSubtitleInlineProperty =
+        AvaloniaProperty.Register<GalleryShowCaseHeader, bool>(nameof(IsSubtitleInline));
+
+    /// <summary>Places a distinct subtitle beside the heading. Off by default.</summary>
+    public bool IsSubtitleInline
+    {
+        get => GetValue(IsSubtitleInlineProperty);
+        set => SetValue(IsSubtitleInlineProperty, value);
+    }
+
     /// <summary>
     /// Identifier of the language resources that provide the built-in texts of the header, such as the
     /// labels of the metadata rows.
@@ -369,7 +416,12 @@ public class GalleryShowCaseHeader : TemplatedControl
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == CategoryProperty ||
+        if (change.Property == TitleProperty ||
+            change.Property == IsMetadataExpandedProperty ||
+            change.Property == IsSubtitleInlineProperty ||
+            change.Property == ActionsProperty ||
+            change.Property == BreadcrumbProperty ||
+            change.Property == CategoryProperty ||
             change.Property == StatusProperty ||
             change.Property == IntroducedVersionProperty ||
             change.Property == SubtitleProperty ||
@@ -389,13 +441,15 @@ public class GalleryShowCaseHeader : TemplatedControl
         IsIntroducedVersionVisible = HasText(IntroducedVersion);
         IsTagsVisible              = IsCategoryVisible || IsStatusVisible || IsIntroducedVersionVisible;
 
-        IsSubtitleVisible    = HasText(Subtitle);
+        PseudoClasses.Set(":has-location", Breadcrumb is not null || Actions is not null);
+        IsSubtitleVisible = HasText(Subtitle) &&
+                            (!IsSubtitleInline || !string.Equals(Title?.Trim(), Subtitle?.Trim(), StringComparison.Ordinal));
         IsDescriptionVisible = HasText(Description);
 
         IsNamespaceVisible = HasText(Namespace);
         IsPackageVisible   = HasText(Package);
         IsBaseClassVisible = HasText(BaseClass);
-        IsMetadataVisible  = IsNamespaceVisible || IsPackageVisible || IsBaseClassVisible;
+        IsMetadataVisible  = IsMetadataExpanded && (IsNamespaceVisible || IsPackageVisible || IsBaseClassVisible);
     }
 
     private static bool HasText(string? value)

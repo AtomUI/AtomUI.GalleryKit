@@ -18,7 +18,7 @@
                                    AllowAutoHide="False"
                                    BringIntoViewOnFocusChange="False"
                                    IsLiteMode="False">
-                    <gallery:GalleryStickyTabsPanel Name="PART_StickyPanel">
+                    <gallery:GalleryStickyTabsPanel Name="PART_StickyPanel" MaxWidth="{TemplateBinding ReadingMaxWidth}">
                         <ContentPresenter Name="PART_HeaderHost"
                                           Content="{TemplateBinding Header}" />
                         <!-- layout: sticky content must paint above the scrolling body; ZIndex is structural ordering. -->

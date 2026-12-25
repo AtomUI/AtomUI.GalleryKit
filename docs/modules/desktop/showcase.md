@@ -19,6 +19,14 @@
 
 `GalleryShowCaseHeader` 根据产品提供的标题、类别、状态和引入版本组织页首。命名空间、包和基类三项都没有内容时隐藏元数据卡片。可选说明文字由产品提供。`GallerySelectableTextBlock` 为可选中文本提供复制命令，打开菜单时根据当前选区更新可用状态。
 
+### 选择页首和工具栏
+
+`GalleryShowCaseHeader.Breadcrumb` 承载产品提供的返回入口，`Actions` 放在同行末端。需要紧凑页首时，将 `IsSubtitleInline` 设为 true。译名与标题去除首尾空格后相同时只显示标题。将 `IsMetadataExpanded` 绑定到产品的资料开关即可展开或收起已有资料，默认展开。
+
+`GalleryShowCaseHost.ExampleCount`  表示可见用法数。空值不显示数字，0 表示当前没有可见用法。`ExampleTools` 可放置目录、列数或阅读模式切换器。即使没有语义部件，设置数量或工具也会显示示例页签。切换到语义部件会隐藏阅读工具。保留原页面布局时，两项均可省略。
+
+`ReadingMaxWidth` 默认不限制宽度。需要 1048 DIP 阅读列时，在 `GalleryShowCaseHost` 或直接使用的 `GalleryStickyTabsHost` 上设置该值。宽度限制只作用于滚动容器内的页首、吸顶栏与正文。滚动条保留在视口边缘。
+
 ## 组织一个控件的多种用法
 
 左侧全局导航用于切换控件。浏览模式把整个正文留给示例。专注模式一次阅读一个示例，右侧目录只切换当前控件的用法。产品可以在页签栏绑定 `IsFocusMode`，不需要创建两份示例树。
