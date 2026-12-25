@@ -1,6 +1,18 @@
 # GalleryKit 桌面展示与 AtomUI Mobile 预览计划
 
-> 2026-12-25 已确认桌面 Gallery 主体和 Button 六个用法的原型。正式代码尚未实施。手机上的 Gallery、其他控件详情页及批量迁移另行安排。
+> 2026-12-25 已确认桌面 Gallery 主体和 Button 六个用法的原型。GalleryKit.Desktop 已在当前工作区实现下列公共能力，尚未发包。Mobile 的设备适配、品牌素材、示例页面与真机验证另行交付。
+
+## 公共库实施记录
+
+| 编号 | 本仓变更与证据 | 剩余验证 |
+| --- | --- | --- |
+| P01、P02 | 复用已有主题资源和线性图标，补齐四种语言的工作区菜单。首例与说明顺序见 [GalleryPresentationTests](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Controls/GalleryPresentationTests.cs) | 产品深浅主题、各语言排版 |
+| P03、P04 | 页首位置和操作槽、资料显示、数量、工具与阅读限宽见[页面布局](../../modules/desktop/showcase.md#选择页首和工具栏)。覆盖模板属性顺序、语义页切换、卸载再挂载 | 原生窗口吸顶前后与缩放 |
+| P05 | [阅读切换](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Controls/ShowCaseReadingTests.cs)覆盖活动实例、原偏移、100 项延迟页和显隐；[源码用例](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Controls/ShowCaseSourceTests.cs)核对声明序号与查询次数。列数沿用面板的 `MaxColumns` | Browser 分批挂载与产品的真实长页面 |
+| P06 | [放大宿主用例](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Controls/ShowCaseZoomHostTests.cs)覆盖拒绝、重入、模板替换、异常归还与重试。源码用例检查两次 Esc 和焦点去向 | Mobile 在同版本候选包上验证模拟器与输入 |
+| P07、P08 | [工作区用例](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Configuration/GalleryKitFoundationTests.cs)覆盖链接排列和可用语言菜单。自定义标题栏仍可覆盖默认工具。保留无框搜索入口 | 独立字标与 A 图标由产品提供，原生标题栏拖动与系统按钮需实窗验证 |
+| P09 | [图鉴用例](../../../tests/AtomUI.GalleryKit.Desktop.Tests/Controls/GalleryCatalogLayoutTests.cs)核对列数、中心坐标与两个点击区域。分类页键只读公开 | 产品填充真实目录、原图弹窗及来源锚点 |
+| P10 | 已同步模块文档和中英文未发布日志。上述测试在 Avalonia Headless 中运行 | 独立消费工程、平台验收和版本发布 |
 
 [第一阶段计划](2026-12-21-gallery-v1.md) · [基础库契约](../../architecture/gallery-standard/foundation.md) · [响应式示例页](../../architecture/gallery-standard/showcase.md) · [验收编号](../../architecture/gallery-standard/adoption.md)
 
