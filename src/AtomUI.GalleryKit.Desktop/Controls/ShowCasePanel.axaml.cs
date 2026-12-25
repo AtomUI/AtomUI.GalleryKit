@@ -296,10 +296,12 @@ public class ShowCasePanel : TemplatedControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         StopProgressiveMountTimer();
+        UpdateEffectiveViewportSubscription(false);
         _layoutPanel?.Children.Clear();
 
         base.OnApplyTemplate(e);
         _layoutPanel = e.NameScope.Get<ShowCaseMasonryPanel>(MainPanelPart);
+        UpdateEffectiveViewportSubscription();
         MountItems();
     }
 
@@ -379,10 +381,6 @@ public class ShowCasePanel : TemplatedControl
         GalleryShowCaseRuntimeOptions.DeferredLoadingDisabledChanged -= HandleDeferredLoadingDisabledChanged;
         UpdateEffectiveViewportSubscription(false);
         StopProgressiveMountTimer();
-        _lastEffectiveViewport                  = null;
-        _initialEffectiveViewport               = null;
-        _hasEffectiveViewportMoved              = false;
-        _deferredViewportMaterializationQueued = false;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -511,21 +509,34 @@ public class ShowCasePanel : TemplatedControl
     private void UpdateEffectiveViewportSubscription(bool? shouldSubscribe = null)
     {
         var subscribe = shouldSubscribe ?? (IsDeferredLoadingEffectivelyEnabled && _isAttachedToVisualTree);
-        if (subscribe == _isEffectiveViewportSubscribed)
+        if (_layoutPanel is null || subscribe == _isEffectiveViewportSubscribed)
         {
             return;
         }
 
         if (subscribe)
         {
-            EffectiveViewportChanged += HandleEffectiveViewportChanged;
+            // The layout panel is inside either scroll host. Its viewport and the
+            // card bounds share coordinates even when the outer control stays still.
+            _layoutPanel.EffectiveViewportChanged += HandleEffectiveViewportChanged;
+            _layoutPanel.SizeChanged += HandleLayoutSizeChanged;
         }
         else
         {
-            EffectiveViewportChanged -= HandleEffectiveViewportChanged;
+            _layoutPanel.EffectiveViewportChanged -= HandleEffectiveViewportChanged;
+            _layoutPanel.SizeChanged -= HandleLayoutSizeChanged;
+            _lastEffectiveViewport = null;
+            _initialEffectiveViewport = null;
+            _hasEffectiveViewportMoved = false;
         }
 
         _isEffectiveViewportSubscribed = subscribe;
+    }
+
+    private void HandleLayoutSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        // A shorter materialized preview can draw another card into a stationary viewport.
+        QueueDeferredViewportMaterialization();
     }
 
     private void HandleEffectiveViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
@@ -578,7 +589,7 @@ public class ShowCasePanel : TemplatedControl
 
     private void QueueDeferredViewportMaterialization()
     {
-        if (!IsDeferredLoadingEffectivelyEnabled ||
+        if (_focusedItem is not null || !IsDeferredLoadingEffectivelyEnabled ||
             _deferredViewportMaterializationQueued ||
             !_isAttachedToVisualTree)
         {
@@ -595,7 +606,7 @@ public class ShowCasePanel : TemplatedControl
 
     private void MaterializeDeferredContentInViewport()
     {
-        if (!IsDeferredLoadingEffectivelyEnabled ||
+        if (!_isAttachedToVisualTree || _focusedItem is not null || !IsDeferredLoadingEffectivelyEnabled ||
             _layoutPanel is null ||
             _lastEffectiveViewport is not { } viewport)
         {
@@ -612,7 +623,7 @@ public class ShowCasePanel : TemplatedControl
                 item.IsDeferredContentMaterialized ||
                 !item.IsDeferredContentEnabled ||
                 item.DeferredContentTemplate is null ||
-                !IsItemInViewport(item, expandedViewport))
+                !expandedViewport.Intersects(item.Bounds))
             {
                 continue;
             }
@@ -655,7 +666,7 @@ public class ShowCasePanel : TemplatedControl
         foreach (var child in _layoutPanel.Children)
         {
             if (child is not ShowCaseItem { CanReleaseDeferredContent: true } item ||
-                IsItemInViewport(item, releaseViewport))
+                releaseViewport.Intersects(item.Bounds))
             {
                 continue;
             }
@@ -687,18 +698,6 @@ public class ShowCasePanel : TemplatedControl
             viewport.Y - buffer,
             viewport.Width + buffer * 2,
             viewport.Height + buffer * 2);
-    }
-
-    private bool IsItemInViewport(ShowCaseItem item, Rect viewport)
-    {
-        var transform = item.TransformToVisual(this);
-        if (!transform.HasValue)
-        {
-            return false;
-        }
-
-        var itemBounds = new Rect(item.Bounds.Size).TransformToAABB(transform.Value);
-        return viewport.Intersects(itemBounds);
     }
 
     private bool IsDeferredLoadingEffectivelyEnabled =>

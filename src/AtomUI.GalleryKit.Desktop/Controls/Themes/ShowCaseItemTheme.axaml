@@ -19,7 +19,9 @@
                         Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
                         CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
                     <StackPanel Orientation="Vertical">
-                        <Grid Margin="{gallery:ShowCaseItemTokenResource PreviewMargin}">
+                        <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource PreviewMargin}"
+                              Height="{TemplateBinding ReservedPreviewHeight}"
+                              ClipToBounds="{TemplateBinding IsDeferredPlaceholderVisible}">
                             <atom:Skeleton Name="PART_DeferredPlaceholder"
                                            IsVisible="False"
                                            IsLoading="True"
@@ -94,7 +96,9 @@
                                 Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
                                 CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
                             <StackPanel Orientation="Vertical">
-                                <Grid Margin="{gallery:ShowCaseItemTokenResource BadgePreviewMargin}">
+                                <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource BadgePreviewMargin}"
+                                      Height="{Binding ReservedPreviewHeight, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
+                                      ClipToBounds="{Binding IsDeferredPlaceholderVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}">
                                     <atom:Skeleton Name="PART_DeferredPlaceholder"
                                                    IsVisible="{Binding IsDeferredPlaceholderVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
                                                    IsLoading="True"

@@ -178,12 +178,13 @@ public class ShowCaseItem : ContentControl
     internal static readonly StyledProperty<bool> IsBadgeVisibleProperty =
         AvaloniaProperty.Register<ShowCaseItem, bool>(nameof(IsBadgeVisible), false);
 
-    // The content this item built from DeferredContentTemplate. Only that instance is released: a zoom moves it
-    // out of Content for a while, and a consumer may replace Content.
-    private object? _materializedContent;
-    // Height of the whole card when its content was released, kept until the content is built again so that
-    // the cards around it and the scroll offset do not move.
-    private double? _releasedHeight;
+    internal static readonly StyledProperty<double> ReservedPreviewHeightProperty =
+        AvaloniaProperty.Register<ShowCaseItem, double>(nameof(ReservedPreviewHeight), double.NaN);
+
+    // Content (or the zoom stage) owns the preview. An identity check must not keep
+    // the old control tree alive after the application supplies a replacement.
+    private WeakReference<Control>? _materializedContent;
+    private double? _reservedCardHeight;
     // Set when the user acts inside the built content. Its state (selection, input, expansion) lives in the
     // content and cannot be rebuilt from the template, so the content is kept until the page goes away.
     private bool _hasContentInteraction;
@@ -440,6 +441,8 @@ public class ShowCaseItem : ContentControl
         set => SetValue(IsBadgeVisibleProperty, value);
     }
 
+    internal double ReservedPreviewHeight => GetValue(ReservedPreviewHeightProperty);
+
     /// <summary>
     /// Builds the deferred content from <see cref="DeferredContentTemplate" /> and assigns it to
     /// <see cref="ContentControl.Content" /> with <c>SetCurrentValue</c>. The template gets
@@ -466,8 +469,8 @@ public class ShowCaseItem : ContentControl
             styledElement.DataContext = data;
         }
 
-        _materializedContent = content;
-        _releasedHeight      = null;
+        _materializedContent = content is null ? null : new WeakReference<Control>(content);
+        ClearPreviewReservation();
         SetCurrentValue(ContentProperty, content);
         IsDeferredContentMaterialized = true;
     }
@@ -483,8 +486,7 @@ public class ShowCaseItem : ContentControl
         IsDeferredContentReleaseEnabled &&
         DeferredContentTemplate is not null &&
         !_hasContentInteraction &&
-        _materializedContent is not null &&
-        ReferenceEquals(Content, _materializedContent) &&
+        IsTemplateContent &&
         !IsKeyboardFocusWithin;
 
     /// <summary>
@@ -500,26 +502,48 @@ public class ShowCaseItem : ContentControl
             return false;
         }
 
-        _releasedHeight      = Bounds.Height > 0 ? Bounds.Height : null;
         _materializedContent = null;
-        SetCurrentValue(ContentProperty, null);
+        VacatePreview();
         IsDeferredContentMaterialized = false;
         return true;
     }
 
-    /// <summary>
-    /// Measures the template. While released content waits to be built again, the card keeps at least the
-    /// height it had with that content.
-    /// </summary>
+    private bool IsTemplateContent =>
+        _materializedContent is not null && _materializedContent.TryGetTarget(out var preview) &&
+        ReferenceEquals(preview, Content);
+
+    // Both zoom and deferred release remove Content. Reserve the actual slot before
+    // that change can shrink the scroll extent or substitute a taller skeleton.
+    internal void VacatePreview()
+    {
+        if (Bounds.Height > 0)
+        {
+            if (Presenter is { IsArrangeValid: true } presenter)
+            {
+                SetValue(ReservedPreviewHeightProperty, presenter.Bounds.Height);
+            }
+            _reservedCardHeight = Bounds.Height;
+        }
+        SetCurrentValue(ContentProperty, null);
+    }
+
+    private void ClearPreviewReservation()
+    {
+        if (_reservedCardHeight is not null)
+        {
+            _reservedCardHeight = null;
+            ClearValue(ReservedPreviewHeightProperty);
+            InvalidateMeasure();
+        }
+    }
+
+    /// <summary>Preserves the previous card height while the preview slot is vacant.</summary>
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = base.MeasureOverride(availableSize);
-        if (_releasedHeight is { } releasedHeight && !IsDeferredContentMaterialized && releasedHeight > size.Height)
-        {
-            size = size.WithHeight(Math.Min(releasedHeight, availableSize.Height));
-        }
-
-        return size;
+        return _reservedCardHeight is { } height
+            ? size.WithHeight(Math.Min(height, availableSize.Height))
+            : size;
     }
 
     /// <summary>
@@ -530,7 +554,7 @@ public class ShowCaseItem : ContentControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (IsDeferredContentMaterialized &&
+        if (IsTemplateContent &&
             DeferredContent is null &&
             Content is StyledElement styledElement)
         {
@@ -561,6 +585,10 @@ public class ShowCaseItem : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ContentProperty && Content is not null)
+        {
+            ClearPreviewReservation();
+        }
         if (change.Property == IsDeferredContentEnabledProperty ||
             change.Property == DeferredContentTemplateProperty ||
             change.Property == IsDeferredContentMaterializedProperty)
@@ -639,7 +667,7 @@ public class ShowCaseItem : ContentControl
     private void HandleContentInput(object? sender, RoutedEventArgs e)
     {
         if (!_hasContentInteraction &&
-            _materializedContent is Visual content &&
+            IsTemplateContent && Content is Visual content &&
             e.Source is Visual source &&
             (ReferenceEquals(source, content) || content.IsVisualAncestorOf(source)))
         {

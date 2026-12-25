@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Shouldly;
 
 namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
@@ -110,6 +111,134 @@ public class ShowCaseDeferredReleaseTests
         {
             page.Close();
         }
+    }
+
+    [AvaloniaFact]
+    public void Releasing_Short_And_Mixed_Rows_Preserves_The_Extent_And_Last_Card()
+    {
+        var page = CreatePage(24, [], initialCount: 24);
+        page.Panel.MaxColumns = 2;
+        for (var i = 0; i < page.Items.Count; i++)
+        {
+            var height = i % 4 == 3 ? 240 : 32;
+            page.Items[i].DeferredContentTemplate = new FuncDataTemplate<object>((_, _) => new Border { Height = height });
+        }
+        page.Items[0].BadgeText = "New";
+        try
+        {
+            page.Show();
+            var extent = page.ScrollViewer.Extent.Height;
+            var first = page.Items[0];
+            var height = first.Bounds.Height;
+            var slot = first.GetVisualDescendants().OfType<Grid>().Single(grid => grid.Name == "PART_Preview");
+            var slotHeight = slot.Bounds.Height;
+            page.ScrollToEnd();
+            first.IsDeferredContentMaterialized.ShouldBeFalse();
+            first.Bounds.Height.ShouldBe(height);
+            slot.Bounds.Height.ShouldBe(slotHeight);
+            page.ScrollViewer.Extent.Height.ShouldBe(extent);
+            page.ScrollViewer.Offset.Y.ShouldBe(extent - page.ScrollViewer.Viewport.Height, 1);
+            var last = page.Items[^1];
+            last.TranslatePoint(new Point(0, last.Bounds.Height), page.ScrollViewer)!.Value.Y
+                .ShouldBe(page.ScrollViewer.Viewport.Height, 1);
+            page.ScrollToStart();
+            first.IsDeferredContentMaterialized.ShouldBeTrue();
+            first.Bounds.Height.ShouldBe(height);
+        }
+        finally
+        {
+            page.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_Built_In_Viewer_Loads_And_Releases_In_Both_Directions()
+    {
+        var page = CreatePage(18, []);
+        page.ScrollViewer.Content = null;
+        page.Panel.IsScrollEnabled = true;
+        page.Window.Content = page.Panel;
+        try
+        {
+            page.Show();
+            var viewer = page.Panel.GetVisualDescendants().OfType<ScrollViewer>().First();
+            var first = page.Items[0];
+            var last = page.Items[^1];
+            first.IsDeferredContentMaterialized.ShouldBeTrue();
+            last.IsDeferredContentMaterialized.ShouldBeFalse();
+            viewer.Offset = new Vector(0, viewer.ScrollBarMaximum.Y);
+            page.Pump();
+            last.IsDeferredContentMaterialized.ShouldBeTrue();
+            first.IsDeferredContentMaterialized.ShouldBeFalse();
+            viewer.Offset = default;
+            page.Pump();
+            first.IsDeferredContentMaterialized.ShouldBeTrue();
+            last.IsDeferredContentMaterialized.ShouldBeFalse();
+        }
+        finally
+        {
+            page.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Switching_Scroll_Hosts_Observes_Only_The_Current_Layout()
+    {
+        var page = CreatePage(12, []);
+        try
+        {
+            page.Show();
+            page.ScrollToEnd();
+            page.Items[0].IsDeferredContentMaterialized.ShouldBeFalse();
+            page.ScrollViewer.Content = null;
+            page.Panel.IsScrollEnabled = true;
+            page.Window.Content = page.Panel;
+            page.Pump();
+            page.Items[0].IsDeferredContentMaterialized.ShouldBeTrue();
+            var viewer = page.Panel.GetVisualDescendants().OfType<ScrollViewer>().First();
+            viewer.Offset = new Vector(0, viewer.ScrollBarMaximum.Y);
+            page.Pump();
+            page.Items[0].IsDeferredContentMaterialized.ShouldBeFalse();
+            page.Items[^1].IsDeferredContentMaterialized.ShouldBeTrue();
+
+            page.Window.Content = null;
+            page.Panel.IsScrollEnabled = false;
+            page.ScrollViewer.Content = page.Panel;
+            page.Window.Content = page.ScrollViewer;
+            page.ScrollToStart();
+            page.Items[0].IsDeferredContentMaterialized.ShouldBeTrue();
+            page.ScrollToEnd();
+            page.Items[0].IsDeferredContentMaterialized.ShouldBeFalse();
+            page.Items[^1].IsDeferredContentMaterialized.ShouldBeTrue();
+        }
+        finally
+        {
+            page.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Replacing_Content_Does_Not_Retain_The_Template_Instance()
+    {
+        var item = CreateItem(0, []);
+        var replacement = new Border { DataContext = "Replacement" };
+        var reference = ReplaceContent(item, replacement);
+        CollectGarbage();
+        reference.IsAlive.ShouldBeFalse();
+        item.DataContext = "Updated";
+        replacement.DataContext.ShouldBe("Replacement");
+        item.ReleaseDeferredContent().ShouldBeFalse();
+        item.MaterializeDeferredContent();
+        item.Content.ShouldBeSameAs(replacement);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ReplaceContent(ShowCaseItem item, Control replacement)
+    {
+        item.MaterializeDeferredContent();
+        var reference = WeakContentOf(item);
+        item.Content = replacement;
+        return reference;
     }
 
     private static TestPage CreatePage(int count, List<WeakReference> built, int initialCount = 1)
