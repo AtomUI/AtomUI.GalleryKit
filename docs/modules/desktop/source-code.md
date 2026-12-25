@@ -35,6 +35,10 @@ SourceKey    = readonly
 3. `SourceCodeRequested` 通过 `ShowCaseSourceCodeRequestedEventArgs` 携带键与标题向上路由。抽屉宿主调用 `TryGetSnippetGroup`。命中后优先使用卡片标题，缺少标题时使用片段组标题，再缺少时使用默认标题。
 4. `ShowCaseCodeSnippetGroup` 保存标题与有序片段。`ShowCaseCodeSnippet` 保存标签、语言、文本、可选源路径以及起止行。未找到组或组内为空时，抽屉显示包含页面、面板和序号的缺失提示。
 
+### 专注与放大
+
+`ShowCaseExplorer.IsFocusSourceEnabled` 开启后，选中项首次进入专注才查询源码。过滤目录仅改变目录序号。专注与放大始终以原视图、具名面板、包含隐藏卡片的原声明序号及 `SourceKey` 取片段。放大时由来源卡片发出请求，抽屉拥有独立查看器。关闭抽屉不会释放当前内联查看器。
+
 ### 查看器生命周期
 
 抽屉先为各片段创建标签，只实例化当前选中的 `GalleryCodeViewer`。切换到尚未查看的标签时才创建对应编辑器。查看器使用只读编辑器和 TextMate 语法着色，按主题变体选择亮、暗语法主题。

@@ -24,7 +24,9 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
     private readonly ContentPresenter _contentPresenter;
     private readonly ShowCaseZoomOverlay _overlay;
     private ShowCaseItem? _zoomedItem;
-    private object? _zoomedContent;
+    private Control? _zoomedContent;
+    private bool _isTransferring;
+    private bool _returnPending;
     private InputElement? _previousFocus;
     private GalleryStickyTabsHost? _suppressedStickyHost;
 
@@ -81,50 +83,75 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
 
     private void HandleZoomRequested(object? sender, ShowCaseZoomRequestedEventArgs e)
     {
-        if (_zoomedItem is not null ||
-            (GalleryKitConfigurationProvider.Current?.ShowCaseZoom.IsEnabled ?? true) != true)
+        var item = e.Item;
+        if (_zoomedItem is not null || _isTransferring || !item.IsZoomEnabled || !item.IsEffectivelyVisible ||
+            !this.IsVisualAncestorOf(item) || GalleryKitConfigurationProvider.Current?.ShowCaseZoom.IsEnabled == false)
         {
             return;
         }
 
-        var item = e.Item;
-        item.MaterializeDeferredContent();
-
-        _previousFocus = TopLevel.GetTopLevel(item)?.FocusManager?.GetFocusedElement() as InputElement;
-        _zoomedItem    = item;
-        _zoomedContent = item.Content;
-        item.SetCurrentValue(ContentControl.ContentProperty, null);
-        item.DetachedFromVisualTree += HandleZoomedItemDetached;
-
-        _overlay.Title        = e.Title;
-        _overlay.Description  = e.Description;
-        _overlay.DataContext  = item.DataContext;
-        _overlay.SourceItem   = item;
-        // Restore the logical parent first and stage the content second, as the ImagePreviewer overlay does.
-        // The content moves into the overlay only visually and stays attached to its original card logically:
-        // page-level Styles and Resources and the inherited DataContext resolve along the logical tree, so
-        // leaving the page tree loses every style that showcases such as the Grid page apply to their
-        // examples through UserControl.Styles. The panel collection claims only children that have no
-        // parent, so the reverse order conflicts with the logical attach.
-        if (_zoomedContent is Control stagedContent)
+        _isTransferring = true;
+        try
         {
-            ((ISetLogicalParent)stagedContent).SetParent(item);
+            _overlay.ApplyTemplate();
+            if (!_overlay.HasStage)
+            {
+                return;
+            }
+
+            item.MaterializeDeferredContent();
+            if (item.Content is not Control content || !this.IsVisualAncestorOf(item))
+            {
+                return;
+            }
+
+            _previousFocus = TopLevel.GetTopLevel(item)?.FocusManager?.GetFocusedElement() as InputElement;
+            _zoomedItem = item;
+            _zoomedContent = content;
+            item.DetachedFromVisualTree += HandleZoomedItemDetached;
+            item.AvailabilityChanged += HandleItemVisibilityChanged;
+            item.VacatePreview();
+
+            // Keep the page's styles, resources and inherited data context. A plain
+            // stage panel claims a logical parent only if the child has none yet.
+            ((ISetLogicalParent)content).SetParent(item);
+            _overlay.Title = e.Title;
+            _overlay.Description = e.Description;
+            _overlay.DataContext = item.DataContext;
+            _overlay.SourceItem = item;
+
+            if (item.FindAncestorOfType<GalleryStickyTabsHost>() is { IsStickyElevationSuppressed: false } sticky)
+            {
+                _suppressedStickyHost = sticky;
+                sticky.SetCurrentValue(GalleryStickyTabsHost.IsStickyElevationSuppressedProperty, true);
+            }
+
+            item.SetZoomed(true);
+            if (!_returnPending)
+            {
+                _overlay.StageContent = content;
+                _overlay.IsOpen = true;
+                e.Handled = !_returnPending;
+            }
         }
-
-        _overlay.StageContent = _zoomedContent;
-        _overlay.IsOpen       = true;
-
-        // The zoom overlay lives inside the content tree, but a pinned tabs host is elevated to a window-level
-        // adorner layer that renders above all content, so it would float above the overlay unless the elevation
-        // is suppressed. The sticky mechanism elevates the host again on its own once the overlay is closed.
-        _suppressedStickyHost = item.FindAncestorOfType<GalleryStickyTabsHost>();
-        if (_suppressedStickyHost is not null)
+        finally
         {
-            _suppressedStickyHost.SetCurrentValue(
-                GalleryStickyTabsHost.IsStickyElevationSuppressedProperty, true);
+            // Template and binding callbacks can synchronously navigate away or throw.
+            // Roll back after the current parent change has finished.
+            _isTransferring = false;
+            if (_returnPending || !e.Handled)
+            {
+                RestoreZoomedItem();
+            }
         }
+    }
 
-        e.Handled = true;
+    private void HandleItemVisibilityChanged(object? sender, EventArgs e)
+    {
+        if (_zoomedItem is { IsVisible: false })
+        {
+            RestoreZoomedItem();
+        }
     }
 
     private void HandleOverlayCloseRequested(object? sender, EventArgs e)
@@ -139,43 +166,72 @@ public sealed class ShowCaseZoomOverlayHost : UserControl
 
     private void RestoreZoomedItem(bool restoreFocus = false)
     {
-        if (_zoomedItem is null)
+        if (_zoomedItem is not { } item || _zoomedContent is not { } content)
         {
             return;
         }
 
-        var item = _zoomedItem;
+        if (_isTransferring)
+        {
+            _returnPending = true;
+            return;
+        }
+
+        _isTransferring = true;
+        _returnPending = false;
         _zoomedItem = null;
-
-        item.DetachedFromVisualTree -= HandleZoomedItemDetached;
-
-        if (_suppressedStickyHost is not null)
-        {
-            _suppressedStickyHost.SetCurrentValue(
-                GalleryStickyTabsHost.IsStickyElevationSuppressedProperty, false);
-            _suppressedStickyHost = null;
-        }
-
-        _overlay.IsOpen           = false;
-        _overlay.StageContent     = null;
-        _overlay.SourceItem       = null;
-        _overlay.Title            = null;
-        _overlay.Description      = null;
-        _overlay.DataContext      = null;
-
-        if (_zoomedContent is Control stagedContent)
-        {
-            ((ISetLogicalParent)stagedContent).SetParent(null);
-        }
-
-        item.SetCurrentValue(ContentControl.ContentProperty, _zoomedContent);
         _zoomedContent = null;
-
         var previousFocus = _previousFocus;
         _previousFocus = null;
+        item.DetachedFromVisualTree -= HandleZoomedItemDetached;
+        item.AvailabilityChanged -= HandleItemVisibilityChanged;
+
+        try
+        {
+            ClearOverlay();
+            item.SetZoomed(false);
+        }
+        finally
+        {
+            try
+            {
+                ReturnContent(item, content);
+            }
+            finally
+            {
+                _isTransferring = false;
+            }
+        }
+
         if (restoreFocus && previousFocus?.IsAttachedToVisualTree() == true)
         {
             previousFocus.Focus();
+        }
+    }
+
+    private void ClearOverlay()
+    {
+        _overlay.IsOpen = false;
+        _overlay.StageContent = null;
+        _overlay.SourceItem = null;
+        _overlay.Title = null;
+        _overlay.Description = null;
+        _overlay.DataContext = null;
+        _suppressedStickyHost?.SetCurrentValue(GalleryStickyTabsHost.IsStickyElevationSuppressedProperty, false);
+        _suppressedStickyHost = null;
+    }
+
+    private static void ReturnContent(ShowCaseItem item, Control content)
+    {
+        if (ReferenceEquals(content.Parent, item))
+        {
+            ((ISetLogicalParent)content).SetParent(null);
+        }
+
+        // A binding may have supplied a new preview while the old one was away.
+        if (item.Content is null)
+        {
+            item.SetCurrentValue(ContentControl.ContentProperty, content);
         }
     }
 }

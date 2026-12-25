@@ -19,21 +19,33 @@
                             ClipToBounds="True">
                         <DockPanel Margin="{gallery:ShowCaseZoomOverlayTokenResource CardPadding}">
                             <Grid DockPanel.Dock="Top"
-                                  ColumnDefinitions="*,Auto"
+                                  ColumnDefinitions="*,Auto,Auto"
                                   Margin="{gallery:ShowCaseZoomOverlayTokenResource HeaderMargin}">
-                                <atom:Separator Grid.Column="0"
-                                                TitlePosition="Center"
-                                                FontWeight="{gallery:ShowCaseZoomOverlayTokenResource TitleFontWeight}"
-                                                Title="{TemplateBinding Title}" />
+                                <atom:TextBlock Text="{TemplateBinding Title}"
+                                                TextTrimming="CharacterEllipsis"
+                                                VerticalAlignment="Center"
+                                                FontSize="{gallery:GalleryShowCaseHeaderTokenResource TitleFontSize}"
+                                                FontWeight="{gallery:ShowCaseZoomOverlayTokenResource TitleFontWeight}" />
+                                <!-- layout: Match the adjacent fixed 28 DIP close button. -->
+                                <atom:IconButton Name="PART_ShowSourceButton" Grid.Column="1"
+                                                 Width="28" Height="28" IconWidth="16" IconHeight="16"
+                                                 IsVisible="{CompiledBinding SourceItem.IsCodeActionVisible, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
+                                                 AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
+                                                 atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Source}">
+                                    <atom:IconButton.Icon>
+                                        <antdicons:CodeOutlined />
+                                    </atom:IconButton.Icon>
+                                </atom:IconButton>
                                 <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                 <atom:IconButton Name="PART_CloseButton"
-                                                 Grid.Column="1"
+                                                 Grid.Column="2"
                                                  Width="28"
                                                  Height="28"
                                                  IconWidth="16"
                                                  IconHeight="16"
                                                  VerticalAlignment="Center"
-                                                 atom:ToolTip.Tip="Exit zoom">
+                                                 AutomationProperties.Name="{gallery:GalleryReadingLangResource CloseZoom}"
+                                                 atom:ToolTip.Tip="{gallery:GalleryReadingLangResource CloseZoom}">
                                     <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                     <atom:IconButton.Icon>
                                         <antdicons:ShrinkOutlined />
@@ -41,7 +53,7 @@
                                 </atom:IconButton>
                             </Grid>
                             <atom:TextBlock Name="PART_DescriptionText"
-                                            DockPanel.Dock="Bottom"
+                                            DockPanel.Dock="Top" MaxLines="2" TextTrimming="CharacterEllipsis"
                                             TextWrapping="Wrap"
                                             Margin="{gallery:ShowCaseZoomOverlayTokenResource DescriptionMargin}"
                                             Text="{TemplateBinding Description}"

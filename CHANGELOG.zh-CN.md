@@ -18,7 +18,8 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 - ShowCase
   - 页首支持面包屑、操作区、同行译名和可收起的资料。页签栏可绑定示例数和阅读工具。限制阅读列宽时，滚动条保留在视口边缘。[页面布局](docs/modules/desktop/showcase.md#选择页首和工具栏)
   - 通过 `ShowCaseItem.Presentation` 设置通栏首例或将说明放到预览上方。切换模式保留当前预览和有效的阅读位置。专注换项时将新预览定位到吸顶栏下方。目录按可见项编号，`SelectedIndex` 仍使用原声明序号。使用 `ShowCaseExplorer.IsFocusSourceEnabled` 开启内联源码。
-  - 修复普通 Avalonia 窗口首次吸顶时的重复挂载和面板内部滚动时的延迟加载。
+  - 绑定只读的 `ShowCaseItem.IsZoomed`，使原预览适应放大舞台。可在放大时打开源码，按 Esc 逐层返回。[放大预览](docs/modules/desktop/showcase.md#放大时保留原实例)
+  - 修复普通 Avalonia 窗口首次吸顶时的重复挂载、面板内部滚动时的延迟加载，以及放大页尾示例时的滚动位置偏移。
   - 开启 `ShowCasePanel.IsDeferredContentReleaseEnabled` 后，长页面会释放远离视口的示例，以降低内存，回到附近时重新创建。释放后的预览区维持原高。用户操作过的示例保留原状态，单个示例可用 `ShowCaseItem.IsDeferredContentReleaseEnabled` 退出，释放距离由 `DeferredReleaseViewportBuffer` 控制。[释放离开视口的内容](docs/modules/desktop/showcase.md#释放离开视口的内容)
 
 ## 6.4.0

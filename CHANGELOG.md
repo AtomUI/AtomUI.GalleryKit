@@ -16,7 +16,8 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 - ShowCase
   - Add breadcrumbs, header actions, an inline subtitle and collapsible metadata. Bind the example count and reading tools to the tab bar. Limit the reading width without moving the scrollbar. [Page layout](docs/modules/desktop/showcase.md#选择页首和工具栏)
   - Mark a lead example or put descriptions above previews with `ShowCaseItem.Presentation`. Keep the active preview attached and preserve valid scroll positions across mode changes. Start a newly selected example below the sticky toolbar. Number visible entries consecutively and keep `SelectedIndex` in declaration order. Enable inline source through `ShowCaseExplorer.IsFocusSourceEnabled`.
-  - Prevent duplicate attachment when tabs first pin in a plain Avalonia window. Load deferred examples when the panel scrolls internally.
+  - Bind to the read-only `ShowCaseItem.IsZoomed` to adapt a live preview to the zoom stage. Open source from the stage and press Escape to return one layer at a time. [Zoom](docs/modules/desktop/showcase.md#放大时保留原实例)
+  - Prevent duplicate attachment when tabs first pin in a plain Avalonia window. Load deferred examples when the panel scrolls internally and keep the page position when zooming the last example.
   - Set `ShowCasePanel.IsDeferredContentReleaseEnabled` to free the examples of a long page that lie far from the viewport and rebuild them when they come near again, which lowers memory use. Released previews keep their measured height. Examples that the user has interacted with retain their state. Opt a single example out with `ShowCaseItem.IsDeferredContentReleaseEnabled` and set the distance with `DeferredReleaseViewportBuffer`. [Releasing off-screen content](docs/modules/desktop/showcase.md#释放离开视口的内容)
 
 ## 6.4.0

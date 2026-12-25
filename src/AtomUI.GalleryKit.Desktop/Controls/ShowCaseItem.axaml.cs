@@ -222,9 +222,27 @@ public class ShowCaseItem : ContentControl
     // Set when the user acts inside the built content. Its state (selection, input, expansion) lives in the
     // content and cannot be rebuilt from the template, so the content is kept until the page goes away.
     private bool _hasContentInteraction;
+    private bool _isZoomed;
     private bool _isFocusPresentation;
 
     internal event EventHandler? AvailabilityChanged;
+
+    /// <summary>Identifies the read-only <see cref="IsZoomed"/> property.</summary>
+    public static readonly DirectProperty<ShowCaseItem, bool> IsZoomedProperty =
+        AvaloniaProperty.RegisterDirect<ShowCaseItem, bool>(nameof(IsZoomed), item => item.IsZoomed);
+
+    /// <summary>
+    /// True while the zoom host owns the preview. Set before the preview enters the stage
+    /// and reset before it returns to the card. A rejected request never changes this value.
+    /// </summary>
+    public bool IsZoomed => _isZoomed;
+
+    internal void SetZoomed(bool value)
+    {
+        // Input on the stage no longer routes through the original card.
+        _hasContentInteraction |= value;
+        SetAndRaise(IsZoomedProperty, ref _isZoomed, value);
+    }
 
     internal void SetFocusPresentation(bool value)
     {

@@ -67,6 +67,9 @@ public class ShowCaseZoomOverlay : TemplatedControl
     /// </summary>
     public event EventHandler? CloseRequested;
 
+    internal bool HasStage => _stagePanel is not null;
+
+    private IconButton? _sourceButton;
     private IconButton? _closeButton;
     private ShowCaseZoomStagePanel? _stagePanel;
 
@@ -77,8 +80,8 @@ public class ShowCaseZoomOverlay : TemplatedControl
 
     public ShowCaseZoomOverlay()
     {
-        AddHandler(KeyDownEvent, HandleKeyDown,
-            RoutingStrategies.Tunnel | RoutingStrategies.Bubble, handledEventsToo: true);
+        // Editors and popups on the stage get first refusal of Escape.
+        AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Bubble);
     }
 
     /// <summary>
@@ -93,8 +96,7 @@ public class ShowCaseZoomOverlay : TemplatedControl
     }
 
     /// <summary>
-    /// Title of the zoom, shown as the centered text of the separator line in the header, to the left of the
-    /// close button. <see langword="null" /> hides the text; the line stays.
+    /// Title of the preview, shown next to the stage actions.
     /// </summary>
     public string? Title
     {
@@ -103,7 +105,7 @@ public class ShowCaseZoomOverlay : TemplatedControl
     }
 
     /// <summary>
-    /// Description of the zoom, shown as wrapped text at the bottom of the card. The text is hidden while the
+    /// Description of the zoom, shown as wrapped text below the title. The text is hidden while the
     /// value is <see langword="null" /> or empty.
     /// </summary>
     public string? Description
@@ -152,6 +154,17 @@ public class ShowCaseZoomOverlay : TemplatedControl
             _closeButton.Click -= HandleCloseButtonClick;
         }
 
+        if (_sourceButton is not null)
+        {
+            _sourceButton.Click -= HandleSourceButtonClick;
+        }
+
+        _sourceButton = e.NameScope.Find<IconButton>("PART_ShowSourceButton");
+        if (_sourceButton is not null)
+        {
+            _sourceButton.Click += HandleSourceButtonClick;
+        }
+
         // The stage panel of the previous template still holds the visual parent of the content. Release the
         // content so that the new stage panel can take it over.
         _stagePanel?.Children.Clear();
@@ -164,6 +177,10 @@ public class ShowCaseZoomOverlay : TemplatedControl
         }
 
         SyncStageContentToPanel();
+        if (IsOpen && !HasStage)
+        {
+            RaiseCloseRequested();
+        }
     }
 
     /// <summary>
@@ -177,7 +194,7 @@ public class ShowCaseZoomOverlay : TemplatedControl
         base.OnPropertyChanged(change);
         if (change.Property == IsOpenProperty && IsOpen)
         {
-            Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(FocusIfOpen, DispatcherPriority.Background);
         }
         else if (change.Property == StageContentProperty)
         {
@@ -206,6 +223,23 @@ public class ShowCaseZoomOverlay : TemplatedControl
         if (StageContent is Control control)
         {
             _stagePanel.Children.Add(control);
+        }
+    }
+
+    private void FocusIfOpen()
+    {
+        if (IsOpen && !IsKeyboardFocusWithin)
+        {
+            Focus();
+        }
+    }
+
+    private void HandleSourceButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (IsOpen && SourceItem is { IsCodeActionVisible: true } item)
+        {
+            _sourceButton?.Focus();
+            e.Handled = item.RequestSource();
         }
     }
 

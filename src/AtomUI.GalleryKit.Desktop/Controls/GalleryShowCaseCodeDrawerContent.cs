@@ -1,4 +1,6 @@
+using AtomUI.GalleryKit.Desktop.Localization;
 using AtomUI.GalleryKit.Desktop.SourceCode;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -18,11 +20,14 @@ internal sealed class GalleryShowCaseCodeDrawerContent : UserControl, IDisposabl
     {
         if (group is null || group.Snippets.Count == 0)
         {
-            Content = new TextBlock
+            var message = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+            message.Bind(TextBlock.TextProperty, new DynamicResourceExtension(GalleryReadingLangResourceKind.Missing));
+            var location = new TextBlock
             {
-                Text = $"No source snippet found for {key.ViewTypeName} / {key.PanelKey} / {key.ItemIndex}.",
+                Text = $"{key.ViewTypeName} / {key.PanelKey} / {key.ItemIndex}",
                 TextWrapping = Avalonia.Media.TextWrapping.Wrap
             };
+            Content = new StackPanel { Children = { message, location } };
             return;
         }
 

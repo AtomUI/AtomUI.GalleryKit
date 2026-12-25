@@ -6,6 +6,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
@@ -28,6 +29,7 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     private readonly ContentPresenter _contentPresenter;
     private readonly Drawer _drawer;
     private GalleryShowCaseCodeDrawerContent? _drawerContent;
+    private readonly Grid _layout;
     private InputElement? _previousFocus;
 
     /// <summary>
@@ -54,7 +56,7 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
         AddHandler(ShowCaseItem.SourceCodeRequestedEvent, HandleSourceCodeRequested);
         _drawer.Closed += HandleDrawerClosed;
 
-        var layout = new Grid
+        _layout = new Grid
         {
             Children =
             {
@@ -63,7 +65,13 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
             }
         };
 
-        Content = layout;
+        // A plain TopLevel may install its first adorner layer by reparenting the
+        // entire page. Give the drawer a stable local layer so that opening source
+        // cannot detach an active zoom preview or reset a live editor.
+        Content = configuration.SourceCodeDisplay.CanShowSourceCode
+            ? new Avalonia.Controls.Primitives.VisualLayerManager { Child = _layout }
+            : _layout;
+        AddHandler(KeyDownEvent, HandleDrawerKeyDown, RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
     }
 
     /// <summary>
@@ -76,13 +84,13 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     }
 
     /// <summary>
-    /// Sets this host as the control the drawer is opened on when the host is attached to a visual tree. The base
+    /// Sets the local layout target for the drawer when this host is attached to a visual tree. The base
     /// method is called first.
     /// </summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _drawer.OpenOn = this;
+        _drawer.OpenOn = _layout;
     }
 
     /// <summary>
@@ -121,15 +129,12 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
 
         if (!_drawer.IsOpen)
         {
-            // On a plain TopLevel, installing the first scoped layer can detach and reattach this host.
-            // Let that finish before its detach handler can clear the new snippet and focus target.
-            var previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
-            if (ScopeAwareAdornerLayer.GetLayer(this) is null || !this.IsAttachedToVisualTree())
+            if (!_layout.IsAttachedToVisualTree() || ScopeAwareAdornerLayer.GetLayer(_layout) is null)
             {
                 return;
             }
 
-            _previousFocus = previousFocus;
+            _previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
         }
 
         var title = e.Title;
@@ -146,6 +151,23 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
         _drawer.Title = string.IsNullOrWhiteSpace(title) ? "Source Code" : title!;
         _drawer.IsOpen = true;
         e.Handled = true;
+    }
+
+    private void HandleDrawerKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!_drawer.IsOpen || e.Key != Key.Escape)
+        {
+            return;
+        }
+
+        // While the drawer opens, focus may still be on the zoom action below it.
+        // Give a nested editor the first chance to close its own transient UI.
+        if (e.Route == RoutingStrategies.Tunnel && _drawerContent?.IsKeyboardFocusWithin == true)
+        {
+            return;
+        }
+        e.Handled = true;
+        _drawer.IsOpen = false;
     }
 
     private void HandleDrawerClosed(object? sender, EventArgs e)

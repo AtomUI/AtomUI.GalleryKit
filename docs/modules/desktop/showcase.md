@@ -127,8 +127,9 @@
 ## 放大时保留原实例
 
 1. 应用级 `ShowCaseZoom.IsEnabled` 与卡片级 `IsZoomEnabled` 均允许时，卡片发出 `ZoomRequested`。`ShowCaseZoomRequestedEventArgs` 携带卡片、标题和说明。宿主已有放大内容时不重复接管。
-2. `ShowCaseZoomOverlayHost` 保存原焦点、卡片和内容，将同一内容放入舞台。控件的逻辑父级仍指向原卡片，让页面样式、资源和数据上下文继续生效。
+2. `ShowCaseZoomOverlayHost` 只接管控件实例。借出时保留卡片和预览区的原高度，避免页尾收缩改变滚动位置。归还或替换内容后按实际内容重新测量。成功借出后，在控件进入舞台前将只读的 `ShowCaseItem.IsZoomed` 置为 true。产品可通过显式绑定在同一预览内切换布局。请求被拒绝时该状态保持不变。控件的逻辑父级仍指向原卡片，让页面样式、资源和数据上下文继续生效。
 3. `ShowCaseZoomStagePanel` 根据 `ShowCaseZoomContentLayout` 布局。`Natural` 使用舞台宽度测量并按期望尺寸居中。`Stretch` 使用有限舞台区域重新布局，控件自身的尺寸和边距依然有效。放大期间抑制吸顶层提升，防止标题浮在舞台之上。
-4. `ShowCaseZoomOverlay` 通过 `CloseRequested` 通知宿主关闭。正常关闭或源卡片脱离视觉树时，宿主清除舞台内容和订阅，恢复内容和吸顶行为。正常关闭时若原焦点仍挂载则恢复焦点。
+4. 放大层的源码入口沿用来源卡片的片段键。按 Esc 先关闭源码抽屉并回到源码入口，再按一次退出放大。舞台内已处理的 Esc 不会继续关闭放大层。
+5. `ShowCaseZoomOverlay` 通过 `CloseRequested` 通知宿主关闭。正常关闭或源卡片脱离视觉树时，宿主清除舞台内容和订阅，恢复内容和吸顶行为。归还前先复位 `IsZoomed`。若产品已提供替代内容，保留新内容。正常关闭时若原焦点仍挂载则恢复焦点。重套模板时预览移入新舞台，模板缺失舞台时归还原项。
 
 验证时可在示例中输入一段文字，放大、改变窗口大小、再关闭。输入状态、页面样式和内容实例应保留。移动端全屏页采用独立实例，其规则见[移动示例](../mobile/showcase-and-detail.md)。

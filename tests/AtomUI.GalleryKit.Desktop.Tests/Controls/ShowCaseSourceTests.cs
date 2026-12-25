@@ -16,7 +16,7 @@ namespace AtomUI.GalleryKit.Desktop.Tests.ShowCases.Reading;
 public class ShowCaseSourceTests
 {
     [AvaloniaFact]
-    public void Inline_Source_Uses_The_Declaration_Key_And_Browsing_Does_Not_Requery()
+    public void Inline_And_Zoom_Use_The_Declaration_Key_And_Browsing_Does_Not_Requery()
     {
         var provider = new Snippets();
         var options = new GalleryKitOptions();
@@ -53,6 +53,33 @@ public class ShowCaseSourceTests
             provider.Requests.Count.ShouldBe(1);
             explorer.FocusSource.ShouldBeSameAs(source);
 
+            ShowCaseCodeSnippetKey? requested = null;
+            item.SourceCodeRequested += (_, e) => requested = e.Key;
+            var trigger = item.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "PART_ZoomButton");
+            trigger.Focus().ShouldBeTrue();
+            item.RaiseEvent(new ShowCaseZoomRequestedEventArgs(ShowCaseItem.ZoomRequestedEvent, item, item.Title, null));
+            Dispatcher.UIThread.RunJobs();
+            var overlay = host.GetVisualDescendants().OfType<ShowCaseZoomOverlay>().Single();
+            var action = overlay.GetVisualDescendants().OfType<Control>().Single(c => c.Name == "PART_ShowSourceButton");
+            var point = action.TranslatePoint(new Point(14, 14), window)!.Value;
+            window.MouseDown(point, MouseButton.Left);
+            window.MouseUp(point, MouseButton.Left);
+            requested.ShouldBe(expected);
+            Dispatcher.UIThread.RunJobs();
+            var drawer = drawerHost.GetVisualDescendants().OfType<AtomUI.Desktop.Controls.Drawer>().Single();
+            drawer.IsOpen.ShouldBeTrue();
+            item.IsZoomed.ShouldBeTrue();
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+            drawer.IsOpen.ShouldBeFalse();
+            item.IsZoomed.ShouldBeTrue();
+            action.IsFocused.ShouldBeTrue();
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+            item.IsZoomed.ShouldBeFalse();
+            trigger.IsFocused.ShouldBeTrue();
             item.IsSourceCodeEnabled = false;
             explorer.FocusSource.ShouldBeNull();
             item.IsCodeActionVisible.ShouldBeFalse();
