@@ -11,6 +11,8 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 - Workspace
   - Use `GalleryWindowTitleBar.UseWorkspaceTools` to show available design language, interface language and appearance settings in the title bar. Access them from one menu below 890 DIPs. Keep custom tools through `Tools` and `CompactTools`. [Workspace](docs/modules/desktop/shell-and-platform.md)
   - Show registered branding links in the adaptive sidebar. Keep the version visible when expanded and stack link icons vertically when collapsed.
+- Catalog
+  - Use `GalleryCatalogPanel` and `GalleryCatalogCard` for responsive rows with centered previews and independent detail and preview actions. Read the validated category route through `GalleryCatalog.CategoryPageKey`. [Catalog](docs/modules/desktop/configuration-and-routing.md#图鉴卡片与分类路由)
 - ShowCase
   - Set `ShowCasePanel.IsDeferredContentReleaseEnabled` to free the examples of a long page that lie far from the viewport and rebuild them when they come near again, which lowers memory use. Examples the user has used keep their state. Opt a single example out with `ShowCaseItem.IsDeferredContentReleaseEnabled` and set the distance with `DeferredReleaseViewportBuffer`. [Releasing off-screen content](docs/modules/desktop/showcase.md#释放离开视口的内容)
 

@@ -45,3 +45,11 @@
 4. 通过 `Router.NavigateAndReset` 替换当前内容，`RoutedViewHost` 按已登记工厂解析视图。侧栏切换不会持续堆叠历史页。
 
 排查时先区分配置构造失败、没有登记应用配置、路由不满足导航条件和视图工厂未登记。只有最后一步涉及视图定位。工作区、激活订阅和诊断导航的释放见[工作区和平台](shell-and-platform.md)。
+
+## 图鉴卡片与分类路由
+
+按 `GalleryCatalog.Components` 的登记顺序构造图鉴，精选可用 `FeaturedOrder` 筛选排序，分类可按 `Category` 筛选。只读的 `GalleryCatalog.CategoryPageKey` 返回配置时通过校验的分类页键。没有分类页时返回 null，侧栏可继续展开分组。
+
+`GalleryCatalogPanel` 以可用净宽决定列数。576、768、992 DIP 分别允许两列、三列、四列。面板按列检查自然宽度与间距，放不下时减少列数，同行采用最大高度，隐藏条目不占位置。默认间距 16 DIP，可通过 `Spacing` 调整。
+
+将 `GalleryCatalogEntry.CreatePreview()` 交给 `GalleryCatalogCard.Preview`，将标题交给 `Content`。预览在自己的区域等比居中，标题靠左，右下角按钮单独占用点击区域。详情由 `Command` 处理，原尺寸预览由 `PreviewCommand` 处理，二者共用 `CommandParameter`。缺少原尺寸素材时省略预览命令。产品负责按路由键恢复筛选、锚点和焦点。

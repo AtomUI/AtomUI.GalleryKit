@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:atom="https://atomui.net"
+                    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+                    xmlns:antdicons="using:AtomUI.Icons.AntDesign">
+    <ControlTheme x:Key="{x:Type gallery:GalleryCatalogCard}" TargetType="gallery:GalleryCatalogCard">
+        <Setter Property="Template">
+            <ControlTemplate TargetType="gallery:GalleryCatalogCard">
+                <Border BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"
+                        BorderThickness="{gallery:ShowCaseItemTokenResource BorderThickness}"
+                        Background="{gallery:ShowCaseItemTokenResource ColorBgContainer}"
+                        CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}" ClipToBounds="True">
+                    <Grid RowDefinitions="*,Auto">
+                        <!-- layout: keep a common 124 DIP preview slot for small icons and controls. -->
+                        <Border Name="PART_PreviewArea" MinHeight="124" IsHitTestVisible="False"
+                                Background="{gallery:ShowCaseItemTokenResource ColorFillTertiary}">
+                            <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter Content="{TemplateBinding Preview}" />
+                            </Viewbox>
+                        </Border>
+                        <ContentPresenter Grid.Row="1" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Padding="{gallery:GalleryNavigationViewTokenResource ShortcutPadding}"
+                                          HorizontalContentAlignment="Left" IsHitTestVisible="False" />
+                        <atom:Button Name="PART_Open" Grid.RowSpan="2" ButtonType="Text"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                     Command="{TemplateBinding Command}" CommandParameter="{TemplateBinding CommandParameter}"
+                                     IsVisible="{TemplateBinding Command, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{TemplateBinding Content}" />
+                        <atom:IconButton Name="PART_PreviewAction" VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                         Command="{TemplateBinding PreviewCommand}" CommandParameter="{TemplateBinding CommandParameter}"
+                                         IsVisible="{TemplateBinding PreviewCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                         AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
+                                         atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Zoom}">
+                            <atom:IconButton.Icon>
+                                <antdicons:ExpandOutlined />
+                            </atom:IconButton.Icon>
+                        </atom:IconButton>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

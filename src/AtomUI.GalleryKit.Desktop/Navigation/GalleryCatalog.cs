@@ -107,7 +107,8 @@ public sealed class GalleryCatalog
     /// <summary>All component pages under categories in navigation order.</summary>
     public IReadOnlyList<GalleryCatalogEntry> Components { get; }
 
-    internal EntityKey? CategoryPageKey { get; }
+    /// <summary>Registered category page route, or null when categories do not have a page.</summary>
+    public EntityKey? CategoryPageKey { get; }
 
     internal GalleryCatalog(IReadOnlyList<GalleryNavigationNode> nodes, GalleryCatalogOptions options)
     {
