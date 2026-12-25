@@ -18,7 +18,7 @@
                         BoxShadow="{gallery:ShowCaseItemTokenResource CardShadow}"
                         Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
                         CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
-                    <StackPanel Orientation="Vertical">
+                    <Grid RowDefinitions="Auto,Auto,Auto">
                         <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource PreviewMargin}"
                               Height="{TemplateBinding ReservedPreviewHeight}"
                               ClipToBounds="{TemplateBinding IsDeferredPlaceholderVisible}">
@@ -39,7 +39,7 @@
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}" />
                         </Grid>
-                        <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Grid Name="PART_Actions" ColumnDefinitions="*,Auto,Auto">
                             <atom:Separator TitlePosition="Left"
                                             Grid.Column="0"
                                             FontWeight="{gallery:ShowCaseItemTokenResource TitleFontWeight}"
@@ -53,7 +53,8 @@
                                              IconHeight="16"
                                              VerticalAlignment="Center"
                                              IsVisible="{TemplateBinding IsZoomActionVisible}"
-                                             atom:ToolTip.Tip="Zoom">
+                                             AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
+                                             atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Zoom}">
                                 <atom:IconButton.Icon>
                                     <antdicons:ExpandOutlined />
                                 </atom:IconButton.Icon>
@@ -67,16 +68,17 @@
                                              IconHeight="16"
                                              VerticalAlignment="Center"
                                              IsVisible="{TemplateBinding IsCodeActionVisible}"
-                                             atom:ToolTip.Tip="View source">
+                                             AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
+                                             atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Source}">
                                 <atom:IconButton.Icon>
                                     <antdicons:CodeOutlined />
                                 </atom:IconButton.Icon>
                             </atom:IconButton>
                         </Grid>
-                        <atom:TextBlock TextWrapping="Wrap"
+                        <atom:TextBlock Name="PART_Description" TextWrapping="Wrap"
                                         Margin="{gallery:ShowCaseItemTokenResource DescriptionMargin}"
                                         Text="{TemplateBinding Description}" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -95,7 +97,7 @@
                                 BoxShadow="{gallery:ShowCaseItemTokenResource CardShadow}"
                                 Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
                                 CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
-                            <StackPanel Orientation="Vertical">
+                            <Grid RowDefinitions="Auto,Auto,Auto">
                                 <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource BadgePreviewMargin}"
                                       Height="{Binding ReservedPreviewHeight, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
                                       ClipToBounds="{Binding IsDeferredPlaceholderVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}">
@@ -117,7 +119,7 @@
                                                       Content="{Binding Content, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
                                                       ContentTemplate="{Binding ContentTemplate, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}" />
                                 </Grid>
-                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                <Grid Name="PART_Actions" ColumnDefinitions="*,Auto,Auto">
                                     <atom:Separator TitlePosition="Left"
                                                     Grid.Column="0"
                                                     FontWeight="{gallery:ShowCaseItemTokenResource TitleFontWeight}"
@@ -131,7 +133,8 @@
                                                      IconHeight="16"
                                                      VerticalAlignment="Center"
                                                      IsVisible="{Binding IsZoomActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
-                                                     atom:ToolTip.Tip="Zoom">
+                                                     AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
+                                             atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Zoom}">
                                         <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                         <atom:IconButton.Icon>
                                             <antdicons:ExpandOutlined />
@@ -146,23 +149,39 @@
                                                      IconHeight="16"
                                                      VerticalAlignment="Center"
                                                      IsVisible="{Binding IsCodeActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
-                                                     atom:ToolTip.Tip="View source">
+                                                     AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
+                                             atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Source}">
                                         <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                         <atom:IconButton.Icon>
                                             <antdicons:CodeOutlined />
                                         </atom:IconButton.Icon>
                                     </atom:IconButton>
                                 </Grid>
-                                <atom:TextBlock TextWrapping="Wrap"
+                                <atom:TextBlock Name="PART_Description" TextWrapping="Wrap"
                                                 Margin="{gallery:ShowCaseItemTokenResource DescriptionMargin}"
                                                 Text="{Binding Description, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}" />
-                            </StackPanel>
+                            </Grid>
                         </Border>
                     </atom:RibbonBadge>
                 </ControlTemplate>
             </Setter>
         </Style>
 
+        <Style Selector="^ /template/ Grid#PART_Actions">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+        <Style Selector="^ /template/ atom|TextBlock#PART_Description">
+            <Setter Property="Grid.Row" Value="2" />
+        </Style>
+        <Style Selector="^:description-first /template/ Grid#PART_Actions">
+            <Setter Property="Grid.Row" Value="0" />
+        </Style>
+        <Style Selector="^:description-first /template/ atom|TextBlock#PART_Description">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+        <Style Selector="^:description-first /template/ Grid#PART_Preview">
+            <Setter Property="Grid.Row" Value="2" />
+        </Style>
         <Style Selector="^[IsFake=True] /template/ Border#PART_RootBorder">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />

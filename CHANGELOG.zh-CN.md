@@ -17,6 +17,7 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
   - 使用 `GalleryCatalogPanel` 和 `GalleryCatalogCard` 自适应排布卡片，预览在展示区内居中，详情和放大入口独立响应。通过只读的 `GalleryCatalog.CategoryPageKey` 读取已校验的分类路由。[图鉴](docs/modules/desktop/configuration-and-routing.md#图鉴卡片与分类路由)
 - ShowCase
   - 页首支持面包屑、操作区、同行译名和可收起的资料。页签栏可绑定示例数和阅读工具。限制阅读列宽时，滚动条保留在视口边缘。[页面布局](docs/modules/desktop/showcase.md#选择页首和工具栏)
+  - 通过 `ShowCaseItem.Presentation` 设置通栏首例或将说明放到预览上方。
   - 修复普通 Avalonia 窗口首次吸顶时的重复挂载和面板内部滚动时的延迟加载。
   - 开启 `ShowCasePanel.IsDeferredContentReleaseEnabled` 后，长页面会释放远离视口的示例，以降低内存，回到附近时重新创建。释放后的预览区维持原高。用户操作过的示例保留原状态，单个示例可用 `ShowCaseItem.IsDeferredContentReleaseEnabled` 退出，释放距离由 `DeferredReleaseViewportBuffer` 控制。[释放离开视口的内容](docs/modules/desktop/showcase.md#释放离开视口的内容)
 

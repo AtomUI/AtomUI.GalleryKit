@@ -15,6 +15,7 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
   - Use `GalleryCatalogPanel` and `GalleryCatalogCard` for responsive rows with centered previews and independent detail and preview actions. Read the validated category route through `GalleryCatalog.CategoryPageKey`. [Catalog](docs/modules/desktop/configuration-and-routing.md#图鉴卡片与分类路由)
 - ShowCase
   - Add breadcrumbs, header actions, an inline subtitle and collapsible metadata. Bind the example count and reading tools to the tab bar. Limit the reading width without moving the scrollbar. [Page layout](docs/modules/desktop/showcase.md#选择页首和工具栏)
+  - Mark a lead example or put descriptions above previews with `ShowCaseItem.Presentation`.
   - Prevent duplicate attachment when tabs first pin in a plain Avalonia window. Load deferred examples when the panel scrolls internally.
   - Set `ShowCasePanel.IsDeferredContentReleaseEnabled` to free the examples of a long page that lie far from the viewport and rebuild them when they come near again, which lowers memory use. Released previews keep their measured height. Examples that the user has interacted with retain their state. Opt a single example out with `ShowCaseItem.IsDeferredContentReleaseEnabled` and set the distance with `DeferredReleaseViewportBuffer`. [Releasing off-screen content](docs/modules/desktop/showcase.md#释放离开视口的内容)
 

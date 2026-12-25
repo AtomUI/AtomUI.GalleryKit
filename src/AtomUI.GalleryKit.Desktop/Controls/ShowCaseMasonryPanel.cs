@@ -118,6 +118,7 @@ public class ShowCaseMasonryPanel : Panel
             ColumnGapProperty,
             RowGapProperty);
         AffectsParentMeasure<ShowCaseMasonryPanel>(
+            ShowCaseItem.PresentationProperty,
             ShowCaseItem.SpanProperty,
             ShowCaseItem.IsOccupyEntireRowProperty,
             ShowCaseItem.MinColumnWidthProperty);
@@ -326,7 +327,8 @@ public class ShowCaseMasonryPanel : Panel
     private static bool IsFullSpan(Control child, double columnWidth)
     {
         return child is ShowCaseItem item &&
-               (item.Span == ShowCaseItemSpan.Full || item.IsOccupyEntireRow || item.MinColumnWidth > columnWidth);
+               (item.Presentation == ShowCaseItemPresentation.Lead || item.Span == ShowCaseItemSpan.Full ||
+                item.IsOccupyEntireRow || item.MinColumnWidth > columnWidth);
     }
 
     private static int IndexOfShortestColumn(double[] columnHeights)

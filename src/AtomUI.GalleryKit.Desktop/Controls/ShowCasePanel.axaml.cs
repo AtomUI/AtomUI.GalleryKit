@@ -312,7 +312,9 @@ public class ShowCasePanel : TemplatedControl
             return;
         }
 
+        _focusedItem?.SetFocusPresentation(false);
         _focusedItem = item;
+        item?.SetFocusPresentation(true);
         StopProgressiveMountTimer();
         _layoutPanel?.Children.Clear();
         MountItems();

@@ -12,6 +12,44 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
 public class GalleryPresentationTests
 {
     [AvaloniaFact]
+    public void A_Lead_Spans_The_Row_And_Only_Browsing_Uses_Description_First()
+    {
+        var lead = new ShowCaseItem { Presentation = ShowCaseItemPresentation.Lead, Content = new Border { Height = 50 } };
+        var item = new ShowCaseItem
+        {
+            Presentation = ShowCaseItemPresentation.DescriptionFirst,
+            Content = new TextBox(), Description = "Brief", Title = "Second"
+        };
+        var panel = new ShowCasePanel
+        {
+            ContentMargin = new Thickness(0), LayoutMode = ShowCaseLayoutMode.Rows, IsScrollEnabled = false,
+            Children = { lead, item, new ShowCaseItem() }
+        };
+        var explorer = new ShowCaseExplorer { Examples = panel, SelectedIndex = 1 };
+        var window = new Window { Content = explorer, Width = 920, Height = 720 };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            lead.Bounds.Width.ShouldBeGreaterThan(item.Bounds.Width * 2);
+            item.Bounds.Y.ShouldBeGreaterThan(lead.Bounds.Bottom);
+            var preview = Part(item, "PART_Preview");
+            var description = Part(item, "PART_Description");
+            preview.Bounds.Y.ShouldBeGreaterThan(description.Bounds.Y);
+            explorer.IsFocusMode = true;
+            window.UpdateLayout();
+            preview.Bounds.Y.ShouldBeLessThan(description.Bounds.Y);
+            explorer.IsFocusMode = false;
+            window.UpdateLayout();
+            preview.Bounds.Y.ShouldBeGreaterThan(description.Bounds.Y);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void Reading_Width_Constrains_The_Page_But_Not_Its_Scrollbar_And_Tools_Follow_Examples()
     {
         var tools = new Button { Content = "Tools" };

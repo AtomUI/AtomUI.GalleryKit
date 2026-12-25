@@ -2,11 +2,23 @@ using AtomUI.GalleryKit.Desktop.Configuration;
 using AtomUI.GalleryKit.Desktop.SourceCode;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
+
+/// <summary>Visual role of a card when browsing a showcase page.</summary>
+public enum ShowCaseItemPresentation
+{
+    /// <summary>Preview above the title and description (default).</summary>
+    PreviewFirst,
+    /// <summary>Title and description above the preview except in focus mode.</summary>
+    DescriptionFirst,
+    /// <summary>Full-width preview followed by its title and description.</summary>
+    Lead
+}
 
 /// <summary>
 /// Column span of a <see cref="ShowCaseItem" /> in <see cref="ShowCaseMasonryPanel" />.
@@ -41,12 +53,23 @@ public enum ShowCaseZoomContentLayout
 }
 
 /// <summary>
-/// One entry of a Gallery showcase page: a card that shows the <see cref="ContentControl.Content" /> above
-/// a title row with the zoom and show-source buttons, followed by the description. <see cref="ShowCasePanel" />
-/// arranges its items in a masonry grid and decides when their deferred content is built.
+/// Card with a preview, title, description and optional source and zoom actions.
+/// <see cref="ShowCasePanel"/> chooses the layout and schedules deferred content creation.
 /// </summary>
+[PseudoClasses(":description-first")]
 public class ShowCaseItem : ContentControl
 {
+    /// <summary>Identifies the <see cref="Presentation"/> property.</summary>
+    public static readonly StyledProperty<ShowCaseItemPresentation> PresentationProperty =
+        AvaloniaProperty.Register<ShowCaseItem, ShowCaseItemPresentation>(nameof(Presentation));
+
+    /// <summary>Card order and role in browse mode. Focus mode always shows the preview first.</summary>
+    public ShowCaseItemPresentation Presentation
+    {
+        get => GetValue(PresentationProperty);
+        set => SetValue(PresentationProperty, value);
+    }
+
     private const string ShowSourceButtonPart = "PART_ShowSourceButton";
     private const string ZoomButtonPart        = "PART_ZoomButton";
 
@@ -188,6 +211,18 @@ public class ShowCaseItem : ContentControl
     // Set when the user acts inside the built content. Its state (selection, input, expansion) lives in the
     // content and cannot be rebuilt from the template, so the content is kept until the page goes away.
     private bool _hasContentInteraction;
+    private bool _isFocusPresentation;
+
+    internal void SetFocusPresentation(bool value)
+    {
+        _isFocusPresentation = value;
+        UpdatePresentation();
+    }
+
+    private void UpdatePresentation()
+    {
+        PseudoClasses.Set(":description-first", !_isFocusPresentation && Presentation == ShowCaseItemPresentation.DescriptionFirst);
+    }
 
     /// <summary>
     /// Raised when the show-source button is clicked and the source snippet of the item can be identified. That
@@ -602,7 +637,11 @@ public class ShowCaseItem : ContentControl
             UpdateBadgeVisibility();
         }
 
-        if (change.Property == IsZoomEnabledProperty)
+        if (change.Property == PresentationProperty)
+        {
+            UpdatePresentation();
+        }
+        else if (change.Property == IsZoomEnabledProperty)
         {
             UpdateZoomActionVisibility();
         }

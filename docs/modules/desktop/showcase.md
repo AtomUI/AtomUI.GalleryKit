@@ -13,7 +13,7 @@
 | `ShowCaseExplorer` | 浏览与专注阅读、当前用法目录、选中项和可选的源码区域 | 一个具名的 `ShowCasePanel` 和 `FocusFooter` |
 | `ShowCasePanel` | 子项顺序、滚动策略、分批创建与视口判断 | 产品声明的卡片集合 |
 | `ShowCaseMasonryPanel` | 测量列宽、列位置、跨列行和总高度 | 卡片期望尺寸及布局属性 |
-| `ShowCaseItem` | 统一外框、底部标题、说明、操作入口和占位 | 产品示例或延迟模板 |
+| `ShowCaseItem` | 统一外框、预览与说明的顺序、操作入口和占位 | 产品示例或延迟模板 |
 
 `GalleryShowCaseTab` 默认选择 Examples，展示 `ExamplesContent`。只有设置语义预览模板时才有第二个页签。桌面标准卡片不负责复制产品的 API 和 Token 手册。需要展示部件时采用[独立语义预览](semantic-parts.md)。
 
@@ -32,6 +32,8 @@
 左侧全局导航用于切换控件。浏览模式把整个正文留给示例。专注模式一次阅读一个示例，右侧目录只切换当前控件的用法。产品可以在页签栏绑定 `IsFocusMode`，不需要创建两份示例树。
 
 ### 浏览模式
+
+`ShowCaseItem.Presentation` 默认为 `PreviewFirst`。代表性用法可用 `Lead` 通栏展示，普通用法可用 `DescriptionFirst` 先说明再预览。进入专注时均先显示预览。
 
 用 `LayoutMode="Rows"` 按声明顺序从左到右排，同行卡片对齐到这一行的最大高度。布局按扣除页面边距、滚动条和 `ContentMargin` 后的宽度计算。建议最多两列，列间距 16 DIP，每列最少 320 DIP。这样，正文净宽达到 656 DIP 就可以并排，低于此值自然变成一列。用 `MaxColumns="1"` 可固定为单列。
 
