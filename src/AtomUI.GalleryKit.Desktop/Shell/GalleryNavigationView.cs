@@ -403,7 +403,9 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
                     _workspace?.OpenOverlay();
                     _expanded.Add(node.Key);
                 }
-                else if (_expanded.Add(node.Key) || Mode == GalleryNavigationMode.Icons)
+                // An expanded group may be inactive after visiting another category or one of its pages.
+                else if (_expanded.Add(node.Key) || Mode == GalleryNavigationMode.Icons ||
+                         (_model.Catalog.CategoryPageKey is not null && _model.CurrentCategory != node))
                 {
                     _model.OpenCategory(node);
                     if (_model.CurrentCategory == node)

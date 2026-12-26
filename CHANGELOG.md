@@ -4,6 +4,11 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 `AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
 
+## Unreleased
+
+- GalleryNavigationView
+  - Open the selected category on the first click even when its sidebar group is already expanded.
+
 ## 6.4.1
 
 `2026-12-25`

@@ -18,6 +18,67 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Configuration;
 public class GalleryKitFoundationTests
 {
     [AvaloniaFact]
+    public void Expanded_category_can_be_selected_again_after_switching_groups_or_visiting_a_detail()
+    {
+        var options = new GalleryKitOptions();
+        options.Navigation.DefaultRoute = "Index";
+        options.Navigation.AddPage("Index", "Index");
+        options.Navigation.AddGroup("General", "General").AddPage("Button", "Button");
+        options.Navigation.AddGroup("Layout", "Layout").AddPage("Grid", "Grid");
+        options.Catalog.CategoryPageKey = "Index";
+        foreach (var key in new[] { "Index", "Button", "Grid" })
+        {
+            options.Routes.Map(key, screen => new TestRouteViewModel(screen), () => new TestRouteView());
+        }
+        var config = options.BuildConfiguration();
+        using var model = new GalleryNavigationViewModel(new TestScreen(), config);
+        var sidebar = new GalleryNavigationView(config, model);
+        var window = new Window
+        {
+            Width = 1300, Height = 900, Content = new GalleryAdaptiveWorkspace(sidebar, new Border())
+        };
+        try
+        {
+            window.Show();
+            Click("General");
+            model.CurrentCategory?.Key.Value.ShouldBe("General");
+            Click("Layout");
+            model.CurrentCategory?.Key.Value.ShouldBe("Layout");
+            Click("General");
+            model.CurrentCategory?.Key.Value.ShouldBe("General");
+            Click("Button");
+            model.CurrentRoute?.Value.ShouldBe("Button");
+            Click("General");
+            model.CurrentRoute?.Value.ShouldBe("Index");
+            model.CurrentCategory?.Key.Value.ShouldBe("General");
+            Click("General");
+            Row("Button").IsVisible.ShouldBeFalse();
+            Click("General");
+            Row("Button").IsVisible.ShouldBeTrue();
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        GalleryNavigationRow Row(string label) =>
+            sidebar.GetVisualDescendants().OfType<GalleryNavigationRow>().Single(row => row.Label == label);
+
+        void Click(string label)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            var row = Row(label);
+            var center = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            window.MouseUp(center, MouseButton.Left);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
     public void Search_Ranks_Aliases_Once_And_Restores_Catalog_Only_On_Explicit_Return()
     {
         var options = new GalleryKitOptions();

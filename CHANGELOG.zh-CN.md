@@ -6,6 +6,11 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 未发布
+
+- GalleryNavigationView
+  - 切回已经展开的分类时，单击即可打开对应的组件目录。
+
 ## 6.4.1
 
 `2026-12-25`
