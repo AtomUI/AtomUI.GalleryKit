@@ -8,6 +8,7 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 - GalleryNavigationView
   - Open the selected category on the first click even when its sidebar group is already expanded.
+  - Give component names the space reserved for category counts and arrows. Long names can wrap to two lines without shifting adjacent rows on selection. Hover or focus a component with the keyboard to see its full name and technical name.
 
 ## 6.4.1
 

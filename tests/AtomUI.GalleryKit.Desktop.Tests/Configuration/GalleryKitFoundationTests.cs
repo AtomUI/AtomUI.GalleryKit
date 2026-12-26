@@ -12,11 +12,88 @@ using Avalonia.VisualTree;
 using Avalonia;
 using ReactiveUI;
 using Shouldly;
+using DesktopToolTip = AtomUI.Desktop.Controls.ToolTip;
 
 namespace AtomUI.GalleryKit.Desktop.Tests.Configuration;
 
 public class GalleryKitFoundationTests
 {
+    [AvaloniaFact]
+    public void Nested_page_labels_keep_their_suffix_and_row_positions_on_selection()
+    {
+        var options = new GalleryKitOptions();
+        options.Navigation.DefaultRoute = "Picker";
+        options.Navigation.DefaultOpenKeys.Add("Entry");
+        options.Navigation.AddGroup("Entry", "Data Entry")
+               .AddPage("Picker", "Calendar Picker")
+               .AddPage("Inline", "Calendar Picker View")
+               .AddPage("Loading", "Carregamento com pontos")
+               .AddPage("End", "End");
+        options.Catalog.Describe("Inline", "CalendarPickerView");
+        foreach (var key in new[] { "Picker", "Inline", "Loading", "End" })
+        {
+            options.Routes.Map(key, screen => new TestRouteViewModel(screen), () => new TestRouteView());
+        }
+        var config = options.BuildConfiguration();
+        using var model = new GalleryNavigationViewModel(new TestScreen(), config);
+        var sidebar = new GalleryNavigationView(config, model);
+        var shell = new GalleryAdaptiveWorkspace(sidebar, new Border());
+        var window = new AtomUI.Desktop.Controls.Window { Width = 1300, Height = 900, Content = shell };
+        try
+        {
+            window.Show();
+            Flush();
+            sidebar.Bounds.Width.ShouldBe(196);
+            var rows = sidebar.GetVisualDescendants().OfType<GalleryNavigationRow>().ToArray();
+            var inline = rows.Single(row => row.Label == "Calendar Picker View");
+            var loading = rows.Single(row => row.Label == "Carregamento com pontos");
+            Label(inline).Bounds.Width.ShouldBeGreaterThanOrEqualTo(126);
+            DesktopToolTip.GetTip(inline).ShouldBe("Calendar Picker View\nCalendarPickerView");
+            DesktopToolTip.GetTip(rows.Single(row => row.Label == "End")).ShouldBe("End");
+            DesktopToolTip.GetTip(rows.Single(row => row.Label == "Data Entry")).ShouldBeNull();
+            var positions = rows.Select(row => row.Bounds).ToArray();
+            inline.Focus(NavigationMethod.Tab);
+            Flush();
+            DesktopToolTip.GetIsOpen(inline).ShouldBeTrue();
+            loading.Focus(NavigationMethod.Tab);
+            Flush();
+            DesktopToolTip.GetIsOpen(inline).ShouldBeFalse();
+            Click(inline);
+            model.CurrentRoute?.Value.ShouldBe("Inline");
+            rows.Select(row => row.Bounds).ShouldBe(positions);
+            shell.Width = 900;
+            Flush();
+            Label(loading).TextLayout.TextLines.Count.ShouldBe(2);
+            positions = rows.Select(row => row.Bounds).ToArray();
+            Click(loading);
+            model.CurrentRoute?.Value.ShouldBe("Loading");
+            rows.Select(row => row.Bounds).ShouldBe(positions);
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        TextBlock Label(GalleryNavigationRow row) =>
+            row.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == row.Label);
+
+        void Flush()
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+
+        void Click(GalleryNavigationRow row)
+        {
+            var center = row.TranslatePoint(new Rect(row.Bounds.Size).Center, window)!.Value;
+            window.MouseMove(center);
+            window.MouseDown(center, MouseButton.Left);
+            window.MouseUp(center, MouseButton.Left);
+            Flush();
+        }
+    }
+
     [AvaloniaFact]
     public void Expanded_category_can_be_selected_again_after_switching_groups_or_visiting_a_detail()
     {

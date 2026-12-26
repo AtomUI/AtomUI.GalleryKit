@@ -220,6 +220,7 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
                 _rows!.Children.Add(_section);
             }
             var row = new GalleryNavigationRow { Tag = node, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
+            row.Classes.Set("nested-page", parents.Length > 0 && node.IsRoute);
             if (parents.Length == 0)
             {
                 row.IconContent = node.Icon switch
@@ -315,10 +316,19 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
     {
         foreach (var (node, row, parents) in _items)
         {
-            var header = node.Header is IGalleryLocalizedText text ? text.Resolve() : node.Header;
-            var label = _model.Catalog.Find(node.Key)?.DisplayName ?? header.ToString() ?? node.Key.Value;
-            row.Label = label;
-            AutomationProperties.SetName(row, label);
+            var entry = _model.Catalog.Find(node.Key);
+            var label = entry?.DisplayName ??
+                        (node.Header is IGalleryLocalizedText text ? text.Resolve() : node.Header)?.ToString() ?? node.Key.Value;
+            if (row.Label != label)
+            {
+                row.Label = label;
+                AutomationProperties.SetName(row, label);
+                if (parents.Length > 0 && entry is not null)
+                {
+                    AtomUI.Desktop.Controls.ToolTip.SetTip(row, entry.TechnicalName == label
+                        ? label : $"{label}\n{entry.TechnicalName}");
+                }
+            }
             var selected = (_model.CurrentCategory?.Key ?? _model.CurrentRoute) == node.Key;
             row.SetSelection(selected);
             if (selected)
