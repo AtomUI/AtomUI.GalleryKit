@@ -4,15 +4,9 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 `AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
 
-## Unreleased
-
-- GalleryNavigationView
-  - Open the selected category on the first click even when its sidebar group is already expanded.
-  - Give component names the space reserved for category counts and arrows. Long names can wrap to two lines without shifting adjacent rows on selection. Hover or focus a component with the keyboard to see its full name and technical name.
-
 ## 6.4.1
 
-`2026-12-25`
+`2026-12-27`
 
 - Breaking Changes
   - Update AtomUI, `AtomUI.GalleryKit.Desktop` and its optional snippet generator together to `6.4.1`. [Package versions](docs/releases/6.4.1-api-changes.md#packages)
@@ -20,6 +14,9 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 - Workspace
   - Use `GalleryWindowTitleBar.UseWorkspaceTools` to show available design language, interface language and appearance settings in the title bar. Access them from one menu below 890 DIPs. Keep custom tools through `Tools` and `CompactTools`. [Workspace](docs/modules/desktop/shell-and-platform.md)
   - Show registered branding links in the adaptive sidebar. Keep the version visible when expanded and stack link icons vertically when collapsed.
+- GalleryNavigationView
+  - Open the selected category on the first click even when its sidebar group is already expanded.
+  - Give component names the space reserved for category counts and arrows. Long names can wrap to two lines without shifting adjacent rows on selection. Hover or focus a component with the keyboard to see its full name and technical name.
 - Catalog
   - Use `GalleryCatalogPanel` and `GalleryCatalogCard` for responsive rows with centered previews and independent detail and preview actions. Read the validated category route through `GalleryCatalog.CategoryPageKey`. [Catalog](docs/modules/desktop/configuration-and-routing.md#图鉴卡片与分类路由)
 - ShowCase

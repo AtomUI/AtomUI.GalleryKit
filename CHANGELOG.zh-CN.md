@@ -6,15 +6,9 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 未发布
-
-- GalleryNavigationView
-  - 切回已经展开的分类时，单击即可打开对应的组件目录。
-  - 组件名称可使用分类计数和箭头占用的空间。长名称最多显示两行，选中时相邻条目保持原位。悬停或用键盘聚焦组件可查看完整名称和技术名。
-
 ## 6.4.1
 
-`2026-12-25`
+`2026-12-27`
 
 - Breaking Changes
   - 将 AtomUI、`AtomUI.GalleryKit.Desktop` 和已使用的示例源码生成器一起升级至 `6.4.1`。[包版本](docs/releases/6.4.1-api-changes.zh-CN.md#packages)
@@ -22,6 +16,9 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 - 工作区
   - 使用 `GalleryWindowTitleBar.UseWorkspaceTools` 在标题栏显示可用的设计语言、界面语言与外观选项。宽度低于 890 DIP 时合并为一个菜单。自定义工具可用 `Tools` 与 `CompactTools`。[工作区](docs/modules/desktop/shell-and-platform.md)
   - 自适应侧栏显示已登记的品牌链接。展开时显示版本，收起时纵向排列链接图标。
+- GalleryNavigationView
+  - 切回已经展开的分类时，单击即可打开对应的组件目录。
+  - 组件名称可使用分类计数和箭头占用的空间。长名称最多显示两行，选中时相邻条目保持原位。悬停或用键盘聚焦组件可查看完整名称和技术名。
 - 图鉴
   - 使用 `GalleryCatalogPanel` 和 `GalleryCatalogCard` 自适应排布卡片，预览在展示区内居中，详情和放大入口独立响应。通过只读的 `GalleryCatalog.CategoryPageKey` 读取已校验的分类路由。[图鉴](docs/modules/desktop/configuration-and-routing.md#图鉴卡片与分类路由)
 - ShowCase
