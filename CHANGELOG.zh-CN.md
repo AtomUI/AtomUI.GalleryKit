@@ -6,7 +6,9 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 未发布
+## 6.4.3
+
+`2026-12-30`
 
 - Breaking Changes
   - 将 GalleryKit Desktop、取值包和已使用的示例源码生成器一起升级至 `6.4.3`，将 AtomUI 升级至 `6.4.2`。[包版本](docs/releases/6.4.3-api-changes.zh-CN.md#packages)
