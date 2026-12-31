@@ -1,0 +1,32 @@
+{
+  "6.4.2": {
+    "commit": "c83110d195a95501f04c834998bacd403de8d31108d84f94c5b26aa81943bc42",
+    "comparison": {
+      "count": 1,
+      "sha256": "c1c462f8e05726b115f351c635d9ce6c8d480bcc1804774807760ca3c197a458"
+    },
+    "reviewed": {
+      "packages": "5a48994036426639f282d9affb9ee8f03cb2b0c833e960a2b0a02e954b42fcbb",
+      "registration": "850fd42d41e18b79eaa888d7f847f6c9dc8104ad83fd4015f1f1fbdf3caec148"
+    },
+    "routes": {
+      "AtomUI.GalleryKit.Desktop/declaration": "registration",
+      "AtomUI.GalleryKit.Desktop.Themes.AntDesign": "packages",
+      "AtomUI.GalleryKit.Desktop.Themes.PrimeNG": "packages",
+      "AtomUI.GalleryKit.Desktop.Themes.Shadcn": "packages"
+    },
+    "rules": {
+      "packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      },
+      "registration": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_4FF12CA71EDC255E": "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_43FF116EE90AAE01"
+        }
+      }
+    },
+    "sources": {
+      "packages": "e5248efc6cd58913cbb98d296005cbebc040d7dc823d844ca51c043a8e16ef82"
+    }
+  }
+}

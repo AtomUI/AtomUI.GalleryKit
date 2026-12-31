@@ -1,8 +1,8 @@
 <Project>
     <PropertyGroup>
-        <GalleryKitVersion>6.4.2</GalleryKitVersion>
+        <GalleryKitVersion>6.4.3</GalleryKitVersion>
         <GalleryKitThemeLanguages>AntDesign;PrimeNG;Shadcn</GalleryKitThemeLanguages>
-        <AtomUIBuildVersion>6.4.1</AtomUIBuildVersion>
+        <AtomUIBuildVersion>6.4.2</AtomUIBuildVersion>
         <AtomUIMaxVersion>$(AtomUIBuildVersion)</AtomUIMaxVersion>
         <AtomUICompatibilityRange>[$(AtomUIBuildVersion)]</AtomUICompatibilityRange>
         <!-- Only versions exercised against the same runtime binary are admitted by the package. -->

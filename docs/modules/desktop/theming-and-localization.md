@@ -27,7 +27,7 @@
 
 ### 按设计语言提供取值
 
-宿主为每种已启用的设计语言引用与 Desktop 同版的包。取值包依赖 Desktop、对应的 `AtomUI.DesignLanguages.<Language>` 和 `AtomUI.Desktop.Controls.Themes.<Language>`。安装后沿用 `UseGalleryKit`，无需手动调用生成的注册类型。切换密度、风格和明暗不增加包。完整接入示例见[迁移指南](../../releases/6.4.2-api-changes.zh-CN.md#theme-packages)。
+宿主为每种已启用的设计语言引用与 Desktop 同版的包。取值包依赖 Desktop、对应的 `AtomUI.DesignLanguages.<Language>` 和 `AtomUI.Desktop.Controls.Themes.<Language>`。安装后沿用 `UseGalleryKit`，无需手动调用生成的注册类型。切换密度、风格和明暗不增加包。参见[当前包版本](../../releases/6.4.3-api-changes.zh-CN.md#packages)和[设计语言注册示例](../../releases/6.4.2-api-changes.zh-CN.md#theme-packages)。
 
 | 宿主入口 | GalleryKit 取值包 | 规则语言类型 |
 | --- | --- | --- |

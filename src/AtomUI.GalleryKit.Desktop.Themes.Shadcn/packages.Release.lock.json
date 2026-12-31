@@ -4,30 +4,30 @@
     "net10.0": {
       "AtomUI.DesignLanguages.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "qnjJETjSV0U9DTKKPYgOq10VPqInMP3UROxjPZdiiP39F8Fbp/cSK4w/ioRgIuvjWlU4MRBqw10tvS98gCYwfw==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XGso0GDVAYjkFJ7VcL4cl3mcL6V3OMk61njIXl2tjjREuqDhVs5SyW1+89uM5MKj2q7KVkcGx+aQZkVReqk0AQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Desktop.Controls.Themes.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "C3+UyJEZ2Dpv1saRwyMt2/S/4J3sPsk+fj3D7i/wAdMv8AvOG9SEJ1Yj+uejV1G0ZArIVUw6+SUx+f6xQN9EDQ==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "SWL60i95S7l/IWrZfNdNLJqx3GM2zh7VlcXHjAq6LetdtBd46B1Er4FpELx3nDfNs/S5PzKAACp0XRfi/UMNVg==",
         "dependencies": {
-          "AtomUI.Controls.Themes.Shadcn": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
-          "AtomUI.Desktop.Controls": "6.4.1",
+          "AtomUI.Controls.Themes.Shadcn": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
+          "AtomUI.Desktop.Controls": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Generator": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "dRHXMjYGqxFnjVghLT4okfptBDEc0eJhf2hOs0Fmrlg2wpC9Z+GN8ndK7F41gazqPHv8oT7mnCU0Pz3C30EXnQ=="
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "dh9gY02zfnerUAyvmx0H33wZCcLABR2ERlKy3g8eCupkpCmOE/SlF2io1YydWmqRYeuXDVN+Uex33xCzSFYdPw=="
       },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
@@ -37,12 +37,12 @@
       },
       "AtomUI.Controls": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "5w4UhcPaGnC01fzxuqHixD5vWwJ6nljsKxhCesQsFQHhT1ZkU4XzG9vC///deiaII32VBptIFIJLg3ox8pzXeQ==",
+        "resolved": "6.4.2",
+        "contentHash": "CRFFigI1WuQMQKJc6tTPvl+ntPjm2jXj97bnqJnPazCvvAuvnxTCvAJb6PVykVGt5CYmT7MIE1w0qHFLIca2Dg==",
         "dependencies": {
-          "AtomUI.Controls.Shared": "6.4.1",
-          "AtomUI.Core": "6.4.1",
-          "AtomUI.Icons.AntDesign": "6.4.1",
+          "AtomUI.Controls.Shared": "6.4.2",
+          "AtomUI.Core": "6.4.2",
+          "AtomUI.Icons.AntDesign": "6.4.2",
           "Avalonia": "12.2.2",
           "SkiaSharp.QrCode": "0.12.0",
           "Svg.Controls.Avalonia": "12.0.0.15",
@@ -52,29 +52,29 @@
       },
       "AtomUI.Controls.Shared": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "iEM+1CAqfMIZC5DJryTMsiLFXujCttSmf5IB3HM9iQiz2UBwzgSdpV6OJprU30T2Rce8bA1G+tR4lcDv1rBN9g==",
+        "resolved": "6.4.2",
+        "contentHash": "Ibru8GJurtt84CqPw4iJngz/rnpMqSHi1nwJGnoJVSGz7WbME7AnQ9qwZ//LrMfpLhM7prsaKzZouL5HZBgQzg==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1",
+          "AtomUI.Core": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Controls.Themes.Shadcn": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "UQamKIBof7S40tGHfqVEJGU/0GmQPNBuVA4MhMjFuV1nOjRKH5IE/2sKo6g4JFshzfJATSuO3KMxZ0siZPzE8Q==",
+        "resolved": "6.4.2",
+        "contentHash": "5t4W8yGpYu61XCiixYwVQUzey+w0AfoHp8nHGxl9brci2wUqDGekZCWz2tl9briGuFIZFAtaexF2YLlqER28bg==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Core": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "WdV649zpsEnJDC7UVNL63yZ4iwzE6iszgOWghUVwhIY6onQVnf5JPjDf31C/vNsKZHW6p34sVffQlM797iBWaA==",
+        "resolved": "6.4.2",
+        "contentHash": "wUyeWNwXAKTEkDiQVFxrzWb+1TIm/5B98nSpuslHKWRuI6m/DJG81wezDPIJC4hAzIaknHaclVEY/PMLs2ktog==",
         "dependencies": {
-          "AtomUI.Localization": "6.4.1",
+          "AtomUI.Localization": "6.4.2",
           "Avalonia": "12.2.2",
           "Avalonia.Native": "12.2.2",
           "Avalonia.Win32": "12.2.2",
@@ -84,16 +84,16 @@
       },
       "AtomUI.Icons.AntDesign": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "y1bL750B6I+TQ1lfEn7b0jZtqNm7RRZFLEC/Zys7e+KGjX9pFQy33ykmPREQIzRaGCqRYMbUoe+yRkvkRL0spQ==",
+        "resolved": "6.4.2",
+        "contentHash": "BGMxDhVyIlN18d4DlSqNGk/Vu5ARJ6+JjauJ+pVsFtCcRVneMG2fxtQWD3FZKwZtg6imK9h7JE/EObCTgjNRfQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Native": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "4CqWQ6PHV6wUAjOoWIUBMNoE5bKTbi0liQGlotNMlQC7N/GLyq5qNA3eyuaxz5u2cqpgsfdCkfpEW1bQEWg5Cw==",
+        "resolved": "6.4.2",
+        "contentHash": "b5t3LNKtZajjD4IYy9ZsR8h7bVb5XGu3Qs6oe1D0EV3/Z4oD6aN9itibXVGsAocVM5n1UHmwOjIrbPQnfbU3hw==",
         "dependencies": {
           "Avalonia": "12.2.2",
           "NWayland": "0.11.0"
@@ -403,7 +403,7 @@
       "atomui.gallerykit.desktop": {
         "type": "Project",
         "dependencies": {
-          "AtomUI.Desktop.Controls": "[6.4.1, 6.4.1]",
+          "AtomUI.Desktop.Controls": "[6.4.2, 6.4.2]",
           "Avalonia": "[12.2.2, )",
           "Avalonia.AvaloniaEdit": "[12.0.0, )",
           "AvaloniaEdit.TextMate": "[12.0.0, )",
@@ -413,12 +413,12 @@
       },
       "AtomUI.Desktop.Controls": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "XTfGkA+/8KWrRzXEzBoFuN3tiHHRorwiQfEhdadLa+H6i2EbaAJ1ehc/Vd3OrAzm/m+IEHWZAx8MZRILAUOT5w==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "jnp+adRRID/ozwVBC0r/eLg5M18IRxjVi0jZjuKvWMzb+zttrkqe9D0Je/5ApCre+9X78X52H01rGcfHEDaVoQ==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.Native": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.Native": "6.4.2",
           "Avalonia.Desktop": "12.2.2",
           "Avalonia.Wayland": "12.2.2",
           "Avalonia.X11": "12.2.2",
@@ -427,9 +427,9 @@
       },
       "AtomUI.Localization": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "veXKjFcr/GuhOA9IwkxngAY77xgVl6Ou07jX0Y6mtzjjREP+a9asiRP7D5V3by2rr/Kr8q2yuyJpklHVmgSWCA==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XV4qSudpXm/NlqMYZofEAfgN40G6jHCky/YmfCmm6jgqBj3iQb+mxEg9zHO7k2CRLmeOgbCxnAhKv8F+1TAk7A==",
         "dependencies": {
           "Avalonia": "12.2.2"
         }
@@ -490,30 +490,30 @@
     "net11.0": {
       "AtomUI.DesignLanguages.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "qnjJETjSV0U9DTKKPYgOq10VPqInMP3UROxjPZdiiP39F8Fbp/cSK4w/ioRgIuvjWlU4MRBqw10tvS98gCYwfw==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XGso0GDVAYjkFJ7VcL4cl3mcL6V3OMk61njIXl2tjjREuqDhVs5SyW1+89uM5MKj2q7KVkcGx+aQZkVReqk0AQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Desktop.Controls.Themes.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "C3+UyJEZ2Dpv1saRwyMt2/S/4J3sPsk+fj3D7i/wAdMv8AvOG9SEJ1Yj+uejV1G0ZArIVUw6+SUx+f6xQN9EDQ==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "SWL60i95S7l/IWrZfNdNLJqx3GM2zh7VlcXHjAq6LetdtBd46B1Er4FpELx3nDfNs/S5PzKAACp0XRfi/UMNVg==",
         "dependencies": {
-          "AtomUI.Controls.Themes.Shadcn": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
-          "AtomUI.Desktop.Controls": "6.4.1",
+          "AtomUI.Controls.Themes.Shadcn": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
+          "AtomUI.Desktop.Controls": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Generator": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "dRHXMjYGqxFnjVghLT4okfptBDEc0eJhf2hOs0Fmrlg2wpC9Z+GN8ndK7F41gazqPHv8oT7mnCU0Pz3C30EXnQ=="
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "dh9gY02zfnerUAyvmx0H33wZCcLABR2ERlKy3g8eCupkpCmOE/SlF2io1YydWmqRYeuXDVN+Uex33xCzSFYdPw=="
       },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
@@ -523,12 +523,12 @@
       },
       "AtomUI.Controls": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "5w4UhcPaGnC01fzxuqHixD5vWwJ6nljsKxhCesQsFQHhT1ZkU4XzG9vC///deiaII32VBptIFIJLg3ox8pzXeQ==",
+        "resolved": "6.4.2",
+        "contentHash": "CRFFigI1WuQMQKJc6tTPvl+ntPjm2jXj97bnqJnPazCvvAuvnxTCvAJb6PVykVGt5CYmT7MIE1w0qHFLIca2Dg==",
         "dependencies": {
-          "AtomUI.Controls.Shared": "6.4.1",
-          "AtomUI.Core": "6.4.1",
-          "AtomUI.Icons.AntDesign": "6.4.1",
+          "AtomUI.Controls.Shared": "6.4.2",
+          "AtomUI.Core": "6.4.2",
+          "AtomUI.Icons.AntDesign": "6.4.2",
           "Avalonia": "12.2.2",
           "SkiaSharp.QrCode": "0.12.0",
           "Svg.Controls.Avalonia": "12.0.0.15",
@@ -538,29 +538,29 @@
       },
       "AtomUI.Controls.Shared": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "iEM+1CAqfMIZC5DJryTMsiLFXujCttSmf5IB3HM9iQiz2UBwzgSdpV6OJprU30T2Rce8bA1G+tR4lcDv1rBN9g==",
+        "resolved": "6.4.2",
+        "contentHash": "Ibru8GJurtt84CqPw4iJngz/rnpMqSHi1nwJGnoJVSGz7WbME7AnQ9qwZ//LrMfpLhM7prsaKzZouL5HZBgQzg==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1",
+          "AtomUI.Core": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Controls.Themes.Shadcn": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "UQamKIBof7S40tGHfqVEJGU/0GmQPNBuVA4MhMjFuV1nOjRKH5IE/2sKo6g4JFshzfJATSuO3KMxZ0siZPzE8Q==",
+        "resolved": "6.4.2",
+        "contentHash": "5t4W8yGpYu61XCiixYwVQUzey+w0AfoHp8nHGxl9brci2wUqDGekZCWz2tl9briGuFIZFAtaexF2YLlqER28bg==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Core": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "WdV649zpsEnJDC7UVNL63yZ4iwzE6iszgOWghUVwhIY6onQVnf5JPjDf31C/vNsKZHW6p34sVffQlM797iBWaA==",
+        "resolved": "6.4.2",
+        "contentHash": "wUyeWNwXAKTEkDiQVFxrzWb+1TIm/5B98nSpuslHKWRuI6m/DJG81wezDPIJC4hAzIaknHaclVEY/PMLs2ktog==",
         "dependencies": {
-          "AtomUI.Localization": "6.4.1",
+          "AtomUI.Localization": "6.4.2",
           "Avalonia": "12.2.2",
           "Avalonia.Native": "12.2.2",
           "Avalonia.Win32": "12.2.2",
@@ -570,16 +570,16 @@
       },
       "AtomUI.Icons.AntDesign": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "y1bL750B6I+TQ1lfEn7b0jZtqNm7RRZFLEC/Zys7e+KGjX9pFQy33ykmPREQIzRaGCqRYMbUoe+yRkvkRL0spQ==",
+        "resolved": "6.4.2",
+        "contentHash": "BGMxDhVyIlN18d4DlSqNGk/Vu5ARJ6+JjauJ+pVsFtCcRVneMG2fxtQWD3FZKwZtg6imK9h7JE/EObCTgjNRfQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Native": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "4CqWQ6PHV6wUAjOoWIUBMNoE5bKTbi0liQGlotNMlQC7N/GLyq5qNA3eyuaxz5u2cqpgsfdCkfpEW1bQEWg5Cw==",
+        "resolved": "6.4.2",
+        "contentHash": "b5t3LNKtZajjD4IYy9ZsR8h7bVb5XGu3Qs6oe1D0EV3/Z4oD6aN9itibXVGsAocVM5n1UHmwOjIrbPQnfbU3hw==",
         "dependencies": {
           "Avalonia": "12.2.2",
           "NWayland": "0.11.0"
@@ -889,7 +889,7 @@
       "atomui.gallerykit.desktop": {
         "type": "Project",
         "dependencies": {
-          "AtomUI.Desktop.Controls": "[6.4.1, 6.4.1]",
+          "AtomUI.Desktop.Controls": "[6.4.2, 6.4.2]",
           "Avalonia": "[12.2.2, )",
           "Avalonia.AvaloniaEdit": "[12.0.0, )",
           "AvaloniaEdit.TextMate": "[12.0.0, )",
@@ -899,12 +899,12 @@
       },
       "AtomUI.Desktop.Controls": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "XTfGkA+/8KWrRzXEzBoFuN3tiHHRorwiQfEhdadLa+H6i2EbaAJ1ehc/Vd3OrAzm/m+IEHWZAx8MZRILAUOT5w==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "jnp+adRRID/ozwVBC0r/eLg5M18IRxjVi0jZjuKvWMzb+zttrkqe9D0Je/5ApCre+9X78X52H01rGcfHEDaVoQ==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.Native": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.Native": "6.4.2",
           "Avalonia.Desktop": "12.2.2",
           "Avalonia.Wayland": "12.2.2",
           "Avalonia.X11": "12.2.2",
@@ -913,9 +913,9 @@
       },
       "AtomUI.Localization": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "veXKjFcr/GuhOA9IwkxngAY77xgVl6Ou07jX0Y6mtzjjREP+a9asiRP7D5V3by2rr/Kr8q2yuyJpklHVmgSWCA==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XV4qSudpXm/NlqMYZofEAfgN40G6jHCky/YmfCmm6jgqBj3iQb+mxEg9zHO7k2CRLmeOgbCxnAhKv8F+1TAk7A==",
         "dependencies": {
           "Avalonia": "12.2.2"
         }
@@ -976,30 +976,30 @@
     "net8.0": {
       "AtomUI.DesignLanguages.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "qnjJETjSV0U9DTKKPYgOq10VPqInMP3UROxjPZdiiP39F8Fbp/cSK4w/ioRgIuvjWlU4MRBqw10tvS98gCYwfw==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XGso0GDVAYjkFJ7VcL4cl3mcL6V3OMk61njIXl2tjjREuqDhVs5SyW1+89uM5MKj2q7KVkcGx+aQZkVReqk0AQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Desktop.Controls.Themes.Shadcn": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "C3+UyJEZ2Dpv1saRwyMt2/S/4J3sPsk+fj3D7i/wAdMv8AvOG9SEJ1Yj+uejV1G0ZArIVUw6+SUx+f6xQN9EDQ==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "SWL60i95S7l/IWrZfNdNLJqx3GM2zh7VlcXHjAq6LetdtBd46B1Er4FpELx3nDfNs/S5PzKAACp0XRfi/UMNVg==",
         "dependencies": {
-          "AtomUI.Controls.Themes.Shadcn": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
-          "AtomUI.Desktop.Controls": "6.4.1",
+          "AtomUI.Controls.Themes.Shadcn": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
+          "AtomUI.Desktop.Controls": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Generator": {
         "type": "Direct",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "dRHXMjYGqxFnjVghLT4okfptBDEc0eJhf2hOs0Fmrlg2wpC9Z+GN8ndK7F41gazqPHv8oT7mnCU0Pz3C30EXnQ=="
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "dh9gY02zfnerUAyvmx0H33wZCcLABR2ERlKy3g8eCupkpCmOE/SlF2io1YydWmqRYeuXDVN+Uex33xCzSFYdPw=="
       },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
@@ -1009,12 +1009,12 @@
       },
       "AtomUI.Controls": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "5w4UhcPaGnC01fzxuqHixD5vWwJ6nljsKxhCesQsFQHhT1ZkU4XzG9vC///deiaII32VBptIFIJLg3ox8pzXeQ==",
+        "resolved": "6.4.2",
+        "contentHash": "CRFFigI1WuQMQKJc6tTPvl+ntPjm2jXj97bnqJnPazCvvAuvnxTCvAJb6PVykVGt5CYmT7MIE1w0qHFLIca2Dg==",
         "dependencies": {
-          "AtomUI.Controls.Shared": "6.4.1",
-          "AtomUI.Core": "6.4.1",
-          "AtomUI.Icons.AntDesign": "6.4.1",
+          "AtomUI.Controls.Shared": "6.4.2",
+          "AtomUI.Core": "6.4.2",
+          "AtomUI.Icons.AntDesign": "6.4.2",
           "Avalonia": "12.2.2",
           "SkiaSharp.QrCode": "0.12.0",
           "Svg.Controls.Avalonia": "12.0.0.15",
@@ -1024,29 +1024,29 @@
       },
       "AtomUI.Controls.Shared": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "iEM+1CAqfMIZC5DJryTMsiLFXujCttSmf5IB3HM9iQiz2UBwzgSdpV6OJprU30T2Rce8bA1G+tR4lcDv1rBN9g==",
+        "resolved": "6.4.2",
+        "contentHash": "Ibru8GJurtt84CqPw4iJngz/rnpMqSHi1nwJGnoJVSGz7WbME7AnQ9qwZ//LrMfpLhM7prsaKzZouL5HZBgQzg==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1",
+          "AtomUI.Core": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Controls.Themes.Shadcn": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "UQamKIBof7S40tGHfqVEJGU/0GmQPNBuVA4MhMjFuV1nOjRKH5IE/2sKo6g4JFshzfJATSuO3KMxZ0siZPzE8Q==",
+        "resolved": "6.4.2",
+        "contentHash": "5t4W8yGpYu61XCiixYwVQUzey+w0AfoHp8nHGxl9brci2wUqDGekZCWz2tl9briGuFIZFAtaexF2YLlqER28bg==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.DesignLanguages.Shadcn": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.DesignLanguages.Shadcn": "6.4.2",
           "Avalonia": "12.2.2"
         }
       },
       "AtomUI.Core": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "WdV649zpsEnJDC7UVNL63yZ4iwzE6iszgOWghUVwhIY6onQVnf5JPjDf31C/vNsKZHW6p34sVffQlM797iBWaA==",
+        "resolved": "6.4.2",
+        "contentHash": "wUyeWNwXAKTEkDiQVFxrzWb+1TIm/5B98nSpuslHKWRuI6m/DJG81wezDPIJC4hAzIaknHaclVEY/PMLs2ktog==",
         "dependencies": {
-          "AtomUI.Localization": "6.4.1",
+          "AtomUI.Localization": "6.4.2",
           "Avalonia": "12.2.2",
           "Avalonia.Native": "12.2.2",
           "Avalonia.Win32": "12.2.2",
@@ -1056,16 +1056,16 @@
       },
       "AtomUI.Icons.AntDesign": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "y1bL750B6I+TQ1lfEn7b0jZtqNm7RRZFLEC/Zys7e+KGjX9pFQy33ykmPREQIzRaGCqRYMbUoe+yRkvkRL0spQ==",
+        "resolved": "6.4.2",
+        "contentHash": "BGMxDhVyIlN18d4DlSqNGk/Vu5ARJ6+JjauJ+pVsFtCcRVneMG2fxtQWD3FZKwZtg6imK9h7JE/EObCTgjNRfQ==",
         "dependencies": {
-          "AtomUI.Core": "6.4.1"
+          "AtomUI.Core": "6.4.2"
         }
       },
       "AtomUI.Native": {
         "type": "Transitive",
-        "resolved": "6.4.1",
-        "contentHash": "4CqWQ6PHV6wUAjOoWIUBMNoE5bKTbi0liQGlotNMlQC7N/GLyq5qNA3eyuaxz5u2cqpgsfdCkfpEW1bQEWg5Cw==",
+        "resolved": "6.4.2",
+        "contentHash": "b5t3LNKtZajjD4IYy9ZsR8h7bVb5XGu3Qs6oe1D0EV3/Z4oD6aN9itibXVGsAocVM5n1UHmwOjIrbPQnfbU3hw==",
         "dependencies": {
           "Avalonia": "12.2.2",
           "NWayland": "0.11.0"
@@ -1383,7 +1383,7 @@
       "atomui.gallerykit.desktop": {
         "type": "Project",
         "dependencies": {
-          "AtomUI.Desktop.Controls": "[6.4.1, 6.4.1]",
+          "AtomUI.Desktop.Controls": "[6.4.2, 6.4.2]",
           "Avalonia": "[12.2.2, )",
           "Avalonia.AvaloniaEdit": "[12.0.0, )",
           "AvaloniaEdit.TextMate": "[12.0.0, )",
@@ -1393,12 +1393,12 @@
       },
       "AtomUI.Desktop.Controls": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "XTfGkA+/8KWrRzXEzBoFuN3tiHHRorwiQfEhdadLa+H6i2EbaAJ1ehc/Vd3OrAzm/m+IEHWZAx8MZRILAUOT5w==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "jnp+adRRID/ozwVBC0r/eLg5M18IRxjVi0jZjuKvWMzb+zttrkqe9D0Je/5ApCre+9X78X52H01rGcfHEDaVoQ==",
         "dependencies": {
-          "AtomUI.Controls": "6.4.1",
-          "AtomUI.Native": "6.4.1",
+          "AtomUI.Controls": "6.4.2",
+          "AtomUI.Native": "6.4.2",
           "Avalonia.Desktop": "12.2.2",
           "Avalonia.Wayland": "12.2.2",
           "Avalonia.X11": "12.2.2",
@@ -1407,9 +1407,9 @@
       },
       "AtomUI.Localization": {
         "type": "CentralTransitive",
-        "requested": "[6.4.1, 6.4.1]",
-        "resolved": "6.4.1",
-        "contentHash": "veXKjFcr/GuhOA9IwkxngAY77xgVl6Ou07jX0Y6mtzjjREP+a9asiRP7D5V3by2rr/Kr8q2yuyJpklHVmgSWCA==",
+        "requested": "[6.4.2, 6.4.2]",
+        "resolved": "6.4.2",
+        "contentHash": "XV4qSudpXm/NlqMYZofEAfgN40G6jHCky/YmfCmm6jgqBj3iQb+mxEg9zHO7k2CRLmeOgbCxnAhKv8F+1TAk7A==",
         "dependencies": {
           "Avalonia": "12.2.2"
         }

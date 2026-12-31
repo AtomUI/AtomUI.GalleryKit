@@ -14,7 +14,7 @@
   <a href="docs/architecture/gallery-standard/overview.md">生态 Gallery 设计规范</a> ·
   <a href="docs/overview.md">项目文档</a> ·
   <a href="CHANGELOG.zh-CN.md">更新日志</a> ·
-  <a href="docs/releases/6.4.1-api-changes.zh-CN.md">迁移指南</a> ·
+  <a href="docs/releases/6.4.3-api-changes.zh-CN.md">迁移指南</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">问题反馈</a>
 </p>
 
@@ -35,7 +35,7 @@
 | [`AtomUI.GalleryKit.Desktop.Generator`](docs/modules/desktop-generator/overview.md) | 编译时提取示例源码的 Roslyn 生成器 |
 | [`AtomUI.GalleryKit.Desktop.Themes.<Language>`](docs/modules/desktop/theming-and-localization.md) | 提供 AntDesign、PrimeNG 或 Shadcn 的控件取值 |
 
-引用 Desktop，并为每种启用的设计语言添加同版取值包。保留 `UseGalleryKit()`，重新构建宿主。详见[从 6.4.1 升级](docs/releases/6.4.2-api-changes.zh-CN.md)。
+GalleryKit `6.4.3` 要求使用 AtomUI `6.4.2`。引用 Desktop，并为每种启用的设计语言添加同版取值包。保留 `UseGalleryKit()`，重新构建宿主。详见[从 6.4.2 升级](docs/releases/6.4.3-api-changes.zh-CN.md)。
 
 ## 许可证
 

@@ -1,0 +1,16 @@
+{
+  "baselines": {
+    "6.4.2": {
+      "packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      },
+      "registration": {
+        "review": {
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_4FF12CA71EDC255E": "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_43FF116EE90AAE01"
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.3"
+}

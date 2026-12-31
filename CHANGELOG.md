@@ -4,6 +4,12 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 `AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
 
+## Unreleased
+
+- Breaking Changes
+  - Update GalleryKit Desktop, its value packages and the optional snippet generator to `6.4.3`. Upgrade AtomUI to `6.4.2`. [Package versions](docs/releases/6.4.3-api-changes.md#packages)
+  - Rebuild the application, extensions and AXAML to resolve the new generated registration type. [Generated registration](docs/releases/6.4.3-api-changes.md#registration)
+
 ## 6.4.2
 
 `2026-12-30`

@@ -14,7 +14,7 @@
   <a href="docs/architecture/gallery-standard/overview.md">Gallery design standard (中文)</a> ·
   <a href="docs/overview.md">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="docs/releases/6.4.1-api-changes.md">Migration guide</a> ·
+  <a href="docs/releases/6.4.3-api-changes.md">Migration guide</a> ·
   <a href="https://github.com/AtomUI/AtomUI.GalleryKit/issues">Issues</a>
 </p>
 
@@ -35,7 +35,7 @@
 | [`AtomUI.GalleryKit.Desktop.Generator`](docs/modules/desktop-generator/overview.md) | Roslyn source generator for example snippets |
 | [`AtomUI.GalleryKit.Desktop.Themes.<Language>`](docs/modules/desktop/theming-and-localization.md) | Token values for AntDesign, PrimeNG or Shadcn |
 
-Reference Desktop and a matching value package for every enabled design language. Keep `UseGalleryKit()` and rebuild the host. [Upgrade from 6.4.1](docs/releases/6.4.2-api-changes.md)
+GalleryKit `6.4.3` requires AtomUI `6.4.2`. Reference Desktop and a matching value package for every enabled design language. Keep `UseGalleryKit()` and rebuild the host. [Upgrade from 6.4.2](docs/releases/6.4.3-api-changes.md)
 
 ## License
 

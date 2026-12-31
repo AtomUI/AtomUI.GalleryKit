@@ -10,7 +10,7 @@ Reference `AtomUI.GalleryKit.Desktop` and a matching GalleryKit value package fo
 - PrimeNG uses `AtomUI.GalleryKit.Desktop.Themes.PrimeNG`.
 - Shadcn uses `AtomUI.GalleryKit.Desktop.Themes.Shadcn`.
 
-Keep all GalleryKit packages at the same version. For GalleryKit 6.4.2 use AtomUI 6.4.1. Call `builder.UseGalleryKit();` inside `UseAtomUI` and rebuild the application host after upgrading. A custom design language needs its own matching values or full coverage from a registered base language.
+GalleryKit `6.4.3` requires AtomUI `6.4.2`. Keep all GalleryKit packages at the same version. Call `builder.UseGalleryKit();` inside `UseAtomUI` and rebuild the application host after upgrading. A custom design language needs its own matching values or full coverage from a registered base language.
 
 Add `xmlns:gallery="https://atomui.net/gallery-kit/desktop"` to your AXAML view. In this example, the slider controls the text size.
 
