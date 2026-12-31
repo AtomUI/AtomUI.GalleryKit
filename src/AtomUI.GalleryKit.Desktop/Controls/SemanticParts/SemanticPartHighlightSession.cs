@@ -15,6 +15,7 @@ internal sealed class SemanticPartHighlightSession : IDisposable
     private readonly List<Visual> _revealedTargets = [];
     private readonly List<ISemanticPartCrossRootProvider> _crossRootProviders = [];
     private Control[] _owners;
+    private SemanticPartPreview? _preview;
     private SemanticPartDescriptor? _part;
     private SemanticPartRegistry? _registry;
     private Visual[] _additionalRoots;
@@ -43,7 +44,8 @@ internal sealed class SemanticPartHighlightSession : IDisposable
         IReadOnlyList<Control> owners,
         SemanticPartDescriptor part,
         SemanticPartRegistry registry,
-        IEnumerable<Visual>? additionalRoots = null)
+        IEnumerable<Visual>? additionalRoots = null,
+        SemanticPartPreview? preview = null)
     {
         ArgumentNullException.ThrowIfNull(owners);
         ArgumentNullException.ThrowIfNull(part);
@@ -53,7 +55,10 @@ internal sealed class SemanticPartHighlightSession : IDisposable
             throw new ArgumentException("At least one Semantic owner is required.", nameof(owners));
         }
 
-        var session = new SemanticPartHighlightSession(owners, part, registry, additionalRoots);
+        var session = new SemanticPartHighlightSession(owners, part, registry, additionalRoots)
+        {
+            _preview = preview
+        };
         session.SubscribeToOwnerPopups();
         session.Refresh();
         return session;
@@ -87,6 +92,7 @@ internal sealed class SemanticPartHighlightSession : IDisposable
         _crossRootProviders.Clear();
         _additionalRoots = [];
         _owners = [];
+        _preview = null;
         _part = null;
         _registry = null;
         TotalMatchCount = 0;
@@ -242,7 +248,7 @@ internal sealed class SemanticPartHighlightSession : IDisposable
                 continue;
             }
 
-            var adorner = SemanticPartAdorner.Create(target, index == 0);
+            var adorner = SemanticPartAdorner.Create(target, index == 0, _preview);
             layer.Children.Add(adorner);
             target.DetachedFromVisualTree += HandleTargetDetached;
             _adorners.Add(new AdornerEntry(target, layer, adorner));
@@ -276,6 +282,7 @@ internal sealed class SemanticPartHighlightSession : IDisposable
     {
         foreach (var entry in _adorners)
         {
+            entry.Adorner.Dispose();
             AdornerLayer.SetAdornedElement(entry.Adorner, null);
             if (entry.Layer.Children.Contains(entry.Adorner))
             {

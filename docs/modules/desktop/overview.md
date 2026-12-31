@@ -21,7 +21,7 @@ flowchart LR
     H --> P["SemanticPartsContentTemplate"]
 ```
 
-图中展示带产品配置的完整工作区路径。只使用展示控件时，可以只登记基础库。主题取值登记和应用配置的可用时机见[配置与路由](configuration-and-routing.md)。
+图中展示带产品配置的完整工作区路径。只使用展示控件时可省略产品配置，仍需为每种启用的设计语言安装[对应取值包](theming-and-localization.md)。主题取值登记和应用配置的可用时机见[配置与路由](configuration-and-routing.md)。
 
 ## 主要职责和入口
 
@@ -33,7 +33,7 @@ flowchart LR
 | Controls 中的图鉴预览 | `GalleryPreviewImage`、`GalleryTilePanel` | [原尺寸预览与排版](../../architecture/gallery-standard/pages.md#原尺寸预览与排版) |
 | Controls 中的语义预览 | `SemanticPartPreview`、`SemanticPartPreviewOwner` | [语义部件预览](semantic-parts.md) |
 | SourceCode 和查看器 | `IShowCaseCodeSnippetProvider`、`GalleryShowCaseCodeDrawerHost`、`GalleryCodeViewer` | [源码查询与展示](source-code.md) |
-| TokenRules、Localization、Models | 通用取值规则、`GalleryLocalizedText`、图标和色板模型 | [主题、本地化与展示模型](theming-and-localization.md) |
+| Themes、Localization、Models | 各设计语言取值包、`GalleryLocalizedText`、图标和色板模型 | [主题、本地化与展示模型](theming-and-localization.md) |
 
 ## 接入边界
 

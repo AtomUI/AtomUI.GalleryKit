@@ -41,7 +41,21 @@ SourceKey    = readonly
 
 ### 查看器生命周期
 
-抽屉先为各片段创建标签，只实例化当前选中的 `GalleryCodeViewer`。切换到尚未查看的标签时才创建对应编辑器。查看器使用只读编辑器和 TextMate 语法着色，按主题变体选择亮、暗语法主题。
+专注模式和抽屉共用源码面板的布局。在默认主题与常规密度下，面板由一个外框绘制 1 DIP 边线和 12 DIP 圆角，沿边框内沿裁剪整个页签控件，包含标题背景、编辑器、选区和滚动条。专注模式仅在有源码时与预览间隔 14 DIP。宿主启用源码功能即可，无需设置内部页签样式或添加复制按钮。
+
+面板先为各片段创建标签，只实例化当前选中的 `GalleryCodeViewer`。切换到尚未查看的标签时才创建对应编辑器。复制按钮始终读取当前页签的源码。查看器使用只读编辑器和 TextMate 语法着色，按主题变体选择亮、暗语法主题。
+
+默认主题下，查看器在编辑器左侧及上下各留 12 DIP。行号与虚线间隔 8 DIP，虚线与正文间隔 4 DIP。横向滚动条按行号和分隔线的实际占位宽度对齐正文，隐藏行号时与编辑器左沿对齐。
+
+局部主题可以按阅读区域分别配置。切换页签、切换主题和清除覆写均沿用已创建的查看器。
+
+| 阅读区域 | 配置入口 | 默认行为 |
+| --- | --- | --- |
+| 专注页 | `ShowCaseExplorer.FocusSourceMargin`、`FocusSourceMaxHeight` | 顶部取相邻两档外距的均值，紧凑密度下为 8 DIP。源码和索引的滚动上限分别配置，初始均为 480 DIP |
+| 内联与抽屉 | `GalleryShowCaseSource.FrameCornerRadius`、`HeaderEndPadding`、`CopyButtonMargin`、`DrawerPadding` | 外框各角取大圆角的 1.5 倍，页签首端与编辑器起点对齐。抽屉按起始内距和其余三边的线宽留白 |
+| 编辑器 | `GalleryCodeViewer.EditorPadding`、`CodeFontSize`、`LineNumbersMargin`、`SearchBorderThickness`、`SearchCornerRadius` | 代码字号取正文字号减 1，默认 13。搜索框保留共享弹层背景和边框色，滚动条避让随实际线宽变化 |
+
+这些名称指 [AtomUI 控件主题配置](theming-and-localization.md#独立配置与兼容性)中的键。源码面板保持内部实现，应用可通过 `GalleryShowCaseSourceTokens.Identity` 配置它。
 
 替换内容或关闭抽屉时，解除标签选择事件、释放已创建的查看器并清空未创建的片段引用。宿主脱离视觉树也应清理抽屉。正常关闭时只在原焦点元素仍挂载的情况下恢复焦点。
 

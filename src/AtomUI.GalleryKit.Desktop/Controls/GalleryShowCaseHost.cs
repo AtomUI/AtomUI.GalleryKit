@@ -1,4 +1,6 @@
 using AtomUI.GalleryKit.Desktop.Localization;
+using AtomUI.Data;
+using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -141,6 +143,7 @@ public class GalleryShowCaseHost : TemplatedControl
     private AtomUITabStrip? _tabStrip;
     private ContentPresenter? _toolsPresenter;
     private TextBlock? _countLabel;
+    private IDisposable? _countSpacingBinding;
     private ContentPresenter? _examplesContentHost;
     private ContentPresenter? _semanticPartsContentHost;
     private GalleryStickyTabsHost? _stickyHost;
@@ -392,7 +395,9 @@ public class GalleryShowCaseHost : TemplatedControl
             var label = new TextBlock();
             label.Bind(TextBlock.TextProperty, new DynamicResourceExtension(SemanticPartPreviewLangResourceKind.ExamplesTabLabel));
             _countLabel = new TextBlock { Text = count.ToString() };
-            var caption = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
+            var caption = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal };
+            _countSpacingBinding = TokenResourceBinder.CreateControlTokenBinding(this, caption, StackPanel.SpacingProperty,
+                SharedTokenKey.UniformlyMarginSM, converter: static value => value is double gap ? gap / 2 : value);
             caption.Children.Add(label);
             caption.Children.Add(_countLabel);
             _tabStrip.Items.Add(new AtomUITabStripItem { Content = caption });
@@ -444,6 +449,8 @@ public class GalleryShowCaseHost : TemplatedControl
             _toolsPresenter.Content = null;
             _toolsPresenter = null;
         }
+        _countSpacingBinding?.Dispose();
+        _countSpacingBinding = null;
         _countLabel = null;
         NavigationContent = null;
     }
@@ -546,9 +553,19 @@ public class GalleryShowCaseHost : TemplatedControl
         // minimum usable height and the page scrolls vertically instead. Without the clamp the lower bound is
         // 0, which leaves the content-sized layout untouched.
         SemanticPartsContentMinHeight = IsSemanticPartsContentHeightBounded
-            ? _semanticPartPreviews[0].PreviewStageMinHeight
-              + SemanticPartPaneMaxHeightConverter.InspectionPanelVerticalInsets
+            ? _semanticPartPreviews[0].MinimumInspectionHeight
             : 0;
+    }
+
+    private void HandleInspectionSizeChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (IsSemanticPartsContentHeightBounded && sender is SemanticPartPreview preview &&
+            (change.Property == SemanticPartPreview.InspectionMarginProperty ||
+             change.Property == SemanticPartPreview.PreviewStageMinHeightProperty ||
+             change.Property == SemanticPartPreview.BorderThicknessProperty))
+        {
+            SemanticPartsContentMinHeight = preview.MinimumInspectionHeight;
+        }
     }
 
     private Control? EnsureSemanticPartsContent()
@@ -585,6 +602,10 @@ public class GalleryShowCaseHost : TemplatedControl
 
         SemanticPartsContent = content;
         _semanticPartPreviews = previews;
+        if (previews.Length == 1)
+        {
+            previews[0].PropertyChanged += HandleInspectionSizeChanged;
+        }
         content.DataContext = DataContext;
         IsSemanticPartsContentMaterialized = true;
         return content;
@@ -610,6 +631,10 @@ public class GalleryShowCaseHost : TemplatedControl
             return;
         }
 
+        if (_semanticPartPreviews.Count == 1)
+        {
+            _semanticPartPreviews[0].PropertyChanged -= HandleInspectionSizeChanged;
+        }
         foreach (var preview in _semanticPartPreviews)
         {
             preview.DeactivatePreview();

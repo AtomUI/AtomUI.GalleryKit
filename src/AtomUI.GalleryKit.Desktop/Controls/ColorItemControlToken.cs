@@ -17,4 +17,7 @@ public sealed partial class ColorItemControlToken : AbstractControlDesignToken
     /// Opacity of the hexadecimal value shown on the color swatch, from 0 to 1.
     /// </summary>
     public partial double HexOpacity { get; set; }
+
+    /// <summary>Height of a single color sample in a palette.</summary>
+    public partial double SwatchHeight { get; set; }
 }

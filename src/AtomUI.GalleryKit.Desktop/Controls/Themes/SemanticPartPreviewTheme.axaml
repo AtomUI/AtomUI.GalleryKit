@@ -10,15 +10,16 @@
     <ControlTheme x:Key="{x:Type gallery:SemanticPartPreview}"
                   TargetType="{x:Type gallery:SemanticPartPreview}">
         <Setter Property="BorderThickness" Value="{gallery:SemanticPartPreviewTokenResource BorderThickness}" />
+        <Setter Property="WideInspectionMargin" Value="{gallery:SemanticPartPreviewTokenResource InspectionMargin}" />
+        <Setter Property="CompactInspectionMargin" Value="{gallery:SemanticPartPreviewTokenResource CompactInspectionMargin}" />
         <Setter Property="MaxHeight"
                 Value="{Binding RelativeSource={RelativeSource AncestorType=ContentPresenter}, Path=MaxHeight}" />
         <Setter Property="Template">
             <ControlTemplate TargetType="{x:Type gallery:SemanticPartPreview}">
                 <Grid>
-                    <!-- layout: Preserve the inspector workspace gutter and minimum stage geometry independently of the demonstrated control. -->
                     <Border Name="PART_InspectionPanel"
-                            MinHeight="360"
-                            Margin="24,20,24,32"
+                            MinHeight="{TemplateBinding PreviewStageMinHeight}"
+                            Margin="{TemplateBinding InspectionMargin}"
                             VerticalAlignment="Top"
                             Background="{gallery:SemanticPartPreviewTokenResource ColorBgContainer}"
                             BorderBrush="{gallery:SemanticPartPreviewTokenResource ColorBorderSecondary}"
@@ -29,10 +30,9 @@
                         <Grid RowDefinitions="*,Auto">
                             <gallery:SemanticPartPreviewLayoutPanel Name="PART_Layout"
                                                                     Grid.Row="0"
-                                                                    CompactBreakpoint="820"
+                                                                    IsCompact="{TemplateBinding IsCompact}"
                                                                     Spacing="0"
-                                                                    PreviewStageMinHeight="{TemplateBinding PreviewStageMinHeight}"
-                                                                    PaneMaxHeight="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=MaxHeight, Converter={x:Static gallery:SemanticPartPreview.PaneMaxHeightConverter}}">
+                                                                    PreviewStageMinHeight="{TemplateBinding PreviewStageMinHeight}">
                                 <!-- Share the scroll viewport and stacking order with the sample. Window-level overlays stay outside this surface. -->
                                 <VisualLayerManager atom:LayerLadder.IsSurfaceHost="True"
                                                     EnableAdornerLayer="True"
@@ -41,12 +41,11 @@
                                             Background="{gallery:SemanticPartPreviewTokenResource ColorBgLayout}"
                                             Padding="{gallery:SemanticPartPreviewTokenResource Padding}">
                                         <Grid RowDefinitions="Auto,*">
-                                            <!-- layout: Preserve the inspector workspace gutter and minimum stage geometry independently of the demonstrated control. -->
                                             <TextBlock Name="PART_Title"
-                                                       Margin="0,0,0,12"
+                                                       Margin="{gallery:SemanticPartPreviewTokenResource TitleMargin}"
                                                        Text="{TemplateBinding Title}"
                                                        FontSize="{gallery:SemanticPartPreviewTokenResource FontSizeLG}"
-                                                       FontWeight="SemiBold"
+                                                       FontWeight="{gallery:SemanticPartPreviewTokenResource FontWeightStrong}"
                                                        Foreground="{gallery:SemanticPartPreviewTokenResource ColorText}"
                                                        IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                             <ContentPresenter Name="PART_PreviewContentHost"
@@ -105,17 +104,11 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^:compact /template/ Border#PART_InspectionPanel">
-            <!-- layout: Responsive inspector pane geometry preserves the existing viewport and nested scrolling contract. -->
-            <Setter Property="Margin" Value="16,16,16,24" />
-        </Style>
         <Style Selector="^:compact /template/ TextBlock#PART_Title">
-            <!-- layout: Responsive inspector pane geometry preserves the existing viewport and nested scrolling contract. -->
-            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Margin" Value="{gallery:SemanticPartPreviewTokenResource CompactTitleMargin}" />
         </Style>
         <Style Selector="^:compact /template/ Border#PART_PreviewStage">
-            <!-- layout: Responsive inspector pane geometry preserves the existing viewport and nested scrolling contract. -->
-            <Setter Property="Padding" Value="20" />
+            <Setter Property="Padding" Value="{gallery:SemanticPartPreviewTokenResource PaddingMD}" />
         </Style>
         <Style Selector="^:compact /template/ Border#PART_PartsPane">
             <Setter Property="BorderThickness" Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PreviewTopBorder}}" />

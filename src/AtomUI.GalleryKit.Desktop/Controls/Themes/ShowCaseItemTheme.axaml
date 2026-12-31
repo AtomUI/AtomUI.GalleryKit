@@ -7,17 +7,22 @@
 
     <ControlTheme x:Key="{x:Type gallery:ShowCaseItem}"
                   TargetType="{x:Type gallery:ShowCaseItem}">
+        <Setter Property="Background" Value="{gallery:ShowCaseItemTokenResource ColorBgContainer}" />
+        <Setter Property="BorderBrush" Value="{gallery:ShowCaseItemTokenResource ColorBorder}" />
+        <Setter Property="BorderThickness" Value="{gallery:ShowCaseItemTokenResource BorderThickness}" />
+        <Setter Property="Padding" Value="{gallery:ShowCaseItemTokenResource CardPadding}" />
+        <Setter Property="CornerRadius" Value="{gallery:ShowCaseItemTokenResource CardCornerRadius}" />
         <Setter Property="DeferredPlaceholderHeight"
                 Value="{gallery:ShowCaseItemTokenResource DeferredPlaceholderHeight}" />
         <Setter Property="Template">
             <ControlTemplate TargetType="{x:Type gallery:ShowCaseItem}">
                 <Border x:Name="PART_RootBorder"
-                        Background="{gallery:ShowCaseItemTokenResource ColorBgContainer}"
-                        BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"
-                        BorderThickness="{gallery:ShowCaseItemTokenResource BorderThickness}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
                         BoxShadow="{gallery:ShowCaseItemTokenResource CardShadow}"
-                        Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
-                        CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
+                        Padding="{TemplateBinding Padding}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
                     <Grid RowDefinitions="Auto,Auto,Auto">
                         <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource PreviewMargin}"
                               Height="{TemplateBinding ReservedPreviewHeight}"
@@ -44,13 +49,12 @@
                                             Grid.Column="0"
                                             FontWeight="{gallery:ShowCaseItemTokenResource TitleFontWeight}"
                                             Title="{TemplateBinding Title}" />
-                            <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                             <atom:IconButton Name="PART_ZoomButton"
                                              Grid.Column="1"
-                                             Width="28"
-                                             Height="28"
-                                             IconWidth="16"
-                                             IconHeight="16"
+                                             Width="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                             Height="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                             IconWidth="{gallery:ShowCaseItemTokenResource ToolIconSize}"
+                                             IconHeight="{gallery:ShowCaseItemTokenResource ToolIconSize}"
                                              VerticalAlignment="Center"
                                              IsVisible="{TemplateBinding IsZoomActionVisible}"
                                              AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
@@ -59,13 +63,12 @@
                                     <antdicons:ExpandOutlined />
                                 </atom:IconButton.Icon>
                             </atom:IconButton>
-                            <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                             <atom:IconButton Name="PART_ShowSourceButton"
                                              Grid.Column="2"
-                                             Width="28"
-                                             Height="28"
-                                             IconWidth="16"
-                                             IconHeight="16"
+                                             Width="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                             Height="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                             IconWidth="{gallery:ShowCaseItemTokenResource ToolIconSize}"
+                                             IconHeight="{gallery:ShowCaseItemTokenResource ToolIconSize}"
                                              VerticalAlignment="Center"
                                              IsVisible="{TemplateBinding IsCodeActionVisible}"
                                              AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
@@ -91,12 +94,12 @@
                                       RibbonColor="{TemplateBinding BadgeColor}"
                                       IsBadgeVisible="True">
                         <Border x:Name="PART_RootBorder"
-                                Background="{gallery:ShowCaseItemTokenResource ColorBgContainer}"
-                                BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"
-                                BorderThickness="{gallery:ShowCaseItemTokenResource BorderThickness}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
                                 BoxShadow="{gallery:ShowCaseItemTokenResource CardShadow}"
-                                Padding="{gallery:ShowCaseItemTokenResource CardPadding}"
-                                CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}">
+                                Padding="{TemplateBinding Padding}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
                             <Grid RowDefinitions="Auto,Auto,Auto">
                                 <Grid Name="PART_Preview" Margin="{gallery:ShowCaseItemTokenResource BadgePreviewMargin}"
                                       Height="{Binding ReservedPreviewHeight, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
@@ -124,34 +127,30 @@
                                                     Grid.Column="0"
                                                     FontWeight="{gallery:ShowCaseItemTokenResource TitleFontWeight}"
                                                     Title="{Binding Title, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}" />
-                                    <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                     <atom:IconButton Name="PART_ZoomButton"
                                                      Grid.Column="1"
-                                                     Width="28"
-                                                     Height="28"
-                                                     IconWidth="16"
-                                                     IconHeight="16"
+                                                     Width="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                                     Height="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                                     IconWidth="{gallery:ShowCaseItemTokenResource ToolIconSize}"
+                                                     IconHeight="{gallery:ShowCaseItemTokenResource ToolIconSize}"
                                                      VerticalAlignment="Center"
                                                      IsVisible="{Binding IsZoomActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
                                                      AutomationProperties.Name="{gallery:GalleryReadingLangResource Zoom}"
                                              atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Zoom}">
-                                        <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                         <atom:IconButton.Icon>
                                             <antdicons:ExpandOutlined />
                                         </atom:IconButton.Icon>
                                     </atom:IconButton>
-                                    <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                     <atom:IconButton Name="PART_ShowSourceButton"
                                                      Grid.Column="2"
-                                                     Width="28"
-                                                     Height="28"
-                                                     IconWidth="16"
-                                                     IconHeight="16"
+                                                     Width="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                                     Height="{gallery:ShowCaseItemTokenResource ToolButtonSize}"
+                                                     IconWidth="{gallery:ShowCaseItemTokenResource ToolIconSize}"
+                                                     IconHeight="{gallery:ShowCaseItemTokenResource ToolIconSize}"
                                                      VerticalAlignment="Center"
                                                      IsVisible="{Binding IsCodeActionVisible, RelativeSource={RelativeSource AncestorType=gallery:ShowCaseItem}}"
                                                      AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
                                              atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Source}">
-                                        <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                         <atom:IconButton.Icon>
                                             <antdicons:CodeOutlined />
                                         </atom:IconButton.Icon>

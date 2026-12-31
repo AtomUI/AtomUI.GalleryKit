@@ -33,6 +33,9 @@
 | --- | --- |
 | [`AtomUI.GalleryKit.Desktop`](docs/modules/desktop/overview.md) | Gallery shell, showcase controls, and source viewer |
 | [`AtomUI.GalleryKit.Desktop.Generator`](docs/modules/desktop-generator/overview.md) | Roslyn source generator for example snippets |
+| [`AtomUI.GalleryKit.Desktop.Themes.<Language>`](docs/modules/desktop/theming-and-localization.md) | Token values for AntDesign, PrimeNG or Shadcn |
+
+Reference Desktop and a matching value package for every enabled design language. Keep `UseGalleryKit()` and rebuild the host. [Upgrade from 6.4.1](docs/releases/6.4.2-api-changes.md)
 
 ## License
 

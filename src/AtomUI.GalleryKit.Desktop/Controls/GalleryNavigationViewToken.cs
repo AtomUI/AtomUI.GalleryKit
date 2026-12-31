@@ -156,4 +156,16 @@ public sealed partial class GalleryNavigationViewToken : AbstractControlDesignTo
 
     /// <summary>Resource radius for the gallery workspace.</summary>
     public partial CornerRadius ResourceRadius { get; set; }
+
+    /// <summary>Trailing space reserved for a two-line navigation label.</summary>
+    public partial Thickness WrappedLabelMargin { get; set; }
+
+    /// <summary>Line height of a two-line navigation label.</summary>
+    public partial double WrappedLabelLineHeight { get; set; }
+
+    /// <summary>Icon column in an expanded top-level row.</summary>
+    public partial double TreeIconWidth { get; set; }
+
+    /// <summary>Icon column in an expanded nested row.</summary>
+    public partial double TreeNestedIconWidth { get; set; }
 }

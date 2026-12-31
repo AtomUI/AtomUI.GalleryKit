@@ -19,9 +19,8 @@
                                 FlowDirection="LeftToRight"
                                 HorizontalAlignment="Center"
                                 Icon="{TemplateBinding Icon}"/>
-                            <!-- layout: Keep the icon preview and its name separated by the reference tile gutter. -->
                             <atom:TextBlock
-                                Margin="0,20, 0, 0"
+                                Margin="{gallery:IconInfoItemTokenResource NameMargin}"
                                 Padding="{gallery:IconInfoItemTokenResource PaddingXS}"
                                 FontSize="{gallery:IconInfoItemTokenResource IconNameFontSize}"
                                 HorizontalAlignment="Center"
@@ -38,12 +37,9 @@
                 </Panel>
             </ControlTemplate>
         </Setter>
-        <!-- layout: Fixed icon-browser reference tile geometry. -->
-        <Setter Property="Height" Value="150" />
-        <!-- layout: Fixed icon-browser reference tile geometry. -->
-        <Setter Property="Width" Value="150" />
-        <!-- layout: Fixed gap between icon reference tiles. -->
-        <Setter Property="Margin" Value="10" />
+        <Setter Property="Height" Value="{gallery:IconInfoItemTokenResource TileSize}" />
+        <Setter Property="Width" Value="{gallery:IconInfoItemTokenResource TileSize}" />
+        <Setter Property="Margin" Value="{gallery:IconInfoItemTokenResource TileMargin}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="{gallery:IconInfoItemTokenResource BorderRadius}" />
@@ -53,10 +49,8 @@
         <Setter Property="IsMotionEnabled" Value="{gallery:IconInfoItemTokenResource EnableMotion}" />
 
         <Style Selector="^ /template/ atom|IconPresenter">
-            <!-- layout: Uniform reference icon preview size, independent of the surrounding application control size. -->
-            <Setter Property="Height" Value="48" />
-            <!-- layout: Uniform reference icon preview size, independent of the surrounding application control size. -->
-            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="{gallery:IconInfoItemTokenResource PreviewSize}" />
+            <Setter Property="Width" Value="{gallery:IconInfoItemTokenResource PreviewSize}" />
         </Style>
 
         <Style Selector="^:pointerover:not(:disabled)">

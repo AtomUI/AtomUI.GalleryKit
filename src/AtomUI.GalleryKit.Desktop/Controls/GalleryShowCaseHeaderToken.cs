@@ -86,4 +86,6 @@ public sealed partial class GalleryShowCaseHeaderToken : AbstractControlDesignTo
     /// </summary>
     public partial FontFamily? MetadataValueFontFamily { get; set; }
 
+    /// <summary>Emphasis of values in the expanded metadata panel.</summary>
+    public partial FontWeight ValueFontWeight { get; set; }
 }

@@ -29,4 +29,10 @@ public sealed partial class ShowCaseZoomOverlayToken : AbstractControlDesignToke
     /// Outer margin of the description block of the zoom overlay card.
     /// </summary>
     public partial Thickness DescriptionMargin { get; set; }
+
+    /// <summary>Edge length of the square action buttons.</summary>
+    public partial double ToolButtonSize { get; set; }
+
+    /// <summary>Size of the glyph inside an action button.</summary>
+    public partial double ToolIconSize { get; set; }
 }

@@ -23,7 +23,9 @@ public enum GalleryNavigationMode
 
 internal sealed class GalleryAdaptiveWorkspace : Panel
 {
-    private readonly AdaptivePane _icons = new() { GrowthRange = new PaneGrowthRange(608, 672) };
+    private const double RailStart = 608;
+    internal const double RailWidth = 64;
+    private readonly AdaptivePane _icons = new() { GrowthRange = new PaneGrowthRange(RailStart, RailStart + RailWidth) };
     private readonly AdaptivePane _labels = new() { GrowthRange = new PaneGrowthRange(811, 943) };
     private readonly AdaptivePane _page = new();
     private readonly AdaptiveLayout _allocation = new();

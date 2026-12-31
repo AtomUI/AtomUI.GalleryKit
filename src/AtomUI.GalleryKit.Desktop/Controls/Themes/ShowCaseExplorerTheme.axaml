@@ -7,9 +7,16 @@
                   TargetType="{x:Type gallery:ShowCaseExplorer}">
         <ControlTheme.Resources>
             <DataTemplate x:Key="IndexLabel" x:DataType="gallery:ShowCaseIndexEntry">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                    <atom:TextBlock Text="{CompiledBinding Number, StringFormat={}{0:00}}"
-                                    Foreground="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{gallery:ShowCaseExplorerTokenResource UniformlyMarginXS}">
+                    <Grid.Styles>
+                        <Style Selector="atom|TextBlock#Number">
+                            <Setter Property="Foreground" Value="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
+                        </Style>
+                        <Style Selector="atom|TextBlock#Number[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+                            <Setter Property="Foreground" Value="{gallery:ShowCaseExplorerTokenResource ColorTextSecondary}" />
+                        </Style>
+                    </Grid.Styles>
+                    <atom:TextBlock Name="Number" Text="{CompiledBinding Number, StringFormat={}{0:00}}" />
                     <atom:TextBlock Grid.Column="1" Text="{CompiledBinding Item.Title}" TextWrapping="Wrap" />
                 </Grid>
             </DataTemplate>
@@ -32,7 +39,10 @@
                                             IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNull}}"
                                             Text="{gallery:GalleryReadingLangResource Empty}" />
                             <StackPanel Grid.Row="2" IsVisible="{TemplateBinding IsFocusMode}">
-                                <ContentPresenter Content="{TemplateBinding FocusSource}" MaxHeight="480" />
+                                <ContentPresenter Content="{TemplateBinding FocusSource}"
+                                                  MaxHeight="{gallery:ShowCaseExplorerTokenResource FocusSourceMaxHeight}"
+                                                  Margin="{gallery:ShowCaseExplorerTokenResource FocusSourceMargin}"
+                                                  IsVisible="{TemplateBinding FocusSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <ContentPresenter Content="{TemplateBinding FocusFooter}"
                                                   IsVisible="{TemplateBinding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
@@ -42,10 +52,10 @@
                                        IsVisible="{TemplateBinding IsIndexVisible}"
                                        FocusFallback="{Binding #PART_IndexPicker}"
                                        GrowthRange="{TemplateBinding IndexRange}">
-                        <Border Padding="{gallery:ShowCasePanelTokenResource IndexPadding}">
+                        <Border Name="IndexFrame" Padding="{gallery:ShowCasePanelTokenResource IndexPadding}">
                             <atom:ListBox Name="PART_IndexList"
                                           VerticalAlignment="Top"
-                                          MaxHeight="480"
+                                          MaxHeight="{gallery:ShowCaseExplorerTokenResource IndexMaxHeight}"
                                           AutomationProperties.Name="{gallery:GalleryReadingLangResource Index}"
                                           ItemsSource="{TemplateBinding Entries}"
                                           ItemTemplate="{StaticResource IndexLabel}"
@@ -59,6 +69,12 @@
                                     <Style Selector="atom|ListBoxItem:selected">
                                         <Setter Property="BorderBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimary}" />
                                     </Style>
+                                    <Style Selector="atom|ListBoxItem[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+                                        <Setter Property="BorderThickness" Value="{gallery:ShowCaseExplorerTokenResource IndexIndicatorThickness}" />
+                                    </Style>
+                                    <Style Selector="atom|ListBoxItem:selected[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+                                        <Setter Property="BorderBrush" Value="{gallery:ShowCaseExplorerTokenResource ColorPrimary}" />
+                                    </Style>
                                 </atom:ListBox.Styles>
                             </atom:ListBox>
                         </Border>
@@ -66,5 +82,12 @@
                 </atom:AdaptiveLayout>
             </ControlTemplate>
         </Setter>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#IndexFrame">
+            <Setter Property="Padding" Value="{gallery:ShowCaseExplorerTokenResource IndexPadding}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|ComboBox#PART_IndexPicker">
+            <Setter Property="Margin" Value="{gallery:ShowCaseExplorerTokenResource IndexPickerMargin}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

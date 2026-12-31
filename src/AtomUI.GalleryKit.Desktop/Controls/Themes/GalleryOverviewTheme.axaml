@@ -14,19 +14,19 @@
             <ControlTemplate TargetType="gallery:GalleryShortcut">
                 <Grid>
                     <Border Name="Separator" IsVisible="False" Height="{gallery:GalleryNavigationViewTokenResource LineWidth}" VerticalAlignment="Top" Margin="{gallery:GalleryNavigationViewTokenResource DividerMargin}" />
-                    <Border Background="{TemplateBinding Background}" CornerRadius="{gallery:GalleryNavigationViewTokenResource InputRadius}" Padding="{TemplateBinding Padding}">
-                        <Grid Name="Body" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                    <Border Name="ShortcutSurface" Background="{TemplateBinding Background}" CornerRadius="{gallery:GalleryNavigationViewTokenResource InputRadius}" Padding="{TemplateBinding Padding}">
+                        <Grid Name="Body" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{gallery:GalleryShortcutTokenResource UniformlyMarginSM}" VerticalAlignment="Center">
                             <ContentPresenter Content="{TemplateBinding Icon}" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Spacing="{gallery:GalleryNavigationViewTokenResource FooterSpacing}" VerticalAlignment="Center">
+                            <StackPanel Name="Caption" Grid.Column="1" Spacing="{gallery:GalleryNavigationViewTokenResource FooterSpacing}" VerticalAlignment="Center">
                                 <ContentPresenter Content="{TemplateBinding Content}" RecognizesAccessKey="True"
-                                                  FontSize="{TemplateBinding FontSize}" FontWeight="SemiBold"
+                                                  FontSize="{TemplateBinding FontSize}" FontWeight="{gallery:GalleryShortcutTokenResource FontWeightStrong}"
                                                   Foreground="{TemplateBinding Foreground}" />
-                                <TextBlock Text="{TemplateBinding Description}" TextWrapping="Wrap" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="17"
+                                <TextBlock Name="DescriptionText" Text="{TemplateBinding Description}" TextWrapping="Wrap" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="{gallery:GalleryShortcutTokenResource DescriptionLineHeight}"
                                            IsVisible="{TemplateBinding IsDescriptionVisible}"
                                            Foreground="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
                             </StackPanel>
                             <Grid Name="Arrow" Grid.Column="2">
-                                <antdicons:RightOutlined StrokeBrush="{TemplateBinding Foreground}"
+                                <antdicons:RightOutlined Name="Disclosure" StrokeBrush="{TemplateBinding Foreground}"
                                                          Width="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" Height="{gallery:GalleryNavigationViewTokenResource DisclosureSize}" VerticalAlignment="Center" />
                             </Grid>
                         </Grid>
@@ -45,14 +45,14 @@
             <Setter Property="FontSize" Value="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" />
         </Style>
         <Style Selector="^.compact /template/ Grid#Body">
-            <Setter Property="ColumnSpacing" Value="9" />
+            <Setter Property="ColumnSpacing" Value="{gallery:GalleryShortcutTokenResource CompactColumnSpacing}" />
         </Style>
         <Style Selector="^.compact /template/ Border#Separator">
             <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource CompactDividerMargin}" />
         </Style>
         <Style Selector="^.inline /template/ Grid#Body">
             <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="ColumnSpacing" Value="7" />
+            <Setter Property="ColumnSpacing" Value="{gallery:GalleryShortcutTokenResource InlineColumnSpacing}" />
         </Style>
         <Style Selector="^.inline /template/ Grid#Arrow">
             <Setter Property="IsVisible" Value="False" />
@@ -66,17 +66,21 @@
         </Style>
         <Style Selector="^[IsMotionEnabled=True]">
             <Setter Property="Transitions">
-                <Transitions>
-                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                    <atom:SolidColorBrushTransition Property="Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                        <atom:SolidColorBrushTransition Property="Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^[IsMotionEnabled=True] /template/ Border#Separator">
             <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^:pointerover /template/ Border#Separator, ^.after-hover /template/ Border#Separator">
@@ -86,15 +90,57 @@
             <Setter Property="Background" Value="{gallery:GalleryNavigationViewTokenResource ColorFillQuaternary}" />
             <Setter Property="Foreground" Value="{gallery:GalleryNavigationViewTokenResource ColorPrimary}" />
         </Style>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="IsMotionEnabled" Value="{gallery:GalleryShortcutTokenResource EnableMotion}" />
+            <Setter Property="Padding" Value="{gallery:GalleryShortcutTokenResource ShortcutPadding}" />
+            <Setter Property="FontSize" Value="{gallery:GalleryShortcutTokenResource FontSize}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#ShortcutSurface">
+            <Setter Property="CornerRadius" Value="{gallery:GalleryShortcutTokenResource BorderRadiusLG}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ StackPanel#Caption">
+            <Setter Property="Spacing" Value="{gallery:GalleryShortcutTokenResource DescriptionSpacing}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ TextBlock#DescriptionText">
+            <Setter Property="FontSize" Value="{gallery:GalleryShortcutTokenResource FontSizeSM}" />
+            <Setter Property="Foreground" Value="{gallery:GalleryShortcutTokenResource ColorTextSecondary}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ antdicons|RightOutlined#Disclosure">
+            <Setter Property="Width" Value="{gallery:GalleryShortcutTokenResource DisclosureSize}" />
+            <Setter Property="Height" Value="{gallery:GalleryShortcutTokenResource DisclosureSize}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#Separator">
+            <Setter Property="Background" Value="{gallery:GalleryShortcutTokenResource ColorBorderSecondary}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]:not(.inline) /template/ Border#Separator">
+            <Setter Property="Height" Value="{gallery:GalleryShortcutTokenResource LineWidth}" />
+            <Setter Property="Margin" Value="{gallery:GalleryShortcutTokenResource DividerMargin}" />
+        </Style>
+        <Style Selector="^.compact[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="Padding" Value="{gallery:GalleryShortcutTokenResource CompactShortcutPadding}" />
+            <Setter Property="FontSize" Value="{gallery:GalleryShortcutTokenResource LabelFontSize}" />
+        </Style>
+        <Style Selector="^.compact[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]:not(.inline) /template/ Border#Separator">
+            <Setter Property="Margin" Value="{gallery:GalleryShortcutTokenResource CompactDividerMargin}" />
+        </Style>
+        <Style Selector="^.inline[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#Separator">
+            <Setter Property="Width" Value="{gallery:GalleryShortcutTokenResource LineWidth}" />
+            <Setter Property="Height" Value="{gallery:GalleryShortcutTokenResource InlineDividerLength}" />
+        </Style>
+        <Style Selector="^:pointerover[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="Background" Value="{gallery:GalleryShortcutTokenResource ColorFillQuaternary}" />
+            <Setter Property="Foreground" Value="{gallery:GalleryShortcutTokenResource ColorPrimary}" />
+        </Style>
     </ControlTheme>
     <ControlTheme x:Key="{x:Type gallery:GalleryInstallCommand}" TargetType="gallery:GalleryInstallCommand">
         <Setter Property="Background" Value="{gallery:ShowCaseItemTokenResource ColorFillQuaternary}" />
         <Setter Property="Template">
             <ControlTemplate TargetType="gallery:GalleryInstallCommand">
-                <Border Background="{TemplateBinding Background}" Padding="{gallery:GalleryNavigationViewTokenResource CommandPadding}" MinHeight="{gallery:GalleryNavigationViewTokenResource CommandHeight}">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Border Name="CommandSurface" Background="{TemplateBinding Background}" Padding="{gallery:GalleryNavigationViewTokenResource CommandPadding}" MinHeight="{gallery:GalleryNavigationViewTokenResource CommandHeight}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{gallery:GalleryInstallCommandTokenResource UniformlyMarginSM}">
                         <SelectableTextBlock Name="PART_Command" Text="{TemplateBinding Text}" TextWrapping="Wrap"
-                                             VerticalAlignment="Center" FlowDirection="LeftToRight" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="21"
+                                             VerticalAlignment="Center" FlowDirection="LeftToRight" FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="{gallery:GalleryInstallCommandTokenResource CommandLineHeight}"
                                              FontFamily="Menlo, Consolas, monospace" />
                         <gallery:GalleryCopyButton Grid.Column="1" Text="{TemplateBinding Text}" CopyLabel="{TemplateBinding CopyLabel}"
                                                    VerticalAlignment="Center" />
@@ -102,5 +148,16 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="Background" Value="{gallery:GalleryInstallCommandTokenResource ColorFillQuaternary}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#CommandSurface">
+            <Setter Property="Padding" Value="{gallery:GalleryInstallCommandTokenResource CommandPadding}" />
+            <Setter Property="MinHeight" Value="{gallery:GalleryInstallCommandTokenResource CommandHeight}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ SelectableTextBlock#PART_Command">
+            <Setter Property="FontSize" Value="{gallery:GalleryInstallCommandTokenResource FontSizeSM}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

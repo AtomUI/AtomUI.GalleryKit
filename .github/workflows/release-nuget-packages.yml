@@ -24,6 +24,12 @@ on:
 permissions:
   contents: read
 
+# The publishing job does not check out the repository or execute downloaded package code.
+env:
+  GALLERYKIT_PACKAGE_IDS: >-
+    AtomUI.GalleryKit.Desktop AtomUI.GalleryKit.Desktop.Generator
+    AtomUI.GalleryKit.Desktop.Themes.AntDesign AtomUI.GalleryKit.Desktop.Themes.PrimeNG AtomUI.GalleryKit.Desktop.Themes.Shadcn
+
 defaults:
   run:
     shell: pwsh
@@ -69,7 +75,7 @@ jobs:
         run: |
           [xml]$settings = Get-Content -LiteralPath build/Versions.props -Raw
           $version = ([string]$settings.Project.PropertyGroup.GalleryKitVersion).Trim()
-          foreach ($id in 'atomui.gallerykit.desktop', 'atomui.gallerykit.desktop.generator') {
+          foreach ($id in $env:GALLERYKIT_PACKAGE_IDS.ToLowerInvariant().Split(' ')) {
             $uri = "https://api.nuget.org/v3-flatcontainer/$id/$($version.ToLowerInvariant())/$id.nuspec"
             $status = [int](Invoke-WebRequest -Uri $uri -Method Head -SkipHttpErrorCheck -TimeoutSec 30).StatusCode
             if ($status -eq 200) { throw "$id $version is already on nuget.org. Update GalleryKitVersion." }
@@ -94,7 +100,7 @@ jobs:
             10.0.x
             ${{ env.PACK_SDK }}
 
-      - name: Build, inspect and consume the same package pair
+      - name: Build, inspect and consume the same package set
         run: |
           $sdk = dotnet --version
           if ($LASTEXITCODE -ne 0 -or $sdk -ne $env:PACK_SDK) {
@@ -135,7 +141,7 @@ jobs:
           }
           $output = Join-Path $PWD ".artifacts/Nuget/$env:BUILD_TYPE/$version"
           $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'gallerykit-release')
-          $ids = @('AtomUI.GalleryKit.Desktop', 'AtomUI.GalleryKit.Desktop.Generator')
+          $ids = $env:GALLERYKIT_PACKAGE_IDS.Split(' ')
           $names = @($ids | ForEach-Object { "$_.$version.nupkg" })
           $actual = @(Get-ChildItem -LiteralPath $output -File -Filter '*.nupkg' | ForEach-Object Name)
           if (Compare-Object $names $actual -CaseSensitive) { throw 'Unexpected package set.' }
@@ -228,13 +234,13 @@ jobs:
               $manifest.buildAttempt -lt 1 -or $manifest.buildAttempt -gt [int]$env:GITHUB_RUN_ATTEMPT) {
             throw 'The manifest does not describe this Release run and source commit.'
           }
-          $ids = @('AtomUI.GalleryKit.Desktop', 'AtomUI.GalleryKit.Desktop.Generator')
+          $ids = $env:GALLERYKIT_PACKAGE_IDS.Split(' ')
           $names = @($ids | ForEach-Object { "$_.$($manifest.version).nupkg" })
           $breaks = "$($manifest.version)-api-breaks.json"
           $actual = @(Get-ChildItem -LiteralPath $dir -Force | ForEach-Object Name)
           if ((Compare-Object ($names + $breaks + 'release-manifest.json') $actual -CaseSensitive) -or
               (Compare-Object $ids @($manifest.packages.id) -CaseSensitive)) {
-            throw 'The artifact must contain exactly the GalleryKit runtime, generator, API breaks and manifest.'
+            throw 'The artifact must contain exactly the GalleryKit runtime, value packages, generator, API breaks and manifest.'
           }
           if ($manifest.apiBreaks.fileName -cne $breaks -or
               (Get-FileHash -LiteralPath (Join-Path $dir $breaks) -Algorithm SHA256).Hash -cne $manifest.apiBreaks.sha256) {
@@ -300,7 +306,8 @@ jobs:
             finally { Remove-Item -LiteralPath $remote.FullName }
           }
           if (!$confirm) {
-            $pending | Set-Content (Join-Path $env:RUNNER_TEMP 'gallerykit-pending.txt') -Encoding utf8
+            # Also truncate the file when a retry finds every package already published.
+            [IO.File]::WriteAllLines((Join-Path $env:RUNNER_TEMP 'gallerykit-pending.txt'), [string[]]$pending)
             "pending=$(($pending.Count -gt 0).ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           }
 
@@ -332,7 +339,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Failed to publish $name." }
           }
 
-      - name: Confirm both packages and their contents
+      - name: Confirm all packages and their contents
         timeout-minutes: 20
         env:
           CHECK_MODE: confirm

@@ -1,6 +1,8 @@
 using AtomUI.Controls.Primitives;
 using AtomUI.Desktop.Controls;
 using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
+using AtomUI.Data;
 using AtomUI.GalleryKit.Desktop.SourceCode;
 using Avalonia;
 using Avalonia.Controls;
@@ -28,9 +30,10 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
     private readonly GalleryKitConfiguration _configuration;
     private readonly ContentPresenter _contentPresenter;
     private readonly Drawer _drawer;
-    private GalleryShowCaseCodeDrawerContent? _drawerContent;
+    private GalleryShowCaseSource? _drawerContent;
     private readonly Grid _layout;
     private InputElement? _previousFocus;
+    private IDisposable? _drawerPaddingBinding;
 
     /// <summary>
     /// Creates the host. The drawer it owns opens on the right side of the page content.
@@ -47,7 +50,6 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
         {
             Placement = AtomUI.Desktop.Controls.DrawerPlacement.Right,
             DialogSize = new Dimension(736),
-            ContentPadding = new Thickness(8, 1, 1, 1),
             IsCloseButtonVisible = true,
             IsMaskDismissEnabled = true,
             Title = "Source Code"
@@ -141,11 +143,11 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
         if (_configuration.SourceCodeDisplay.SnippetProvider.TryGetSnippetGroup(e.Key, out var group))
         {
             title = string.IsNullOrWhiteSpace(title) ? group.Title : title;
-            SetDrawerContent(new GalleryShowCaseCodeDrawerContent(group, e.Key));
+            SetDrawerContent(new GalleryShowCaseSource(group, e.Key));
         }
         else
         {
-            SetDrawerContent(new GalleryShowCaseCodeDrawerContent(null, e.Key));
+            SetDrawerContent(new GalleryShowCaseSource(null, e.Key));
         }
 
         _drawer.Title = string.IsNullOrWhiteSpace(title) ? "Source Code" : title!;
@@ -182,15 +184,19 @@ public sealed class GalleryShowCaseCodeDrawerHost : UserControl
         }
     }
 
-    private void SetDrawerContent(GalleryShowCaseCodeDrawerContent content)
+    private void SetDrawerContent(GalleryShowCaseSource content)
     {
         ClearDrawerContent();
         _drawerContent = content;
         _drawer.Content = content;
+        _drawerPaddingBinding = TokenResourceBinder.CreateControlTokenBinding(content, _drawer,
+            Drawer.ContentPaddingProperty, GalleryShowCaseSourceTokenKey.DrawerPadding);
     }
 
     private void ClearDrawerContent()
     {
+        _drawerPaddingBinding?.Dispose();
+        _drawerPaddingBinding = null;
         _drawerContent?.Dispose();
         _drawerContent = null;
         _drawer.Content = null;

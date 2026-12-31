@@ -1,4 +1,7 @@
 using AtomUI.GalleryKit.Desktop.Shell;
+using AtomUI.Controls;
+using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -10,6 +13,74 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Shell;
 
 public class GalleryAdaptiveWorkspaceTests
 {
+    [AvaloniaFact]
+    public void Content_Host_Resolves_The_New_Scope_On_Reattachment_At_The_Same_Width()
+    {
+        using var host = new GalleryContentMediaBreakHost { Width = 800 };
+        var small = new ThemeConfigBuilder().WithToken("ScreenMDMin", "850").Build();
+        var first = new ThemeConfigProvider { Child = host };
+        var second = new ThemeConfigProvider { Config = small };
+        var window = new Window { Width = 960, Height = 480, Content = new Grid { Children = { first, second } } };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            host.MediaBreakPoint.ShouldBe(MediaBreakPoint.Medium);
+            var observed = new List<MediaBreakPoint>();
+            host.MediaBreakPointChanged += (_, _) => observed.Add(host.MediaBreakPoint);
+            first.Child = null;
+            second.Child = host;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            host.MediaBreakPoint.ShouldBe(MediaBreakPoint.Small);
+            first.Config = small;
+            first.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            observed.ShouldBe(new[] { MediaBreakPoint.Small });
+            second.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            host.MediaBreakPoint.ShouldBe(MediaBreakPoint.Medium);
+            observed.ShouldBe(new[] { MediaBreakPoint.Small, MediaBreakPoint.Medium });
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Breakpoints_Track_The_Host_Scope_And_Stop_After_Disposal()
+    {
+        var host = new Border();
+        var scope = new ThemeConfigProvider { Child = host };
+        var window = new Window { Content = scope };
+        try
+        {
+            window.Show();
+            var changes = 0;
+            var config = new ThemeConfigBuilder().WithToken("ScreenMDMin", "850").Build();
+            using (var resolver = new GalleryMediaBreakPointResolver(host, () => changes++))
+            {
+                resolver.Resolve(800).ShouldBe(MediaBreakPoint.Medium);
+                scope.Config = config;
+                Dispatcher.UIThread.RunJobs();
+                resolver.Resolve(800).ShouldBe(MediaBreakPoint.Small);
+                scope.Config = null;
+                Dispatcher.UIThread.RunJobs();
+                resolver.Resolve(800).ShouldBe(MediaBreakPoint.Medium);
+            }
+            changes.ShouldBeGreaterThan(0);
+            var afterDispose = changes;
+            scope.Config = config;
+            Dispatcher.UIThread.RunJobs();
+            changes.ShouldBe(afterDispose);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Shared_Edge_Follows_Both_Growth_Ranges_Without_Stealing_Content_Width()
     {

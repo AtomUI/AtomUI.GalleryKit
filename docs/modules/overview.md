@@ -1,10 +1,11 @@
 # GalleryKit 模块
 
-按平台和运行阶段划分四个模块。运行库提供应用可调用的类型，生成器在产品编译时把示例源码转成可查的目录。项目名称与交付形态分开管理，生成器有独立工程不代表一定有独立的公开 NuGet 包。
+按平台和运行阶段划分模块。运行库提供应用可调用的类型，生成器在产品编译时把示例源码转成可查的目录。项目名称与交付形态分开管理，生成器有独立工程不代表一定有独立的公开 NuGet 包。
 
 | 模块 | 主要职责 | 设计依据与状态 |
 | --- | --- | --- |
 | [AtomUI.GalleryKit.Desktop](desktop/overview.md) | 桌面与 Browser 共用的配置、导航、Shell、卡片、源码抽屉、部件预览 | [运行库工程](../../src/AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj) |
+| [AtomUI.GalleryKit.Desktop.Themes](desktop/theming-and-localization.md) | 按设计语言编译控件 Token 取值规则 | AntDesign、PrimeNG、Shadcn 三个包 |
 | [AtomUI.GalleryKit.Desktop.Generator](desktop-generator/overview.md) | 从 AXAML 卡片和相关 C# 成员生成片段 | [生成器工程](../../src/AtomUI.GalleryKit.Desktop.Generator/AtomUI.GalleryKit.Desktop.Generator.csproj) |
 | [AtomUI.GalleryKit.Mobile](mobile/overview.md) | 移动目录、触控导航、全屏示例、详情与可选工具 | 预实现设计 |
 | [AtomUI.GalleryKit.Mobile.Generator](mobile-generator/overview.md) | 从场景工厂定位入口，生成场景和完整文件两种视图 | 预实现设计 |

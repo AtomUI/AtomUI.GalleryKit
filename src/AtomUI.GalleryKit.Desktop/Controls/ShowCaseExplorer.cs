@@ -144,10 +144,10 @@ public class ShowCaseExplorer : TemplatedControl
     internal bool IsIndexVisible => GetValue(IsIndexVisibleProperty);
     internal bool IsPickerVisible => GetValue(IsPickerVisibleProperty);
 
-    internal static readonly StyledProperty<GalleryShowCaseCodeDrawerContent?> FocusSourceProperty =
-        AvaloniaProperty.Register<ShowCaseExplorer, GalleryShowCaseCodeDrawerContent?>(nameof(FocusSource));
+    internal static readonly StyledProperty<GalleryShowCaseSource?> FocusSourceProperty =
+        AvaloniaProperty.Register<ShowCaseExplorer, GalleryShowCaseSource?>(nameof(FocusSource));
 
-    internal GalleryShowCaseCodeDrawerContent? FocusSource => GetValue(FocusSourceProperty);
+    internal GalleryShowCaseSource? FocusSource => GetValue(FocusSourceProperty);
 
     private ShowCaseItem? _selectedItem;
     private ShowCaseItem? _sourceItem;
@@ -496,7 +496,7 @@ public class ShowCaseExplorer : TemplatedControl
             item.TryCreateSnippetKey(out var key) &&
             provider.TryGetSnippetGroup(key, out var group) && group is { Snippets.Count: > 0 })
         {
-            SetValue(FocusSourceProperty, new GalleryShowCaseCodeDrawerContent(group, key));
+            SetValue(FocusSourceProperty, new GalleryShowCaseSource(group, key));
         }
     }
 

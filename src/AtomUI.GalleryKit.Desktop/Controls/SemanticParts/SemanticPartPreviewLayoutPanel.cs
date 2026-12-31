@@ -5,8 +5,8 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 
 internal sealed class SemanticPartPreviewLayoutPanel : Panel
 {
-    public static readonly StyledProperty<double> CompactBreakpointProperty =
-        AvaloniaProperty.Register<SemanticPartPreviewLayoutPanel, double>(nameof(CompactBreakpoint), 820);
+    public static readonly StyledProperty<bool> IsCompactProperty =
+        AvaloniaProperty.Register<SemanticPartPreviewLayoutPanel, bool>(nameof(IsCompact));
 
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<SemanticPartPreviewLayoutPanel, double>(nameof(Spacing), 24);
@@ -33,10 +33,10 @@ internal sealed class SemanticPartPreviewLayoutPanel : Panel
         set => SetValue(PreviewStageMinHeightProperty, value);
     }
 
-    public double CompactBreakpoint
+    public bool IsCompact
     {
-        get => GetValue(CompactBreakpointProperty);
-        set => SetValue(CompactBreakpointProperty, value);
+        get => GetValue(IsCompactProperty);
+        set => SetValue(IsCompactProperty, value);
     }
 
     public double Spacing
@@ -60,13 +60,13 @@ internal sealed class SemanticPartPreviewLayoutPanel : Panel
     static SemanticPartPreviewLayoutPanel()
     {
         AffectsMeasure<SemanticPartPreviewLayoutPanel>(
-            CompactBreakpointProperty,
+            IsCompactProperty,
             SpacingProperty,
             CompactPaneMaxHeightProperty,
             PaneMaxHeightProperty,
             PreviewStageMinHeightProperty);
         AffectsArrange<SemanticPartPreviewLayoutPanel>(
-            CompactBreakpointProperty,
+            IsCompactProperty,
             SpacingProperty,
             CompactPaneMaxHeightProperty,
             PaneMaxHeightProperty);
@@ -95,7 +95,7 @@ internal sealed class SemanticPartPreviewLayoutPanel : Panel
             return Children[0].DesiredSize;
         }
 
-        if (ShouldUseCompactLayout(availableSize.Width))
+        if (IsCompact)
         {
             // The compact layout stacks the preview above the parts pane. A bounded
             // available height (the host clamps the semantic tab content to the page
@@ -144,7 +144,7 @@ internal sealed class SemanticPartPreviewLayoutPanel : Panel
             return finalSize;
         }
 
-        if (ShouldUseCompactLayout(finalSize.Width))
+        if (IsCompact)
         {
             var firstHeight = Children[0].DesiredSize.Height;
             Children[0].Arrange(new Rect(0, 0, finalSize.Width, firstHeight));
@@ -161,11 +161,6 @@ internal sealed class SemanticPartPreviewLayoutPanel : Panel
         Children[0].Arrange(new Rect(0, 0, leftWidth, finalSize.Height));
         Children[1].Arrange(new Rect(leftWidth + Spacing, 0, rightWidth, finalSize.Height));
         return finalSize;
-    }
-
-    private bool ShouldUseCompactLayout(double width)
-    {
-        return double.IsFinite(width) && width < CompactBreakpoint;
     }
 
     private static double ResolveRightWidth(double width)

@@ -7,9 +7,9 @@
 - [文档总览](docs/overview.md)与[模块归属](docs/modules/overview.md)。
 - 跨产品 Gallery 的交互、布局、公共展示能力和验收遵循[AtomUI 生态 Gallery 设计与架构规范](docs/architecture/gallery-standard/overview.md)。
 - [依赖边界](docs/architecture/dependency-graph.md)、[命名与包契约](docs/architecture/package-contracts.md)、[验证范围](docs/architecture/verification.md)。
-- [NuGet 可信发布](docs/engineering/nuget-trusted-publishing.md)使用 GitHub OIDC。手动运行默认只构建，正式发布仅从 `release/6.0` 经 `production` 环境推送已验证的两个包，成功后创建标签和 GitHub Release。
+- [NuGet 可信发布](docs/engineering/nuget-trusted-publishing.md)使用 GitHub OIDC。手动运行默认只构建，正式发布仅从 `release/6.0` 经 `production` 环境推送已验证的五个包（Desktop、三个取值包和示例生成器），成功后创建标签和 GitHub Release。
 - [Changelog 与 API 变动](docs/engineering/changelog.md)沿用 AtomUI 的方式。影响消费方的改动同步更新中英文 Changelog，破坏性变更还需迁移指南、审核文件和机器清单。
-- `AtomUI.GalleryKit.slnx` 包含 Desktop 运行库、源码生成器及对应测试。Mobile 尚在设计阶段。
+- `AtomUI.GalleryKit.slnx` 包含 Desktop 运行库、AntDesign、PrimeNG、Shadcn 取值包、源码生成器及对应测试。Mobile 尚在设计阶段。
 - 通过 NuGet 消费 AtomUI。版本维护在 `build/Versions.props`，依赖集中在 `Directory.Packages.props`。禁止跨仓工程引用、链接相邻仓库源码或提交本机配置。
 
 ## 开发与验证

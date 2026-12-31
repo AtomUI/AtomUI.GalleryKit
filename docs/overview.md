@@ -2,7 +2,7 @@
 
 AtomUI.GalleryKit 为 AtomUI 生态产品提供搭建 Gallery 所需的基础库。产品决定展示哪些控件、使用哪些页面和品牌素材，GalleryKit 负责把这些输入组织为可导航、可交互、可查看源码的示例。
 
-> [解决方案](../AtomUI.GalleryKit.slnx)包含 Desktop 运行库、生成器和两个测试工程。Mobile 仍处于设计阶段。构建和本地打包命令见[项目说明](../README.zh-CN.md)。
+> [解决方案](../AtomUI.GalleryKit.slnx)包含 Desktop 运行库、三个设计语言取值包、生成器和两个测试工程。Mobile 仍处于设计阶段。构建和本地打包命令见[项目说明](../README.zh-CN.md)。
 
 ## 阅读入口
 

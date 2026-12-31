@@ -4,12 +4,12 @@
     xmlns:atom="https://atomui.net"
     xmlns:gallery="https://atomui.net/gallery-kit/desktop"
     x:Class="AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreviewCodeExampleControl">
-    <Border Padding="16">
-        <StackPanel Spacing="14">
+    <Border Padding="{gallery:SemanticPartPreviewTokenResource Padding}">
+        <StackPanel Spacing="{gallery:SemanticPartPreviewTokenResource DetailSpacing}">
             <atom:TextBlock Text="{gallery:SemanticPartPreviewLangResource StylingExampleTitle}"
-                            FontWeight="SemiBold" />
+                            FontWeight="{gallery:SemanticPartPreviewTokenResource FontWeightStrong}" />
             <ContentControl Name="PART_CodeHost"
-                            Height="220" />
+                            Height="{gallery:SemanticPartPreviewTokenResource CodeExampleHeight}" />
         </StackPanel>
     </Border>
 </UserControl>

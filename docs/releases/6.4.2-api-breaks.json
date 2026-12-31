@@ -1,0 +1,24 @@
+{
+  "baselines": {
+    "6.4.1": {
+      "registration": {
+        "review": {
+          "M:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration.Register(AtomUI.Theme.IThemeManagerBuilder)": null,
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_DD4317040BA12ABB": "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_4FF12CA71EDC255E",
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration": null,
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration.RuleMap0": null
+        }
+      },
+      "startup-image": {
+        "review": {
+          "M:AtomUI.GalleryKit.Desktop.ThemeManagerBuilderExtensions.UseGalleryKit(AtomUI.IAtomUIBuilder,System.Action{AtomUI.GalleryKit.Desktop.Configuration.GalleryKitOptions})": "M:AtomUI.GalleryKit.Desktop.ThemeManagerBuilderExtensions.UseGalleryKit(AtomUI.IAtomUIBuilder,System.Action{AtomUI.GalleryKit.Desktop.Configuration.GalleryKitOptions})"
+        }
+      },
+      "theme-packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      }
+    }
+  },
+  "schema": 1,
+  "target": "6.4.2"
+}

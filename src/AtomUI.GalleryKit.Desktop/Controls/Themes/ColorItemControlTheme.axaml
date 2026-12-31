@@ -5,8 +5,7 @@
                     x:CompileBindings="True">
 
     <ControlTheme x:Key="{x:Type gallery:ColorItemControl}" TargetType="gallery:ColorItemControl">
-        <!-- layout: Fixed palette swatch row height keeps adjacent reference colours aligned. -->
-        <Setter Property="gallery:ColorItemControl.Height" Value="35" />
+        <Setter Property="gallery:ColorItemControl.Height" Value="{gallery:ColorItemControlTokenResource SwatchHeight}" />
         <Setter Property="gallery:ColorItemControl.Template">
             <ControlTemplate TargetType="gallery:ColorItemControl">
                 <Border Width="{TemplateBinding Width}"

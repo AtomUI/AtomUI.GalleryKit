@@ -1,12 +1,58 @@
 using AtomUI.GalleryKit.Desktop.Controls;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Shouldly;
 
 namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
 
 public class ShowCaseLayoutTests
 {
+    [AvaloniaFact]
+    public void Themed_And_Explicit_Item_Widths_Use_The_Actual_Content_Width()
+    {
+        var first = new ShowCaseItem { Title = "First" };
+        var second = new ShowCaseItem { Title = "Second" };
+        var panel = new ShowCasePanel
+        {
+            IsScrollEnabled = false,
+            ContentMargin = default,
+            LayoutMode = ShowCaseLayoutMode.Rows,
+            Children = { first, second }
+        };
+        var window = new Window { Width = 880, Height = 500, Content = panel };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var content = panel.GetVisualDescendants().OfType<ShowCaseMasonryPanel>().Single();
+            CheckThreshold(360);
+            panel.MinItemWidth = 320;
+            CheckThreshold(320);
+            panel.ClearValue(ShowCasePanel.MinItemWidthProperty);
+            CheckThreshold(360);
+
+            void CheckThreshold(int minWidth)
+            {
+                var threshold = minWidth * 2 + 16;
+                foreach (var width in new[] { threshold - 1, threshold, threshold + 1, threshold - 1 })
+                {
+                    panel.Width = width;
+                    window.UpdateLayout();
+                    content.Bounds.Width.ShouldBe(width);
+                    content.MinItemWidth.ShouldBe(minWidth);
+                    (second.Bounds.X > first.Bounds.X).ShouldBe(width >= threshold);
+                }
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Changing_A_Span_Reflows_An_Already_Arranged_Panel()
     {

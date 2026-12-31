@@ -11,10 +11,56 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// </summary>
 public sealed class GalleryOverviewPanel : Panel
 {
-    /// <summary>Creates a brand area with a default maximum width of 1000 DIPs.</summary>
-    public GalleryOverviewPanel()
+    internal static readonly StyledProperty<double> ActionSpacingProperty =
+        AvaloniaProperty.Register<GalleryOverviewPanel, double>(nameof(ActionSpacing), 12);
+
+    internal static readonly StyledProperty<double> SmallSpacingProperty =
+        AvaloniaProperty.Register<GalleryOverviewPanel, double>(nameof(SmallSpacing), 8);
+
+    internal static readonly StyledProperty<double> SectionSpacingProperty =
+        AvaloniaProperty.Register<GalleryOverviewPanel, double>(nameof(SectionSpacing), 16);
+
+    internal static readonly StyledProperty<double> SectionMaxSpacingProperty =
+        AvaloniaProperty.Register<GalleryOverviewPanel, double>(nameof(SectionMaxSpacing), 24);
+
+    internal static readonly StyledProperty<double> ActionHeightProperty =
+        AvaloniaProperty.Register<GalleryOverviewPanel, double>(nameof(ActionHeight), 32);
+
+    internal double ActionSpacing
     {
-        MaxWidth = 1000;
+        get => GetValue(ActionSpacingProperty);
+        set => SetValue(ActionSpacingProperty, value);
+    }
+
+    internal double SmallSpacing
+    {
+        get => GetValue(SmallSpacingProperty);
+        set => SetValue(SmallSpacingProperty, value);
+    }
+
+    internal double SectionSpacing
+    {
+        get => GetValue(SectionSpacingProperty);
+        set => SetValue(SectionSpacingProperty, value);
+    }
+
+    internal double SectionMaxSpacing
+    {
+        get => GetValue(SectionMaxSpacingProperty);
+        set => SetValue(SectionMaxSpacingProperty, value);
+    }
+
+    internal double ActionHeight
+    {
+        get => GetValue(ActionHeightProperty);
+        set => SetValue(ActionHeightProperty, value);
+    }
+
+    static GalleryOverviewPanel()
+    {
+        MaxWidthProperty.OverrideDefaultValue<GalleryOverviewPanel>(1000);
+        AffectsMeasure<GalleryOverviewPanel>(ActionSpacingProperty, SmallSpacingProperty, SectionSpacingProperty, SectionMaxSpacingProperty,
+            ActionHeightProperty);
     }
 
     /// <inheritdoc />
@@ -61,7 +107,10 @@ public sealed class GalleryOverviewPanel : Panel
         var actions = Children.Skip(1).Where(action => action.IsVisible).ToArray();
         var banner = Children[0];
         var stack = width < 550 || actions.Length == 0 || !banner.IsVisible;
-        var gap = stack ? 10 : width >= 740 ? Math.Clamp(width * 0.024, 16, 24) : 12;
+        var stackedGap = (ActionSpacing + SmallSpacing) / 2;
+        var gap = stack ? stackedGap : width >= 740
+            ? Math.Clamp(width * 0.024, SectionSpacing, Math.Max(SectionSpacing, SectionMaxSpacing))
+            : ActionSpacing;
         var share = width >= 740 ? 0.56 : width >= 665 ? 0.55 : 0.61;
         var artwork = banner.IsVisible ? Math.Min(580, width * (stack ? 1 : share)) : 0;
         banner.Measure(new Size(artwork, double.PositiveInfinity));
@@ -78,9 +127,10 @@ public sealed class GalleryOverviewPanel : Panel
         var x = stack ? 0 : artwork + gap;
         var y = stack && height > 0 ? height + gap : 0;
         var horizontal = stack && width >= 120 * actions.Length + gap * (actions.Length - 1);
-        const double laneGap = 6;
+        var laneGap = ActionSpacing / 2;
         var cell = horizontal ? (width - laneGap * (actions.Length - 1)) / actions.Length : Math.Max(0, width - x);
-        var row = width < 665 ? 46d : width < 740 ? 54d : 56d;
+        var row = ActionHeight + (width < 665 ? (SectionSpacing + ActionSpacing) / 2
+            : width < 740 ? ActionSpacing + stackedGap : SectionMaxSpacing);
         var isPreviousHovered = false;
         foreach (var action in actions)
         {

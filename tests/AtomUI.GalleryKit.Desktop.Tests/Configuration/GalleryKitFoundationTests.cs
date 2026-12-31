@@ -1,4 +1,8 @@
 using AtomUI.Controls;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
+using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
+using Avalonia.Threading;
 using AtomUI.GalleryKit.Desktop.Configuration;
 using AtomUI.GalleryKit.Desktop.Controls;
 using AtomUI.GalleryKit.Desktop.Navigation;
@@ -18,6 +22,91 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Configuration;
 
 public class GalleryKitFoundationTests
 {
+    [AvaloniaFact]
+    public void Navigation_Toggle_Uses_The_Shell_Scope_Even_Outside_The_Template()
+    {
+        var config = CreateNavigationConfiguration(new Dictionary<EntityKey, int>(), _ => { });
+        using var workspace = new GalleryWorkspaceViewModel(config);
+        var navigation = new GalleryNavigationView(config, workspace.Navigation);
+        var shell = new GalleryShellView(config, navigation, new RoutingState());
+        var toggle = shell.NavigationToggle.ShouldBeOfType<AtomUI.Desktop.Controls.Button>();
+        var mark = toggle.Content.ShouldBeAssignableTo<Control>()!;
+        var scope = new ThemeConfigProvider { Child = shell };
+        var window = new Window { Content = scope, Width = 620, Height = 450 };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            toggle.Width.ShouldBe(28);
+            mark.Width.ShouldBe(24);
+            scope.Config = new ThemeConfigBuilder()
+                .WithControl(GalleryShellViewTokens.Identity, new ControlThemeConfigBuilder()
+                    .WithToken("NavigationToggleSize", "38").WithToken("ControlHeightSM", "30").Build()).Build();
+            Dispatcher.UIThread.RunJobs();
+            toggle.Width.ShouldBe(38);
+            mark.Width.ShouldBe(30);
+            scope.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            toggle.Width.ShouldBe(28);
+            mark.Width.ShouldBe(24);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Shell_Footer_And_Brand_Follow_The_Local_Scope_And_Revert_Together()
+    {
+        var config = CreateNavigationConfiguration(new Dictionary<EntityKey, int>(), options =>
+            options.Branding.Links.Add(new GalleryLink("Guide", "https://atomui.net/")));
+        var shell = new GalleryShellView(config, new Border(), new RoutingState());
+        var scope = new ThemeConfigProvider { Child = shell };
+        var window = new Window { Width = 1100, Height = 620, Content = scope };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var borders = shell.GetVisualDescendants().OfType<Border>().ToArray();
+            var separator = borders.Single(control => control.Name == "WorkspaceNavigationSeparator");
+            var footer = borders.Single(control => control.Name == "WorkspaceSidebarFooter");
+            var brand = borders.Single(control => control.Name == "WorkspaceBrandContent");
+            var link = footer.GetVisualDescendants().OfType<AtomUI.Desktop.Controls.HyperLinkButton>().Single();
+            CheckDefaults();
+            scope.Config = new ThemeConfigBuilder()
+                .WithToken("LineWidth", "3")
+                .WithToken("ControlHeightLG", "60")
+                .WithControl(GalleryShellViewTokens.Identity, new ControlThemeConfigBuilder()
+                    .WithToken("BrandContentMargin", "17,0,0,0")
+                    .WithToken("FooterPadding", "9").Build()).Build();
+            Dispatcher.UIThread.RunJobs();
+            separator.Width.ShouldBe(3);
+            footer.BorderThickness.ShouldBe(new Thickness(0, 3, 0, 0));
+            footer.Padding.ShouldBe(new Thickness(9));
+            brand.Margin.Left.ShouldBe(17);
+            link.Width.ShouldBe(60);
+            link.IconWidth.ShouldBe(33);
+            scope.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            CheckDefaults();
+
+            void CheckDefaults()
+            {
+                separator.Width.ShouldBe(1);
+                footer.BorderThickness.ShouldBe(new Thickness(0, 1, 0, 0));
+                footer.Padding.ShouldBe(new Thickness(16, 12));
+                brand.Margin.Left.ShouldBe(24);
+                link.Width.ShouldBe(40);
+                link.IconWidth.ShouldBe(22);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Nested_page_labels_keep_their_suffix_and_row_positions_on_selection()
     {

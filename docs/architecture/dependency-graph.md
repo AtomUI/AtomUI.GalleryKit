@@ -4,12 +4,16 @@
 
 ## 目标依赖图
 
-实线从使用方指向运行时依赖，虚线指向仅在编译时使用的工具。图中省略字体、测试和宿主自行选择的主题包。
+实线从使用方指向运行时依赖，虚线指向仅在编译时使用的工具。图中省略字体和测试。每种启用的设计语言 L 分别匹配取值包。
 
 ```mermaid
 flowchart TD
     D["Desktop / Browser 产品内容"] --> DK["GalleryKit.Desktop"]
     D -.-> DG["GalleryKit.Desktop.Generator"]
+    D --> T["GalleryKit.Desktop.Themes.L"]
+    T --> DK
+    T --> DL["AtomUI.DesignLanguages.L"]
+    T --> DT["AtomUI.Desktop.Controls.Themes.L"]
     DK --> DC["AtomUI.Desktop.Controls"]
     DK --> DE["ReactiveUI.Avalonia、AvaloniaEdit 与 TextMate"]
     W["Mobile 桌面工作台外壳"] --> DK
@@ -30,7 +34,8 @@ flowchart TD
 
 | 发起方 | 允许 | 禁止 |
 | --- | --- | --- |
-| Desktop 运行库 | 桌面控件、ReactiveUI、只读代码查看器及所需语法库 | 产品 Gallery、具体示例、Mobile 运行库 |
+| Desktop 运行库 | 桌面控件、ReactiveUI、只读代码查看器及所需语法库 | 产品 Gallery、具体示例、Mobile 运行库、设计语言和取值包 |
+| Desktop 取值包 | 同版 Desktop、对应的设计语言和桌面控件取值包、编译时的 AtomUI.Generator | 其他语言的取值包、产品代码及相邻仓库源码 |
 | Mobile 运行库 | 直接依赖兼容列表内的 Mobile Controls，由它传递 Mobile Core、共享控件与 Avalonia。只使用公开 API | Desktop 控件、`AtomUI.GalleryKit.Desktop`、ReactiveUI、AvaloniaEdit、TextMate、指定设计语言及其取值包 |
 | 两个专用生成器 | Roslyn、编译器可见的选项与产品声明的输入 | 在编译器进程加载 UI 运行库、执行示例工厂、依赖对端生成器 |
 | 产品宿主 | 对应运行库、设计语言、产品取值包、图标和字体 | 向工具包反向注入产品程序集引用或固定源码路径 |

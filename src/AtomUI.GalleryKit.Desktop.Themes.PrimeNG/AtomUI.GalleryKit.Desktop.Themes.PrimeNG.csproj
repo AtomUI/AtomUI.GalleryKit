@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <GalleryKitLanguage>PrimeNG</GalleryKitLanguage>
+    </PropertyGroup>
+    <Import Project="../../build/GalleryKit.Theme.props" />
+</Project>

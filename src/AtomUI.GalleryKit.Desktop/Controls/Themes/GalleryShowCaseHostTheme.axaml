@@ -4,6 +4,8 @@
     xmlns:gallery="https://atomui.net/gallery-kit/desktop">
     <ControlTheme x:Key="{x:Type gallery:GalleryShowCaseHost}"
                   TargetType="{x:Type gallery:GalleryShowCaseHost}">
+        <!-- The composed strip aligns with the reading column. Standalone sticky tabs have their own inset. -->
+        <Setter Property="StickyContentPadding" Value="0" />
         <Setter Property="Template">
             <ControlTemplate TargetType="{x:Type gallery:GalleryShowCaseHost}">
                 <!-- The two content slots, Examples and SemanticParts, stay mounted and switching tabs only flips

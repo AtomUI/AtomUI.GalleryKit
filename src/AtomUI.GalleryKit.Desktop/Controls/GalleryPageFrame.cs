@@ -6,16 +6,21 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// <summary>Provides the common inset and reading width of a scrollable gallery page.</summary>
 public sealed class GalleryPageFrame : Decorator
 {
-    // The scroll viewer overlays its scrollbar. Keep the gutter even when no scrolling is needed.
-    private const double Gutter = 11;
-    private const double Top = 21;
-    private const double Bottom = 32;
+    private const double ReadingWidth = 1000;
+    private const double MaxInset = 38;
 
-    private static Rect GetRegion(double width, double height)
+    static GalleryPageFrame()
     {
-        var inset = Math.Round(Math.Clamp(width * 0.0325, 15, 38) * 2) / 2;
-        var contentWidth = Math.Clamp(width - Gutter - inset * 2, 0, 1000);
-        return new Rect(Math.Max(0, (width - Gutter - contentWidth) / 2), Top, contentWidth, height);
+        // Preserve the standalone layout when no Gallery theme is installed.
+        PaddingProperty.OverrideDefaultValue<GalleryPageFrame>(new Thickness(0, 21, 11, 32));
+    }
+
+    private Rect GetRegion(double width, double height)
+    {
+        var inset = Math.Round(Math.Clamp(width * 0.0325, 15, MaxInset) * 2) / 2;
+        var available = Math.Max(0, width - Padding.Left - Padding.Right);
+        var contentWidth = Math.Clamp(available - inset * 2, 0, ReadingWidth);
+        return new Rect(Padding.Left + (available - contentWidth) / 2, Padding.Top, contentWidth, height);
     }
 
     /// <inheritdoc />
@@ -29,13 +34,14 @@ public sealed class GalleryPageFrame : Decorator
         PseudoClasses.Set(":wide", width >= 992);
         Child?.Measure(new Size(region.Width, double.PositiveInfinity));
         var height = Child?.DesiredSize.Height ?? 0;
-        return new Size(Math.Min(width, 1087), Top + height + Bottom);
+        var limit = ReadingWidth + MaxInset * 2 + Padding.Left + Padding.Right;
+        return new Size(Math.Min(width, limit), Padding.Top + height + Padding.Bottom);
     }
 
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        Child?.Arrange(GetRegion(finalSize.Width, Math.Max(0, finalSize.Height - Top - Bottom)));
+        Child?.Arrange(GetRegion(finalSize.Width, Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
         return finalSize;
     }
 }

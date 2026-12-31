@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive.Disposables;
 using AtomUI.Controls;
 using AtomUI.Theme.Resources;
 using Avalonia;
@@ -9,7 +10,7 @@ namespace AtomUI.GalleryKit.Desktop.Shell;
 
 internal sealed class GalleryMediaBreakPointResolver : IDisposable
 {
-    private static readonly (object Key, MediaBreakPoint BreakPoint)[] s_thresholds =
+    private static readonly (SharedTokenKey Key, MediaBreakPoint BreakPoint)[] s_thresholds =
     [
         (SharedTokenKey.ScreenXXXLMin, MediaBreakPoint.ExtraExtraExtraLarge),
         (SharedTokenKey.ScreenXXLMin, MediaBreakPoint.ExtraExtraLarge),
@@ -19,21 +20,31 @@ internal sealed class GalleryMediaBreakPointResolver : IDisposable
         (SharedTokenKey.ScreenSMMin, MediaBreakPoint.Small)
     ];
 
-    private readonly Action _changed;
-    private readonly Control _host;
+    private readonly CompositeDisposable _subscriptions = new();
     private readonly int[] _widths = new int[s_thresholds.Length];
 
     internal GalleryMediaBreakPointResolver(Control host, Action changed)
     {
-        _changed = changed;
-        _host    = host;
+        // The host assigns its resolver after construction. Populate the initial snapshot without
+        // notifying it, then report each effective threshold change in descending screen order.
+        var initialized = false;
         for (var i = 0; i < s_thresholds.Length; i++)
         {
-            _widths[i] = ReadThreshold(i);
+            var index = i;
+            _subscriptions.Add(host.GetResourceObservable(s_thresholds[index].Key).Subscribe(value =>
+            {
+                var width = ReadWidth(value, _widths[index]);
+                if (width != _widths[index])
+                {
+                    _widths[index] = width;
+                    if (initialized)
+                    {
+                        changed();
+                    }
+                }
+            }));
         }
-
-        host.ResourcesChanged += HandleResourcesChanged;
-        host.ActualThemeVariantChanged += HandleVariantChanged;
+        initialized = true;
     }
 
     internal MediaBreakPoint Resolve(double width)
@@ -48,35 +59,7 @@ internal sealed class GalleryMediaBreakPointResolver : IDisposable
         return MediaBreakPoint.ExtraSmall;
     }
 
-    public void Dispose()
-    {
-        _host.ResourcesChanged -= HandleResourcesChanged;
-        _host.ActualThemeVariantChanged -= HandleVariantChanged;
-    }
-
-    private int ReadThreshold(int index)
-    {
-        _host.TryFindResource(s_thresholds[index].Key, _host.ActualThemeVariant, out var value);
-        return ReadWidth(value, _widths[index]);
-    }
-
-    private void HandleResourcesChanged(object? sender, ResourcesChangedEventArgs e) => Refresh();
-
-    private void HandleVariantChanged(object? sender, EventArgs e) => Refresh();
-
-    private void Refresh()
-    {
-        // Publish each changed threshold in order so a theme change preserves breakpoint event ordering.
-        for (var i = 0; i < s_thresholds.Length; i++)
-        {
-            var width = ReadThreshold(i);
-            if (_widths[i] != width)
-            {
-                _widths[i] = width;
-                _changed();
-            }
-        }
-    }
+    public void Dispose() => _subscriptions.Dispose();
 
     [UnconditionalSuppressMessage("Trimming", "IL2026",
         Justification = "Screen tokens are integers. Local resources retain the same implicit conversion used by the previous Avalonia int property bindings.")]
@@ -86,8 +69,14 @@ internal sealed class GalleryMediaBreakPointResolver : IDisposable
         {
             return width;
         }
-        return ReferenceEquals(value, BindingOperations.DoNothing)
-            ? current
-            : BindingValue<int>.FromUntyped(value ?? AvaloniaProperty.UnsetValue).GetValueOrDefault();
+        // Detaching can invalidate the resource lookup before the visual tree subscription
+        // is released. A missing threshold must not make every width look like the widest tier.
+        if (value is null || ReferenceEquals(value, AvaloniaProperty.UnsetValue) ||
+            ReferenceEquals(value, BindingOperations.DoNothing))
+        {
+            return current;
+        }
+
+        return BindingValue<int>.FromUntyped(value).GetValueOrDefault();
     }
 }

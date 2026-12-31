@@ -7,6 +7,7 @@
 
     <ControlTheme x:Key="{x:Type gallery:ShowCaseZoomOverlay}"
                   TargetType="{x:Type gallery:ShowCaseZoomOverlay}">
+        <Setter Property="IsMotionEnabled" Value="{gallery:ShowCaseZoomOverlayTokenResource EnableMotion}" />
         <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
         <Setter Property="Template">
             <ControlTemplate TargetType="{x:Type gallery:ShowCaseZoomOverlay}"
@@ -21,14 +22,16 @@
                             <Grid DockPanel.Dock="Top"
                                   ColumnDefinitions="*,Auto,Auto"
                                   Margin="{gallery:ShowCaseZoomOverlayTokenResource HeaderMargin}">
-                                <atom:TextBlock Text="{TemplateBinding Title}"
+                                <atom:TextBlock Name="TitleText" Text="{TemplateBinding Title}"
                                                 TextTrimming="CharacterEllipsis"
                                                 VerticalAlignment="Center"
                                                 FontSize="{gallery:GalleryShowCaseHeaderTokenResource TitleFontSize}"
                                                 FontWeight="{gallery:ShowCaseZoomOverlayTokenResource TitleFontWeight}" />
-                                <!-- layout: Match the adjacent fixed 28 DIP close button. -->
                                 <atom:IconButton Name="PART_ShowSourceButton" Grid.Column="1"
-                                                 Width="28" Height="28" IconWidth="16" IconHeight="16"
+                                                 Width="{gallery:ShowCaseZoomOverlayTokenResource ToolButtonSize}"
+                                                 Height="{gallery:ShowCaseZoomOverlayTokenResource ToolButtonSize}"
+                                                 IconWidth="{gallery:ShowCaseZoomOverlayTokenResource ToolIconSize}"
+                                                 IconHeight="{gallery:ShowCaseZoomOverlayTokenResource ToolIconSize}"
                                                  IsVisible="{CompiledBinding SourceItem.IsCodeActionVisible, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}"
                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource Source}"
                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource Source}">
@@ -36,17 +39,15 @@
                                         <antdicons:CodeOutlined />
                                     </atom:IconButton.Icon>
                                 </atom:IconButton>
-                                <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                 <atom:IconButton Name="PART_CloseButton"
                                                  Grid.Column="2"
-                                                 Width="28"
-                                                 Height="28"
-                                                 IconWidth="16"
-                                                 IconHeight="16"
+                                                 Width="{gallery:ShowCaseZoomOverlayTokenResource ToolButtonSize}"
+                                                 Height="{gallery:ShowCaseZoomOverlayTokenResource ToolButtonSize}"
+                                                 IconWidth="{gallery:ShowCaseZoomOverlayTokenResource ToolIconSize}"
+                                                 IconHeight="{gallery:ShowCaseZoomOverlayTokenResource ToolIconSize}"
                                                  VerticalAlignment="Center"
                                                  AutomationProperties.Name="{gallery:GalleryReadingLangResource CloseZoom}"
                                                  atom:ToolTip.Tip="{gallery:GalleryReadingLangResource CloseZoom}">
-                                    <!-- layout: Fixed 28px showcase toolbar hit target, separate from the demonstrated control density. -->
                                     <atom:IconButton.Icon>
                                         <antdicons:ShrinkOutlined />
                                     </atom:IconButton.Icon>
@@ -78,19 +79,27 @@
             <Setter Property="IsVisible" Value="True" />
             <Setter Property="Opacity" Value="1" />
             <Setter Property="RenderTransform" Value="scale(1)" />
+        </Style>
+        <Style Selector="^[IsOpen=True][IsMotionEnabled=True] /template/ Border#PART_RootBorder">
             <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity"
-                                      Duration="0:0:0.18"
-                                      Easing="CubicEaseOut" />
-                    <TransformOperationsTransition Property="RenderTransform"
-                                                   Duration="0:0:0.18"
-                                                   Easing="CubicEaseOut" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity"
+                                          atom:TokenTransitions.Duration="StateTransitionDuration"
+                                          Easing="CubicEaseOut" />
+                        <TransformOperationsTransition Property="RenderTransform"
+                                                       atom:TokenTransitions.Duration="StateTransitionDuration"
+                                                       Easing="CubicEaseOut" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^.no-motion /template/ Border#PART_RootBorder">
             <Setter Property="Transitions" Value="{x:Null}" />
+        </Style>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|TextBlock#TitleText">
+            <Setter Property="FontSize" Value="{gallery:ShowCaseZoomOverlayTokenResource FontSizeHeading2}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

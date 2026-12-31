@@ -1,5 +1,9 @@
 using AtomUI.GalleryKit.Desktop.Controls;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
+using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless.XUnit;
@@ -11,6 +15,187 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
 
 public class GalleryPresentationTests
 {
+    [AvaloniaFact]
+    public void Inspector_Uses_The_Remaining_Height_And_Only_Falls_Back_To_The_Cap_When_Unbounded()
+    {
+        var stage = new Border();
+        var pane = new Border { Height = 900 };
+        var layout = new SemanticPartPreviewLayoutPanel
+        {
+            IsCompact = true,
+            Spacing = 10,
+            PreviewStageMinHeight = 320,
+            CompactPaneMaxHeight = 370,
+            Children = { stage, pane }
+        };
+        foreach (var height in new[] { 540, double.PositiveInfinity, 280, 540 })
+        {
+            layout.Measure(new Size(580, height));
+            stage.MinHeight.ShouldBe(Math.Min(320, height));
+            var remaining = double.IsFinite(height) ? Math.Max(0, height - 330) : 370;
+            pane.DesiredSize.Height.ShouldBe(remaining);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Icon_And_Palette_Keep_Reference_Sizes_And_Sample_Colors_Across_Themes()
+    {
+        var icon = new IconInfoItem { IconName = "Icon" };
+        var swatch = new ColorItemControl { ColorName = "Sample", Background = Brushes.Tomato, Hex = "#FF6347" };
+        var scope = new ThemeConfigProvider { Child = new StackPanel { Children = { icon, swatch } } };
+        var window = new Window { Content = scope, Width = 540, Height = 480 };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            CheckSamples();
+            window.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+            scope.Config = new ThemeConfigBuilder().WithDensity(AtomUI.Theme.Languages.DesignDensity.Compact).Build();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            CheckSamples();
+            icon.Margin.Left.ShouldBeLessThan(10);
+            scope.Config = null;
+            window.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            CheckSamples();
+            icon.Margin.Left.ShouldBe(10);
+
+            void CheckSamples()
+            {
+                icon.Bounds.Size.ShouldBe(new Size(150, 150));
+                swatch.Bounds.Height.ShouldBe(35);
+                swatch.Background.ShouldBeSameAs(Brushes.Tomato);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Inspector_Chooses_One_Mode_From_The_Wide_Content_Width_In_Both_Directions()
+    {
+        using var preview = new SemanticPartPreview { PreviewContent = new Border() };
+        var scope = new ThemeConfigProvider { Child = preview };
+        var window = new Window { Content = scope, Width = 1000, Height = 680 };
+        try
+        {
+            window.Show();
+            var border = preview.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_InspectionPanel");
+            var layout = preview.GetVisualDescendants().OfType<SemanticPartPreviewLayoutPanel>().Single();
+            foreach (var width in new[] { 819, 820, 840, 869, 870, 869, 820, 819, 870 })
+            {
+                preview.Width = width;
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                var stacked = width < 870;
+                border.Margin.ShouldBe(stacked ? new Thickness(16, 16, 16, 24) : new Thickness(24, 20, 24, 32));
+                (layout.Children[1].Bounds.Y > 0).ShouldBe(stacked);
+                (layout.Children[1].Bounds.X > 0).ShouldBe(!stacked);
+            }
+            scope.Config = new ThemeConfigBuilder().WithToken("LineWidth", "3").Build();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            border.Margin.ShouldBe(new Thickness(16, 16, 16, 24));
+            preview.Width = 874;
+            window.UpdateLayout();
+            border.Margin.ShouldBe(new Thickness(24, 20, 24, 32));
+            layout.Children[1].Bounds.Y.ShouldBe(0);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Both_Card_Templates_Apply_Instance_Overrides_And_Restore_The_Current_Scope()
+    {
+        var card = new ShowCaseItem { Content = new Border() };
+        var sibling = new ShowCaseItem { Content = new Border() };
+        var scope = new ThemeConfigProvider
+        {
+            Config = new ThemeConfigBuilder()
+                .WithControl(ShowCaseItemTokens.Identity, new ControlThemeConfigBuilder()
+                    .WithToken("CardPadding", "15").Build()).Build(),
+            Child = card
+        };
+        var window = new Window { Content = new StackPanel { Children = { scope, sibling } } };
+        try
+        {
+            window.Show();
+            foreach (var badge in new string?[] { null, "New", null })
+            {
+                card.BadgeText = badge;
+                window.UpdateLayout();
+                var root = CardBorder(card);
+                root.Padding.ShouldBe(new Thickness(15));
+                card.Padding = new Thickness(3);
+                card.Background = Brushes.Red;
+                root.Padding.ShouldBe(new Thickness(3));
+                root.Background.ShouldBeSameAs(Brushes.Red);
+                CardBorder(sibling).Padding.ShouldBe(new Thickness(20));
+                card.IsFake = true;
+                root.BorderThickness.ShouldBe(default);
+                card.IsFake = false;
+                card.ClearValue(ShowCaseItem.PaddingProperty);
+                card.ClearValue(ShowCaseItem.BackgroundProperty);
+                root.Padding.ShouldBe(new Thickness(15));
+                root.Background.ShouldNotBeSameAs(Brushes.Red);
+            }
+            scope.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            CardBorder(card).Padding.ShouldBe(new Thickness(20));
+        }
+        finally
+        {
+            window.Close();
+        }
+
+        static Border CardBorder(ShowCaseItem item) =>
+            item.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_RootBorder" && b.TemplatedParent == item);
+    }
+
+    [AvaloniaFact]
+    public void Sticky_Content_Respects_Standalone_And_Flush_Host_Defaults_And_Live_Stroke_Width()
+    {
+        var standalone = new GalleryStickyTabsHost { StickyContent = new Border() };
+        var host = new GalleryShowCaseHost { ExampleCount = 2 };
+        var scope = new ThemeConfigProvider { Child = new StackPanel { Children = { standalone, host } } };
+        var window = new Window { Content = scope, Width = 800, Height = 600 };
+        try
+        {
+            window.Show();
+            var nested = host.GetVisualDescendants().OfType<GalleryStickyTabsHost>().Single();
+            standalone.StickyContentPadding.ShouldBe(new Thickness(28, 0));
+            nested.StickyContentPadding.ShouldBe(default);
+            scope.Config = new ThemeConfigBuilder().WithToken("LineWidth", "3")
+                .WithControl(GalleryStickyTabsHostTokens.Identity, new ControlThemeConfigBuilder()
+                    .WithToken("StickyContentPadding", "19").Build()).Build();
+            Dispatcher.UIThread.RunJobs();
+            standalone.StickyContentPadding.ShouldBe(new Thickness(19));
+            nested.StickyContentPadding.ShouldBe(default);
+            host.StickyContentPadding = new Thickness(7);
+            nested.StickyContentPadding.ShouldBe(new Thickness(7));
+            host.StickyContentPadding = default;
+            nested.StickyContentPadding.ShouldBe(default);
+            foreach (var tabs in new[] { standalone, nested })
+            {
+                var edge = tabs.GetVisualDescendants().OfType<AtomUI.Controls.Primitives.PixelAlignedBorder>()
+                    .Single(b => b.Name == "PART_StickyContentHost");
+                edge.BorderThickness.ShouldBe(new Thickness(0, 0, 0, 3));
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void A_Lead_Spans_The_Row_And_Only_Browsing_Uses_Description_First()
     {
@@ -126,7 +311,16 @@ public class GalleryPresentationTests
             strip.SelectedIndex = 1;
             host.SelectedTab.ShouldBe(GalleryShowCaseTab.SemanticParts);
             tools.IsEffectivelyVisible.ShouldBeFalse();
+            window.UpdateLayout();
+            var preview = host.GetVisualDescendants().OfType<SemanticPartPreview>().Single();
+            host.SemanticPartsContentMinHeight.ShouldBe(360 + 42);
+            preview.PreviewStageMinHeight = 420;
+            host.SemanticPartsContentMinHeight.ShouldBe(420 + 42);
+            preview.BorderThickness = new Thickness(3);
+            window.UpdateLayout();
+            host.SemanticPartsContentMinHeight.ShouldBe(420 + 46);
             strip.SelectedIndex = 0;
+            host.SemanticPartsContentMinHeight.ShouldBe(0);
             tools.IsEffectivelyVisible.ShouldBeTrue();
         }
         finally

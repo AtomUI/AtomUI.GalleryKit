@@ -24,12 +24,9 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 [PseudoClasses(CompactPseudoClass)]
 public class SemanticPartPreview : TemplatedControl, IDisposable
 {
-    private const string CompactPseudoClass = ":compact";
-    private const double CompactWidth = 820;
-
     /// <summary>
-    /// Derives the parts pane max height from the content height bound the
-    /// preview inherits from the showcase host; see SemanticPartPreviewTheme.
+    /// Converts a content height to the pane limit for templates using the original inspector insets.
+    /// Pass the effective vertical inset as a double converter parameter for a different layout.
     /// </summary>
     public static readonly IValueConverter PaneMaxHeightConverter = new SemanticPartPaneMaxHeightConverter();
 
@@ -95,6 +92,18 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<SemanticPartPreview, string?>(nameof(Title));
 
+    internal static readonly StyledProperty<Thickness> WideInspectionMarginProperty =
+        AvaloniaProperty.Register<SemanticPartPreview, Thickness>(nameof(WideInspectionMargin));
+
+    internal static readonly StyledProperty<Thickness> CompactInspectionMarginProperty =
+        AvaloniaProperty.Register<SemanticPartPreview, Thickness>(nameof(CompactInspectionMargin));
+
+    internal static readonly DirectProperty<SemanticPartPreview, bool> IsCompactProperty =
+        AvaloniaProperty.RegisterDirect<SemanticPartPreview, bool>(nameof(IsCompact), control => control.IsCompact);
+
+    internal static readonly DirectProperty<SemanticPartPreview, Thickness> InspectionMarginProperty =
+        AvaloniaProperty.RegisterDirect<SemanticPartPreview, Thickness>(nameof(InspectionMargin), control => control.InspectionMargin);
+
     internal static readonly DirectProperty<SemanticPartPreview, IReadOnlyList<SemanticPartPreviewItem>> ItemsProperty =
         AvaloniaProperty.RegisterDirect<SemanticPartPreview, IReadOnlyList<SemanticPartPreviewItem>>(
             nameof(Items),
@@ -110,6 +119,9 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
             nameof(CodeContent),
             preview => preview.CodeContent);
 
+    private const string CompactPseudoClass = ":compact";
+    private const double MinimumSideBySideWidth = 820;
+
     private IReadOnlyList<SemanticPartPreviewItem> _items = Array.Empty<SemanticPartPreviewItem>();
     private Control? _infoContent;
     private Control? _codeContent;
@@ -124,6 +136,12 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
     private SemanticPartPreviewCodeExampleControl? _codeView;
     private bool _highlightUpdateQueued;
     private bool _isDisposed;
+
+    static SemanticPartPreview()
+    {
+        AffectsMeasure<SemanticPartPreview>(WideInspectionMarginProperty, CompactInspectionMarginProperty,
+            BorderThicknessProperty);
+    }
 
     public SemanticPartPreview()
     {
@@ -206,6 +224,35 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
     /// A highlight session takes a snapshot of the list when it starts, so a change applies to the next update.
     /// </summary>
     public AvaloniaList<Visual> AdditionalRoots { get; } = [];
+
+    internal Thickness WideInspectionMargin
+    {
+        get => GetValue(WideInspectionMarginProperty);
+        set => SetValue(WideInspectionMarginProperty, value);
+    }
+
+    internal Thickness CompactInspectionMargin
+    {
+        get => GetValue(CompactInspectionMarginProperty);
+        set => SetValue(CompactInspectionMarginProperty, value);
+    }
+
+    private bool _isCompact;
+    internal bool IsCompact
+    {
+        get => _isCompact;
+        private set => SetAndRaise(IsCompactProperty, ref _isCompact, value);
+    }
+
+    private Thickness _inspectionMargin;
+    internal Thickness InspectionMargin
+    {
+        get => _inspectionMargin;
+        private set => SetAndRaise(InspectionMarginProperty, ref _inspectionMargin, value);
+    }
+
+    internal double MinimumInspectionHeight => PreviewStageMinHeight + InspectionMargin.Top + InspectionMargin.Bottom
+                                                + BorderThickness.Top + BorderThickness.Bottom;
 
     internal IReadOnlyList<SemanticPartPreviewItem> Items
     {
@@ -303,15 +350,33 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
         CodeContent = _codeView;
     }
 
-    /// <summary>
-    /// Sets the <c>:compact</c> pseudo-class when the arranged width is below 820 and clears it otherwise.
-    /// The theme rearranges the panes for this class. An override must call the base implementation or set
-    /// the class itself.
-    /// </summary>
+    /// <inheritdoc />
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        UpdateLayoutMode(availableSize.Width);
+        return base.MeasureOverride(availableSize);
+    }
+
+    /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        PseudoClasses.Set(CompactPseudoClass, finalSize.Width < CompactWidth);
+        UpdateLayoutMode(finalSize.Width);
         return base.ArrangeOverride(finalSize);
+    }
+
+    private void UpdateLayoutMode(double width)
+    {
+        // Always test the wide candidate. Reusing the current margin would oscillate near the breakpoint.
+        var margin = WideInspectionMargin;
+        var usable = width - margin.Left - margin.Right - BorderThickness.Left - BorderThickness.Right;
+        // In a horizontal scrolling host only Arrange can supply a finite width.
+        // Retain its last decision through subsequent unconstrained measurements.
+        if (double.IsFinite(width))
+        {
+            IsCompact = usable < MinimumSideBySideWidth;
+        }
+        InspectionMargin = IsCompact ? CompactInspectionMargin : margin;
+        PseudoClasses.Set(CompactPseudoClass, IsCompact);
     }
 
     /// <summary>
@@ -624,7 +689,8 @@ public class SemanticPartPreview : TemplatedControl, IDisposable
             CollectOwnerInstances(anchor, item.OwnerType),
             item.Descriptor,
             registry,
-            AdditionalRoots);
+            AdditionalRoots,
+            this);
     }
 
     private IReadOnlyList<Control> CollectOwnerInstances(Control anchor, Type ownerType)

@@ -6,20 +6,19 @@
     <ControlTheme x:Key="{x:Type gallery:GalleryCatalogCard}" TargetType="gallery:GalleryCatalogCard">
         <Setter Property="Template">
             <ControlTemplate TargetType="gallery:GalleryCatalogCard">
-                <Border BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"
+                <Border Name="Card" BorderBrush="{gallery:ShowCaseItemTokenResource ColorBorder}"
                         BorderThickness="{gallery:ShowCaseItemTokenResource BorderThickness}"
                         Background="{gallery:ShowCaseItemTokenResource ColorBgContainer}"
                         CornerRadius="{gallery:ShowCaseItemTokenResource CardCornerRadius}" ClipToBounds="True">
                     <Grid RowDefinitions="*,Auto">
-                        <!-- layout: keep a common 124 DIP preview slot for small icons and controls. -->
-                        <Border Name="PART_PreviewArea" MinHeight="124" IsHitTestVisible="False"
+                        <Border Name="PART_PreviewArea" MinHeight="{gallery:GalleryCatalogCardTokenResource PreviewMinHeight}" IsHitTestVisible="False"
                                 Background="{gallery:ShowCaseItemTokenResource ColorFillTertiary}">
                             <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
                                      HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <ContentPresenter Content="{TemplateBinding Preview}" />
                             </Viewbox>
                         </Border>
-                        <ContentPresenter Grid.Row="1" Content="{TemplateBinding Content}"
+                        <ContentPresenter Name="Caption" Grid.Row="1" Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Padding="{gallery:GalleryNavigationViewTokenResource ShortcutPadding}"
                                           HorizontalContentAlignment="Left" IsHitTestVisible="False" />
@@ -41,5 +40,18 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#Card">
+            <Setter Property="BorderBrush" Value="{gallery:GalleryCatalogCardTokenResource ColorBorder}" />
+            <Setter Property="BorderThickness" Value="{gallery:GalleryCatalogCardTokenResource BorderThickness}" />
+            <Setter Property="Background" Value="{gallery:GalleryCatalogCardTokenResource ColorBgContainer}" />
+            <Setter Property="CornerRadius" Value="{gallery:GalleryCatalogCardTokenResource CardCornerRadius}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#PART_PreviewArea">
+            <Setter Property="Background" Value="{gallery:GalleryCatalogCardTokenResource ColorFillTertiary}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ ContentPresenter#Caption">
+            <Setter Property="Padding" Value="{gallery:GalleryCatalogCardTokenResource CaptionPadding}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

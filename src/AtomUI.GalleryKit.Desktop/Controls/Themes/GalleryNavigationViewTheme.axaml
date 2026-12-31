@@ -9,10 +9,12 @@
         <Setter Property="Background" Value="Transparent" />
         <Style Selector="^ /template/ Border#Row.motion">
             <Setter Property="Transitions">
-                <Transitions>
-                    <atom:SolidColorBrushTransition Property="Background" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                    <atom:SolidColorBrushTransition Property="TextElement.Foreground" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="Background" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                        <atom:SolidColorBrushTransition Property="TextElement.Foreground" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^:pointerover">
@@ -26,6 +28,7 @@
     </ControlTheme>
     <ControlTheme x:Key="{x:Type gallery:GalleryNavigationView}" TargetType="gallery:GalleryNavigationView">
         <Setter Property="Background" Value="{gallery:GalleryNavigationViewTokenResource ColorBgLayout}" />
+        <Setter Property="BorderThickness" Value="{gallery:GalleryNavigationViewTokenResource DividerWidth}" />
         <Setter Property="OverlayBrush" Value="{gallery:GalleryNavigationViewTokenResource ColorBgMask}" />
         <Setter Property="IsMotionEnabled" Value="{gallery:GalleryNavigationViewTokenResource EnableMotion}" />
         <Setter Property="HoverBackground" Value="{gallery:GalleryNavigationViewTokenResource ColorFillTertiary}" />
@@ -35,11 +38,11 @@
         <Setter Property="Template">
             <ControlTemplate TargetType="gallery:GalleryNavigationView">
                 <Border Background="{TemplateBinding Background}" ClipToBounds="True"
-                        BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}" BorderThickness="{gallery:GalleryNavigationViewTokenResource DividerWidth}">
+                        BorderBrush="{gallery:GalleryNavigationViewTokenResource ColorBorderSecondary}" BorderThickness="{TemplateBinding BorderThickness}">
                     <Grid RowDefinitions="64,Auto,*,Auto">
                         <ContentPresenter Name="PART_Wordmark" Margin="{gallery:GalleryNavigationViewTokenResource LogoMargin}" VerticalAlignment="Center"
                                           HorizontalAlignment="Left" />
-                        <Grid Name="PART_Rail" ColumnDefinitions="*,Auto" MaxWidth="64" HorizontalAlignment="Left">
+                        <Grid Name="PART_Rail" ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
                             <atom:Button Name="PART_Open" ButtonType="Text" Height="{gallery:GalleryNavigationViewTokenResource RailActionSize}" Padding="0" VerticalAlignment="Center" HorizontalAlignment="Stretch"
                                          AutomationProperties.Name="{gallery:GalleryReadingLangResource Navigation}" />
                         </Grid>
@@ -167,7 +170,7 @@
                             Background="{TemplateBinding Background}" TextElement.Foreground="{TemplateBinding Foreground}"
                             CornerRadius="{gallery:GalleryNavigationViewTokenResource RowRadius}" Margin="{gallery:GalleryNavigationViewTokenResource RowMargin}">
                         <Grid Name="Cells" ColumnDefinitions="Auto,*,Auto,Auto" MinHeight="{gallery:GalleryNavigationViewTokenResource RowHeight}">
-                            <ContentPresenter Name="Icon" Grid.Column="0" Width="{TemplateBinding IconSlot}"
+                            <ContentPresenter Name="Icon" Grid.Column="0" Width="{gallery:GalleryNavigationViewTokenResource TreeIconWidth}"
                                               Content="{TemplateBinding IconContent}" VerticalContentAlignment="Center"
                                               HorizontalContentAlignment="Center" />
                             <TextBlock Name="Label" Grid.Column="1" FontSize="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" Text="{TemplateBinding Label}" Margin="{gallery:GalleryNavigationViewTokenResource TextMargin}"
@@ -199,6 +202,17 @@
         <Style Selector="^.nested /template/ Border#Row">
             <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource NestedSurfaceMargin}" />
         </Style>
+        <Style Selector="^.nested /template/ ContentPresenter#Icon">
+            <Setter Property="Width" Value="{gallery:GalleryNavigationViewTokenResource TreeNestedIconWidth}" />
+        </Style>
+        <!-- In the rail only the icon participates. The grid already accounts for the row margins and divider. -->
+        <Style Selector="^.rail /template/ ContentPresenter#Icon">
+            <Setter Property="Grid.ColumnSpan" Value="4" />
+            <Setter Property="Width" Value="NaN" />
+        </Style>
+        <Style Selector="^.rail /template/ ContentPresenter#Count">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="^.nested /template/ Grid#Cells">
             <Setter Property="MinHeight" Value="{gallery:GalleryNavigationViewTokenResource NestedRowHeight}" />
         </Style>
@@ -215,10 +229,9 @@
             <Setter Property="atom:ToolTip.IsOpen" Value="True" />
         </Style>
         <Style Selector="^.nested-page /template/ TextBlock#Label">
-            <!-- layout -->
-            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource WrappedLabelMargin}" />
             <!-- Both lines fit the same row even when the selected weight changes wrapping. -->
-            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="LineHeight" Value="{gallery:GalleryNavigationViewTokenResource WrappedLabelLineHeight}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="MaxLines" Value="2" />
         </Style>
@@ -226,7 +239,7 @@
             <Setter Property="Margin" Value="{gallery:GalleryNavigationViewTokenResource RailRowMargin}" />
         </Style>
         <Style Selector="^:selected">
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontWeight" Value="{gallery:GalleryNavigationViewTokenResource FontWeightStrong}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

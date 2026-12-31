@@ -9,11 +9,6 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// </summary>
 public sealed class GalleryCatalogPanel : Panel
 {
-    private const int MaxColumns = 4;
-    private readonly double[] _widths = new double[MaxColumns];
-    private int _columns;
-    private double _measuredWidth;
-
     /// <summary>Identifies the <see cref="Spacing"/> property.</summary>
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<GalleryCatalogPanel, double>(nameof(Spacing), 16,
@@ -25,6 +20,11 @@ public sealed class GalleryCatalogPanel : Panel
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
     }
+
+    private const int MaxColumns = 4;
+    private readonly double[] _widths = new double[MaxColumns];
+    private int _columns;
+    private double _measuredWidth;
 
     static GalleryCatalogPanel()
     {

@@ -1,4 +1,6 @@
 using AtomUI.GalleryKit.Desktop.Controls;
+using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -12,6 +14,46 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
 
 public class ShowCaseZoomHostTests
 {
+    [AvaloniaFact]
+    public void Zoom_Transitions_Respect_Initial_And_Live_Motion_Preferences()
+    {
+        var overlay = new ShowCaseZoomOverlay { IsOpen = true };
+        var scope = new ThemeConfigProvider
+        {
+            Config = new ThemeConfigBuilder().WithToken("EnableMotion", "false").Build(),
+            Child = overlay
+        };
+        var window = new Window { Content = scope, Width = 720, Height = 480 };
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var root = overlay.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_RootBorder");
+            root.Transitions.ShouldBeNull();
+            root.IsVisible.ShouldBeTrue();
+            root.Opacity.ShouldBe(1);
+            scope.Config = new ThemeConfigBuilder().WithToken("EnableMotion", "true").Build();
+            Dispatcher.UIThread.RunJobs();
+            root.Transitions.ShouldNotBeNull().Count.ShouldBe(2);
+            overlay.IsMotionEnabled = false;
+            root.Transitions.ShouldBeNull();
+            overlay.ClearValue(ShowCaseZoomOverlay.IsMotionEnabledProperty);
+            root.Transitions.ShouldNotBeNull().Count.ShouldBe(2);
+            overlay.IsOpen = false;
+            root.Transitions.ShouldBeNull();
+            root.IsVisible.ShouldBeFalse();
+            overlay.IsOpen = true;
+            root.Transitions.ShouldNotBeNull().Count.ShouldBe(2);
+            scope.Config = new ThemeConfigBuilder().WithToken("EnableMotion", "false").Build();
+            Dispatcher.UIThread.RunJobs();
+            root.Transitions.ShouldBeNull();
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Only_An_Accepted_Request_Borrows_The_Original_Visual_And_Keeps_Logical_Scope()
     {

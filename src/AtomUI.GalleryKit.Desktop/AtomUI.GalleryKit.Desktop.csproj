@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <!-- Package-wide compiler severity also covers source-generator diagnostics on external AXAML. -->
-        <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN041;ATOMUIGEN042;ATOMUIGEN043;ATOMUIGEN044;ATOMUIGEN045;ATOMUIGEN047</WarningsAsErrors>
+        <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN041;ATOMUIGEN042;ATOMUIGEN043;ATOMUIGEN044;ATOMUIGEN045;ATOMUIGEN047;ATOMUIGEN049;ATOMUIGEN053</WarningsAsErrors>
         <TargetFrameworks>$(AtomUITargetFrameworks)</TargetFrameworks>
         <IsPackable>true</IsPackable>
         <RootNamespace>AtomUI.GalleryKit.Desktop</RootNamespace>
@@ -29,4 +29,19 @@
                           ReferenceOutputAssembly="false" PrivateAssets="all" />
     </ItemGroup>
 
+    <!-- The token generator scans Themes paths. Keep the published avares URIs of these local
+         views and styles intact by setting the logical path only on their compiler inputs. -->
+    <Target Name="IncludeGalleryLocalThemes" AfterTargets="_InjectAvaloniaAdditionalFiles">
+        <ItemGroup>
+            <AdditionalFiles Update="@(AdditionalFiles)"
+                             Condition="'%(AdditionalFiles.Extension)' == '.axaml' and
+                                        ('%(AdditionalFiles.Filename)' == 'GalleryCodeViewer' or
+                                         '%(AdditionalFiles.Filename)' == 'GalleryCodeViewerSearchPanelTheme' or
+                                         '%(AdditionalFiles.Filename)' == 'GalleryShowCaseSource' or
+                                         '%(AdditionalFiles.Filename)' == 'SemanticPartPreviewItemControl' or
+                                         '%(AdditionalFiles.Filename)' == 'SemanticPartPreviewInfoControl' or
+                                         '%(AdditionalFiles.Filename)' == 'SemanticPartPreviewCodeExampleControl')"
+                             Link="Controls/Themes/%(AdditionalFiles.Filename)%(AdditionalFiles.Extension)" />
+        </ItemGroup>
+    </Target>
 </Project>

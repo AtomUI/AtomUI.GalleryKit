@@ -4,6 +4,22 @@ All notable changes to AtomUI.GalleryKit are documented in this file.
 
 `AtomUI.GalleryKit` follows Semantic Versioning 2.0.0.
 
+## 6.4.2
+
+`2026-12-30`
+
+- Breaking Changes
+  - Install a matching GalleryKit value package for each enabled design language. Keep AtomUI at `6.4.1`. [Theme packages](docs/releases/6.4.2-api-changes.md#theme-packages)
+  - Rebuild and redeploy the application host with GalleryKit so its startup image includes the new token declarations. [Startup image](docs/releases/6.4.2-api-changes.md#startup-image)
+  - Remove direct uses of the generated token rule registrar and recompile projects that reference the 6.4.1 registration marker. [Registration](docs/releases/6.4.2-api-changes.md#registration)
+- ShowCase
+  - Keep source tabs, selections and scrollbars inside the rounded frame in focus mode and in the source drawer. Copy the active file from either view.
+  - Leave space above and below the code and to the left of the line numbers. Align the horizontal scrollbar with the start of the code when line numbers are shown or hidden.
+  - Respect the motion setting on the first zoom. Apply card padding, borders and corners to both plain and badged examples. Keep the inspector layout and its margins in sync as the available width changes.
+- Theming
+  - Source views, the shell, navigation, catalog and semantic previews now follow scoped theme values. The default source radius is 12 DIPs and the gap above inline source is 14 DIPs at regular density.
+  - Set `GalleryTheme.IsTokenIsolationEnabled` on a subtree to configure the catalog card, shortcut, install command, copy button, resource preview, example index and zoom title independently. Existing override scopes remain the default. [Token mapping](docs/modules/desktop/theming-and-localization.md#独立配置与兼容性)
+
 ## 6.4.1
 
 `2026-12-27`

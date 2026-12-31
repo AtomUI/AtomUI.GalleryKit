@@ -15,11 +15,15 @@
 
 ## 包消费验证入口
 
-在仓库根执行 `pwsh -NoProfile -File scripts/BuildNuGetPackages.ps1 -VerifyCompatibility`。脚本完成结构和程序集检查后，将同一对包交给[兼容验证脚本](../../scripts/verification/Test-GalleryKitCompatibility.ps1)。按[版本配置](../../build/Versions.props)逐个选择宿主，检查解析图、两包 SHA-256、实际加载的程序集、分组导航、AXAML 卡片布局、源码片段及中文资源。临时消费者不直接引用 AtomUI 通用生成器，依靠所选的控件包提供工具。
+在仓库根执行 `pwsh -NoProfile -File scripts/BuildNuGetPackages.ps1 -VerifyCompatibility`。脚本完成结构和程序集检查后，将同一组五个包交给[兼容验证脚本](../../scripts/verification/Test-GalleryKitCompatibility.ps1)。按[版本配置](../../build/Versions.props)逐个还原宿主，在每个项目编译前核对各目标框架实际解析的包、版本及本次候选包的 SHA-256。运行时再检查加载的程序集、分组导航、AXAML 卡片布局、源码片段及中文资源。临时消费者不直接引用 AtomUI 通用生成器，依靠所选的控件包提供工具。
+
+兼容验证还运行 [AXAML 外观值检查](../../scripts/verification/Assert-GalleryKitVisualTokens.ps1)，分别检查属性、Setter 和资源正文。零间距和透明背景等结构值可以直接表达。维护例外时要限定模板、选择器、属性及用途。定向测试校验已发布的 Token 键号与新旧主题作用域，独立消费项目验证源码外框、编辑器和专注页的 Token 注册与默认值。
+
+变更控件清单时，分别验证旧宿主替换运行库、重建宿主后加载旧 AXAML、重新编译消费工程这三条路径。公开类型比较无法发现启动镜像与控件清单的内容差异。升级步骤见[6.4.2 迁移指南](../releases/6.4.2-api-changes.zh-CN.md)。
 
 加上 `-VerifyApiBreaks` 会将候选包与已发布版本比较，并核对[已审核的 API 变动](../engineering/changelog.md#api-变动清单)。该选项只用于 Release。
 
-Release 运行三个目标框架，Debug 只运行 `net10.0`。脚本还使用模拟的已解析引用元数据，分别验证越界、基础包混版和专用生成器错配的诊断。模拟检查不代表实际安装过未发布的版本。测试结束后清理临时工程和包缓存。
+Release 运行三个目标框架，Debug 只运行 `net10.0`。单语言宿主只安装 AntDesign 对应的 GalleryKit 取值包。[多语言宿主](../../scripts/verification/ThemeConsumer.cs) 不引用示例生成器，依次切换 PrimeNG、Shadcn、AntDesign 及亮暗外观，校验 184 个键在默认、紧凑、局部覆盖和清除后的取值。额外的 net10.0 宿主移除 Shadcn 取值包，验证启动时拒绝缺失的非初始语言。脚本还使用模拟的已解析引用元数据，分别验证越界、基础包混版、专用生成器错配和取值包错配的诊断。模拟检查不代表实际安装过未发布的版本。测试结束后清理临时工程和包缓存。
 
 Mobile 包实现后，同一入口为两个移动包建立只引用移动控件的临时消费者。检查解析图中没有[禁止的桌面依赖](dependency-graph.md)，再验证移动诊断和场景目录查询。
 

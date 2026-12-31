@@ -1,0 +1,27 @@
+<Project>
+    <PropertyGroup>
+        <TargetFrameworks>$(AtomUITargetFrameworks)</TargetFrameworks>
+        <IsPackable>true</IsPackable>
+        <Description>$(GalleryKitLanguage) token values for AtomUI.GalleryKit.Desktop.</Description>
+        <WarningsAsErrors>$(WarningsAsErrors);ATOMUIGEN049;ATOMUIGEN050;ATOMUIGEN051;ATOMUIGEN052;ATOMUIGEN053</WarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- Language.cs binds the shared rules to this project's concrete language token. -->
+        <Compile Include="../AtomUI.GalleryKit.Desktop.Themes.Shared/*TokenRule.cs" Link="Rules/%(Filename)%(Extension)" />
+        <ProjectReference Include="../AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj" />
+        <PackageReference Include="AtomUI.DesignLanguages.$(GalleryKitLanguage)" />
+        <PackageReference Include="AtomUI.Desktop.Controls.Themes.$(GalleryKitLanguage)" />
+        <PackageReference Include="AtomUI.Generator" OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" PrivateAssets="all" />
+    </ItemGroup>
+
+    <!-- Pack normally turns a project reference into a lower bound. These rules are compiled
+         against a specific Desktop token schema, so the NuGet dependency must be exact. -->
+    <Target Name="GalleryKitPinDesktopDependency" AfterTargets="_GetProjectReferenceVersions">
+        <ItemGroup>
+            <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)"
+                                            Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'AtomUI.GalleryKit.Desktop'"
+                                            ProjectVersion="[$(PackageVersion)]" />
+        </ItemGroup>
+    </Target>
+</Project>

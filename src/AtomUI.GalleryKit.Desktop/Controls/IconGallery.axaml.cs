@@ -20,13 +20,6 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// </summary>
 public class IconGallery : TemplatedControl
 {
-    private const int InitialIconLoadCount = 96;
-    private const int IncrementalIconLoadCount = 96;
-    private const double LoadMoreScrollThreshold = 240;
-    private const string ScrollViewerPart = "PART_ScrollViewer";
-    private const string SearchInputPart = "PART_SearchInput";
-    private static readonly TimeSpan SearchDebounceDelay = TimeSpan.FromMilliseconds(120);
-
     /// <summary>
     /// Identifies the <see cref="IconThemeType" /> property.
     /// </summary>
@@ -55,6 +48,13 @@ public class IconGallery : TemplatedControl
     }
 
     #endregion
+
+    private const int InitialIconLoadCount = 96;
+    private const int IncrementalIconLoadCount = 96;
+    private const double LoadMoreScrollThreshold = 240;
+    private const string ScrollViewerPart = "PART_ScrollViewer";
+    private const string SearchInputPart = "PART_SearchInput";
+    private static readonly TimeSpan SearchDebounceDelay = TimeSpan.FromMilliseconds(120);
 
     private readonly List<PackageIconItem> _matchedIconInfos = new();
     private AvaloniaList<PackageIconItem> _activatedIconInfos = new();

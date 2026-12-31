@@ -3,8 +3,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:atom="https://atomui.net"
     xmlns:gallery="https://atomui.net/gallery-kit/desktop">
+    <atom:BorderThicknessFilterConverter x:Key="StickyBottomEdge" Left="False" Top="False" Right="False" />
     <ControlTheme x:Key="{x:Type gallery:GalleryStickyTabsHost}"
                   TargetType="{x:Type gallery:GalleryStickyTabsHost}">
+        <Setter Property="BorderThickness" Value="{gallery:GalleryStickyTabsHostTokenResource BorderThickness}" />
         <Setter Property="StickyContentPadding"
                 Value="{gallery:GalleryStickyTabsHostTokenResource StickyContentPadding}" />
         <Setter Property="StickyBackground"
@@ -25,7 +27,7 @@
                         <atom:PixelAlignedBorder Name="PART_StickyContentHost"
                                                  Background="{TemplateBinding StickyBackground}"
                                                  BorderBrush="{TemplateBinding StickyBorderBrush}"
-                                                 BorderThickness="0,0,0,1"
+                                                 BorderThickness="{TemplateBinding BorderThickness, Converter={StaticResource StickyBottomEdge}}"
                                                  IsVisible="{TemplateBinding HasStickyContent}"
                                                  Padding="{TemplateBinding StickyContentPadding}"
                                                  ZIndex="1">

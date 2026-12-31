@@ -16,8 +16,11 @@ from contract import check_symbols, destination, digest, encode, read, require, 
 
 DOCS = ROOT / "docs/releases"
 TOOL = HERE / "bin/Release/net11.0/Symbols.dll"
-# Both packages have shipped since the first release. Record any later addition or removal per baseline.
-PROJECTS = {key: f"src/{key}/{key}.csproj" for key in ("AtomUI.GalleryKit.Desktop", "AtomUI.GalleryKit.Desktop.Generator")}
+DESKTOP = "AtomUI.GalleryKit.Desktop"
+ORIGINAL_PACKAGES = (DESKTOP, DESKTOP + ".Generator")
+LANGUAGES = ET.parse(ROOT / "build/Versions.props").findtext(".//GalleryKitThemeLanguages").split(";")
+PROJECTS = {key: f"src/{key}/{key}.csproj"
+            for key in (*ORIGINAL_PACKAGES, *(f"{DESKTOP}.Themes.{language}" for language in LANGUAGES))}
 
 
 def git(*args):
@@ -87,8 +90,11 @@ def surface(files, folder, name, relevant, resolver):
 def source_changes(commit, project_paths):
     # Include implementations and AXAML. A changed default or resource can leave every signature intact.
     roots = {str(Path(p).parent.as_posix()): package for package, p in project_paths.items()}
-    paths = git("diff", "--no-renames", "--name-only", commit, "--", "src", "build").splitlines()
-    for name in paths:
+    # A pre-commit review must see new rule files and lock files as well as tracked edits.
+    scope = ("src", "build", "Directory.Packages.props")
+    paths = set(git("diff", "--no-renames", "--name-only", commit, "--", *scope).splitlines())
+    paths.update(git("ls-files", "--others", "--exclude-standard", "--", *scope).splitlines())
+    for name in sorted(paths):
         if name == "build/Versions.props":
             continue
         package = next((roots[p.as_posix()] for p in Path(name).parents if p.as_posix() in roots), "build")
@@ -223,7 +229,10 @@ def run(args):
         print(f"Evidence: {logs}", flush=True)
         try:
             # The published nuspec names the source commit, so the baseline does not depend on a Git tag.
-            old = baseline_files(PROJECTS, base, args.baseline_dir, logs / "baseline")
+            # Pre-split releases have no theme packages to download or compare. New assets
+            # and declarations still enter the review through the full candidate inventory.
+            ids = ORIGINAL_PACKAGES if version(base) <= version("6.4.1") else PROJECTS
+            old = baseline_files(ids, base, args.baseline_dir, logs / "baseline")
             inventories[base] = inventory(old, base, data["commit"])
             baselines[base] = old, logs
         except (ValueError, OSError, subprocess.CalledProcessError) as error:

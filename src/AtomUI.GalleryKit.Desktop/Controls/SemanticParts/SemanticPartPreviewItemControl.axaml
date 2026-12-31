@@ -12,66 +12,66 @@
         list row stop responding to the mouse
         -->
         <Style Selector="Border.part-row">
-            <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+            <Setter Property="Background" Value="{gallery:SemanticPartPreviewTokenResource ColorBgContainer}" />
         </Style>
         <Style Selector="Border.part-row:pointerover">
-            <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillTertiary}" />
+            <Setter Property="Background" Value="{gallery:SemanticPartPreviewTokenResource ColorFillTertiary}" />
         </Style>
         <Style Selector="Border.part-row.pinned">
-            <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimaryBg}" />
+            <Setter Property="Background" Value="{gallery:SemanticPartPreviewTokenResource ColorPrimaryBg}" />
         </Style>
     </UserControl.Styles>
 
     <Border Name="PART_Row"
             Classes="part-row"
             Classes.pinned="{Binding IsPinned}"
-            BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}"
-            BorderThickness="0,0,0,1"
-            Padding="12">
+            BorderBrush="{gallery:SemanticPartPreviewTokenResource ColorBorderSecondary}"
+            BorderThickness="{gallery:SemanticPartPreviewTokenResource RowBorderThickness}"
+            Padding="{gallery:SemanticPartPreviewTokenResource PaddingSM}">
         <Grid ColumnDefinitions="*,Auto"
-              ColumnSpacing="12">
+              ColumnSpacing="{gallery:SemanticPartPreviewTokenResource UniformlyMarginSM}">
             <StackPanel Grid.Column="0"
-                        Spacing="8">
+                        Spacing="{gallery:SemanticPartPreviewTokenResource UniformlyMarginXS}">
                 <StackPanel Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="{gallery:SemanticPartPreviewTokenResource ItemSpacing}">
                     <atom:TextBlock Text="{Binding Name}"
-                                    FontSize="14"
-                                    FontWeight="SemiBold" />
+                                    FontSize="{gallery:SemanticPartPreviewTokenResource FontSize}"
+                                    FontWeight="{gallery:SemanticPartPreviewTokenResource FontWeightStrong}" />
                     <!-- With several owners in one preview the row labels which owner a part belongs to (for example
                     the root of Message exists on two owners). A light TextBlock is used instead of a Tag so that
                     the row adds no extra badge control and the panel stays flat.
                     -->
                     <atom:TextBlock IsVisible="{Binding IsOwnerLabelVisible}"
                                     VerticalAlignment="Center"
-                                    FontSize="11"
-                                    Foreground="{atom:SharedTokenResource ColorTextTertiary}"
+                                    FontSize="{gallery:SemanticPartPreviewTokenResource OwnerFontSize}"
+                                    Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextTertiary}"
                                     Text="{Binding OwnerTypeName}" />
                 </StackPanel>
 
                 <atom:TextBlock Text="{Binding Description}"
                                 TextWrapping="Wrap"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
             </StackPanel>
 
             <StackPanel Grid.Column="1"
                         Orientation="Horizontal"
-                        Spacing="4"
+                        Spacing="{gallery:SemanticPartPreviewTokenResource UniformlyMarginXXS}"
                         VerticalAlignment="Top">
                 <atom:IconButton Name="PART_PinButton"
-                                 Width="24"
-                                 Height="24"
-                                 IconWidth="14"
-                                 IconHeight="14"
+                                 Width="{gallery:SemanticPartPreviewTokenResource ToolButtonSize}"
+                                 Height="{gallery:SemanticPartPreviewTokenResource ToolButtonSize}"
+                                 IconWidth="{gallery:SemanticPartPreviewTokenResource ToolIconSize}"
+                                 IconHeight="{gallery:SemanticPartPreviewTokenResource ToolIconSize}"
                                  atom:ToolTip.Tip="{gallery:SemanticPartPreviewLangResource PinAction}">
                     <atom:IconButton.Icon>
                         <antdicons:PushpinOutlined />
                     </atom:IconButton.Icon>
                 </atom:IconButton>
                 <atom:IconButton Name="PART_InfoButton"
-                                 Width="24"
-                                 Height="24"
-                                 IconWidth="14"
-                                 IconHeight="14"
+                                 Width="{gallery:SemanticPartPreviewTokenResource ToolButtonSize}"
+                                 Height="{gallery:SemanticPartPreviewTokenResource ToolButtonSize}"
+                                 IconWidth="{gallery:SemanticPartPreviewTokenResource ToolIconSize}"
+                                 IconHeight="{gallery:SemanticPartPreviewTokenResource ToolIconSize}"
                                  atom:ToolTip.Tip="{gallery:SemanticPartPreviewLangResource InfoAction}">
                     <atom:IconButton.Icon>
                         <antdicons:InfoCircleOutlined />

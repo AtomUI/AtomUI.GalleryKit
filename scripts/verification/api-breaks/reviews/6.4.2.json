@@ -1,0 +1,41 @@
+{
+  "6.4.1": {
+    "commit": "f3d48a81229a2c612af0b3ea1a9fd0b068536cbb3e72c51dd0d992b9ad8ca50a",
+    "comparison": {
+      "count": 2,
+      "sha256": "72a434400a3a65c852b04f79b4e4c1f34c6d34528cb122d18b7932a9dfd47703"
+    },
+    "reviewed": {
+      "registration": "f6d80bc4dee232852bc243f95874706b5e764f3af0fe615d635a8a9a246dc05b",
+      "startup-image": "74ada849202c64bc168d0e84ca054430ffb0e8a450e229918417e1d5d4e0238c",
+      "theme-packages": "542d3316e20396b0969300c556eeff7b0a6f0c4692a7c08f24c828b0485f0eb0"
+    },
+    "routes": {
+      "AtomUI.GalleryKit.Desktop.Themes.AntDesign": "theme-packages",
+      "AtomUI.GalleryKit.Desktop.Themes.PrimeNG": "theme-packages",
+      "AtomUI.GalleryKit.Desktop.Themes.Shadcn": "theme-packages",
+      "build": "theme-packages"
+    },
+    "rules": {
+      "registration": {
+        "review": {
+          "M:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration.Register(AtomUI.Theme.IThemeManagerBuilder)": null,
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_DD4317040BA12ABB": "T:AtomUI.Generated.AtomUIGalleryKitDesktop.ControlPackageGroup_4FF12CA71EDC255E",
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration": null,
+          "T:AtomUI.Generated.AtomUIGalleryKitDesktop.GeneratedControlTokenRuleRegistration.RuleMap0": null
+        }
+      },
+      "startup-image": {
+        "review": {
+          "M:AtomUI.GalleryKit.Desktop.ThemeManagerBuilderExtensions.UseGalleryKit(AtomUI.IAtomUIBuilder,System.Action{AtomUI.GalleryKit.Desktop.Configuration.GalleryKitOptions})": "M:AtomUI.GalleryKit.Desktop.ThemeManagerBuilderExtensions.UseGalleryKit(AtomUI.IAtomUIBuilder,System.Action{AtomUI.GalleryKit.Desktop.Configuration.GalleryKitOptions})"
+        }
+      },
+      "theme-packages": {
+        "package": "AtomUI.GalleryKit.Desktop"
+      }
+    },
+    "sources": {
+      "theme-packages": "5e3a3cea2dbcf1d1cb4bde759f3bc23f3fbc8148cfacd06b17e61a3cfed262f4"
+    }
+  }
+}

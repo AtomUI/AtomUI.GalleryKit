@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:gallery="https://atomui.net/gallery-kit/desktop">
+    <ControlTheme x:Key="{x:Type gallery:GalleryPageFrame}" TargetType="gallery:GalleryPageFrame">
+        <Setter Property="Padding" Value="{gallery:GalleryPageFrameTokenResource PagePadding}" />
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryCatalogPanel}" TargetType="gallery:GalleryCatalogPanel">
+        <Setter Property="Spacing" Value="{gallery:GalleryCatalogPanelTokenResource UniformlyMargin}" />
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryTilePanel}" TargetType="gallery:GalleryTilePanel">
+        <Setter Property="Spacing" Value="{gallery:GalleryTilePanelTokenResource UniformlyMarginSM}" />
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type gallery:GalleryOverviewPanel}" TargetType="gallery:GalleryOverviewPanel">
+        <Setter Property="SmallSpacing" Value="{gallery:GalleryOverviewPanelTokenResource UniformlyMarginXS}" />
+        <Setter Property="ActionSpacing" Value="{gallery:GalleryOverviewPanelTokenResource UniformlyMarginSM}" />
+        <Setter Property="SectionSpacing" Value="{gallery:GalleryOverviewPanelTokenResource UniformlyMargin}" />
+        <Setter Property="SectionMaxSpacing" Value="{gallery:GalleryOverviewPanelTokenResource UniformlyMarginLG}" />
+        <Setter Property="ActionHeight" Value="{gallery:GalleryOverviewPanelTokenResource ControlHeight}" />
+    </ControlTheme>
+</ResourceDictionary>

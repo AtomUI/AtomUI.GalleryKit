@@ -5,6 +5,7 @@ using AtomUI.Data;
 using AtomUI.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Resources;
 using AtomUI.GalleryKit.Desktop.Configuration;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
 using AtomUI.GalleryKit.Desktop.Controls;
 using AtomUI.GalleryKit.Desktop.Localization;
 using AtomUI.Icons.AntDesign;
@@ -41,6 +42,15 @@ namespace AtomUI.GalleryKit.Desktop.Shell;
 public sealed class GalleryShellView : UserControl, IDisposable
 {
     #region 内部属性定义
+
+    internal static readonly StyledProperty<Thickness> BrandHeaderMarginProperty =
+        AvaloniaProperty.Register<GalleryShellView, Thickness>(nameof(BrandHeaderMargin));
+
+    internal static readonly StyledProperty<Thickness> HeaderActionMarginProperty =
+        AvaloniaProperty.Register<GalleryShellView, Thickness>(nameof(HeaderActionMargin));
+
+    internal Thickness BrandHeaderMargin => GetValue(BrandHeaderMarginProperty);
+    internal Thickness HeaderActionMargin => GetValue(HeaderActionMarginProperty);
 
     internal static readonly StyledProperty<double> CollapsedSidebarHeaderSpacingProperty =
         AvaloniaProperty.Register<GalleryShellView, double>(nameof(CollapsedSidebarHeaderSpacing));
@@ -167,11 +177,11 @@ public sealed class GalleryShellView : UserControl, IDisposable
             var toggle = new AtomUI.Desktop.Controls.Button
             {
                 Name = "NavigationToggle",
-                Width = 28,
-                Height = 28,
                 Padding = new Thickness(0),
                 ButtonType = AtomUI.Desktop.Controls.ButtonType.Text
             };
+            BindShellToken(toggle, WidthProperty, GalleryShellViewTokenKey.NavigationToggleSize);
+            BindShellToken(toggle, HeightProperty, GalleryShellViewTokenKey.NavigationToggleSize);
             var mark = GalleryNavigationView.Brand(configuration.Branding.CompactLogo is Control
                 ? null : configuration.Branding.CompactLogo, true, configuration.Branding.AppName);
             var menu = new Avalonia.Controls.Shapes.Path
@@ -182,8 +192,15 @@ public sealed class GalleryShellView : UserControl, IDisposable
             // The glyph belongs to a platform add-on hosted outside the shell template.
             BindToken(menu, Avalonia.Controls.Shapes.Shape.StrokeThicknessProperty, SharedTokenKey.LineWidth);
             BindToken(menu, Avalonia.Controls.Shapes.Shape.StrokeProperty, SharedTokenKey.ColorTextSecondary);
-            mark.Width = 24;
-            mark.Height = 24;
+            // The generated SVG starts with navigation rail dimensions. Only the title bar
+            // copy uses the shell's compact size. Preserve values on product-supplied controls.
+            if (configuration.Branding.CompactLogo is string)
+            {
+                mark.ClearValue(WidthProperty);
+                mark.ClearValue(HeightProperty);
+            }
+            BindShellToken(mark, WidthProperty, SharedTokenKey.ControlHeightSM);
+            BindShellToken(mark, HeightProperty, SharedTokenKey.ControlHeightSM);
             toggle.Content = mark;
             // The platform title bar hosts this instance outside the shell's template and resource scope.
             _sidebarBindings.Add(toggle.Bind(AutomationProperties.NameProperty,
@@ -233,9 +250,9 @@ public sealed class GalleryShellView : UserControl, IDisposable
             var separator = new Border
             {
                 Name             = "WorkspaceNavigationSeparator",
-                Width            = 1,
                 IsHitTestVisible = false
             };
+            BindToken(separator, WidthProperty, SharedTokenKey.LineWidth);
             BindToken(separator, Border.BackgroundProperty, SharedTokenKey.ColorBorderSecondary);
             Grid.SetColumn(separator, 1);
 
@@ -312,14 +329,13 @@ public sealed class GalleryShellView : UserControl, IDisposable
         var brandContent = new Border
         {
             Name                = "WorkspaceBrandContent",
-            Margin              = new Thickness(24, 0, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Left,
             Child               = CreateBrandContent(configuration.Branding)
         };
+        BindShellToken(brandContent, MarginProperty, GalleryShellViewTokenKey.BrandContentMargin);
         var brandHeader = new Grid
         {
             Name   = "WorkspaceBrandHost",
-            Margin = new Thickness(0, 20, 0, 16),
             Children =
             {
                 brandContent
@@ -332,7 +348,6 @@ public sealed class GalleryShellView : UserControl, IDisposable
             sidebarHeaderActionHost = new Border
             {
                 Name                = "WorkspaceSidebarHeaderActionHost",
-                Margin              = new Thickness(0, 0, 4, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment   = VerticalAlignment.Center,
                 Child               = sidebarHeaderAction
@@ -377,11 +392,8 @@ public sealed class GalleryShellView : UserControl, IDisposable
                                          DesktopSideNav? sidebarNav,
                                          double? collapsedSidebarHeaderSpacing)
     {
-        if (sidebarNav is null)
-        {
-            return;
-        }
-
+        BindShellToken(this, BrandHeaderMarginProperty, GalleryShellViewTokenKey.BrandHeaderMargin);
+        BindShellToken(this, HeaderActionMarginProperty, GalleryShellViewTokenKey.HeaderActionMargin);
         if (collapsedSidebarHeaderSpacing is { } spacing)
         {
             SetCurrentValue(CollapsedSidebarHeaderSpacingProperty, spacing);
@@ -393,11 +405,12 @@ public sealed class GalleryShellView : UserControl, IDisposable
 
         void UpdatePresentation()
         {
-            var isCollapsed = sidebarNav.IsCollapsed;
+            var isCollapsed = sidebarNav?.IsCollapsed == true;
             // Collapsed: keep the same gap between the header action and the first item as between items.
             brandHeader.SetCurrentValue(MarginProperty, isCollapsed
-                ? new Thickness(0, 20, 0, CollapsedSidebarHeaderSpacing)
-                : new Thickness(0, 20, 0, 16));
+                ? new Thickness(BrandHeaderMargin.Left, BrandHeaderMargin.Top, BrandHeaderMargin.Right,
+                    CollapsedSidebarHeaderSpacing)
+                : BrandHeaderMargin);
             brandContent.IsVisible = !isCollapsed;
             if (footer is not null)
             {
@@ -410,10 +423,16 @@ public sealed class GalleryShellView : UserControl, IDisposable
                     : HorizontalAlignment.Right;
                 sidebarHeaderActionHost.SetCurrentValue(MarginProperty, isCollapsed
                     ? default
-                    : new Thickness(0, 0, 4, 0));
+                    : HeaderActionMargin);
             }
         }
 
+        _sidebarBindings.Add(this.GetObservable(BrandHeaderMarginProperty).Subscribe(_ => UpdatePresentation()));
+        _sidebarBindings.Add(this.GetObservable(HeaderActionMarginProperty).Subscribe(_ => UpdatePresentation()));
+        if (sidebarNav is null)
+        {
+            return;
+        }
         _sidebarBindings.Add(this.GetObservable(CollapsedSidebarHeaderSpacingProperty)
                                  .Subscribe(_ => UpdatePresentation()));
         _sidebarBindings.Add(sidebarNav.GetObservable(DesktopSideNav.IsCollapsedProperty)
@@ -595,7 +614,6 @@ public sealed class GalleryShellView : UserControl, IDisposable
             null => new TextBlock
             {
                 Text         = branding.AppName,
-                FontWeight   = FontWeight.SemiBold,
                 TextWrapping = TextWrapping.NoWrap
             },
             _ => new ContentControl
@@ -605,7 +623,8 @@ public sealed class GalleryShellView : UserControl, IDisposable
         };
         if (branding.Logo is null)
         {
-            BindToken(content, TextBlock.FontSizeProperty, SharedTokenKey.FontSizeHeading4);
+            BindShellToken(content, TextBlock.FontSizeProperty, SharedTokenKey.FontSizeHeading4);
+            BindShellToken(content, TextBlock.FontWeightProperty, SharedTokenKey.FontWeightStrong);
         }
         return content;
     }
@@ -651,9 +670,9 @@ public sealed class GalleryShellView : UserControl, IDisposable
         var footer = new Border
         {
             Name            = "WorkspaceSidebarFooter",
-            Padding         = new Thickness(16, 12),
             Child           = footerLayout
         };
+        BindShellToken(footer, Border.PaddingProperty, GalleryShellViewTokenKey.FooterPadding);
         // This footer is built outside a ControlTemplate, so its resource bindings belong to the shell.
         _themeBindings.Add(TokenResourceBinder.CreateGlobalTokenBinding(
             footer, Border.BorderThicknessProperty, SharedTokenKey.LineWidth,
@@ -662,6 +681,16 @@ public sealed class GalleryShellView : UserControl, IDisposable
                 : AvaloniaProperty.UnsetValue));
         BindToken(footer, Border.BorderBrushProperty, SharedTokenKey.ColorBorderSecondary);
         return footer;
+    }
+
+    private void BindShellToken(AvaloniaObject target, AvaloniaProperty property, SharedTokenKey key)
+    {
+        _themeBindings.Add(TokenResourceBinder.CreateControlTokenBinding(this, target, property, key));
+    }
+
+    private void BindShellToken(AvaloniaObject target, AvaloniaProperty property, GalleryShellViewTokenKey key)
+    {
+        _themeBindings.Add(TokenResourceBinder.CreateControlTokenBinding(this, target, property, key));
     }
 
     private void BindToken(AvaloniaObject target, AvaloniaProperty property, SharedTokenKey tokenKind)

@@ -27,4 +27,4 @@ python scripts/verification/api-breaks/release.py --packages .artifacts/Nuget/Re
 
 ## 发布核验
 
-Release 工作流在编译前运行 `--sources-only`，打包时通过 `-VerifyApiBreaks` 重新比较，并将清单与两个包一起记录到发布清单。候选包必须由当前提交构建，否则核验会报告提交不一致。
+Release 工作流在编译前运行 `--sources-only`，打包时通过 `-VerifyApiBreaks` 重新比较，并将清单与五个包一起记录到发布清单。以 6.4.1 或更早的版本为基线时，仅下载历史运行库和生成器。新增取值包的依赖、资产和声明作为新增项参与审核。候选包必须由当前提交构建，否则核验会报告提交不一致。

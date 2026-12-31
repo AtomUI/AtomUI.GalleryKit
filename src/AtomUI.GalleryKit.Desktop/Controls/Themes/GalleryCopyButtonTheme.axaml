@@ -35,5 +35,14 @@
         <Style Selector="^:custom /template/ atom|TextBlock#PART_Label">
             <Setter Property="FontSize" Value="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" />
         </Style>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^:custom[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|Button#PART_Copy">
+            <Setter Property="Height" Value="{gallery:GalleryCopyButtonTokenResource CopyHeight}" />
+            <Setter Property="Padding" Value="{gallery:GalleryCopyButtonTokenResource CopyPadding}" />
+            <Setter Property="FontSize" Value="{gallery:GalleryCopyButtonTokenResource FontSizeSM}" />
+        </Style>
+        <Style Selector="^:custom[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|TextBlock#PART_Label">
+            <Setter Property="FontSize" Value="{gallery:GalleryCopyButtonTokenResource FontSizeSM}" />
+        </Style>
     </ControlTheme>
 </ResourceDictionary>

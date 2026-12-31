@@ -2,7 +2,7 @@
     <PropertyGroup>
         <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/generated</CompilerGeneratedFilesOutputPath>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'AtomUI.GalleryKit.Desktop'">
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'AtomUI.GalleryKit.Desktop' or '$(GalleryKitLanguage)' != ''">
         <IsTrimmable>true</IsTrimmable>
         <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>

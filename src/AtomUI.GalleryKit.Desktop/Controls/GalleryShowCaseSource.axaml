@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:gallery="https://atomui.net/gallery-kit/desktop"
+             x:Class="AtomUI.GalleryKit.Desktop.Controls.GalleryShowCaseSource"
+             x:ClassModifier="internal">
+    <UserControl.Styles>
+        <Style Selector="atom|TabControl#SourceTabs">
+            <atom:TabControlHeaderStyle x:SetterTargetType="Border">
+                <Setter Property="Background" Value="{gallery:GalleryShowCaseSourceTokenResource ColorFillAlter}" />
+            </atom:TabControlHeaderStyle>
+        </Style>
+    </UserControl.Styles>
+    <Grid>
+        <StackPanel Name="Missing" Margin="{gallery:GalleryShowCaseSourceTokenResource MarginSM}" IsVisible="False">
+            <atom:TextBlock Text="{gallery:GalleryReadingLangResource Missing}" TextWrapping="Wrap" />
+            <atom:TextBlock Name="Location" TextWrapping="Wrap" />
+        </StackPanel>
+        <atom:PixelAlignedBorder Name="SourceFrame"
+                                 CornerRadius="{gallery:GalleryShowCaseSourceTokenResource FrameCornerRadius}"
+                                 BorderThickness="{gallery:GalleryShowCaseSourceTokenResource BorderThickness}"
+                                 Background="{gallery:GalleryShowCaseSourceTokenResource ColorBgContainer}"
+                                 BorderBrush="{gallery:GalleryShowCaseSourceTokenResource ColorBorderSecondary}"
+                                 IsCornerClippingEnabled="True">
+            <atom:TabControl Name="SourceTabs" ContentPadding="0" TabAndContentGutter="0"
+                             HeaderStartEdgePadding="{gallery:GalleryShowCaseSourceTokenResource UniformlyPaddingSM}"
+                             HeaderEndEdgePadding="{gallery:GalleryShowCaseSourceTokenResource HeaderEndPadding}"
+                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                             IndicatorMotionMode="Slide">
+                <atom:TabControl.HeaderEndExtraContent>
+                    <gallery:GalleryCopyButton Margin="{gallery:GalleryShowCaseSourceTokenResource CopyButtonMargin}"
+                                               x:DataType="gallery:GalleryCodeViewer"
+                                               DataContext="{CompiledBinding #SourceTabs.SelectedContent}"
+                                               Text="{CompiledBinding CodeText}" />
+                </atom:TabControl.HeaderEndExtraContent>
+            </atom:TabControl>
+        </atom:PixelAlignedBorder>
+    </Grid>
+</UserControl>

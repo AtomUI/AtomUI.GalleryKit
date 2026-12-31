@@ -33,6 +33,9 @@
 | --- | --- |
 | [`AtomUI.GalleryKit.Desktop`](docs/modules/desktop/overview.md) | 提供工作区、示例控件和源码查看器 |
 | [`AtomUI.GalleryKit.Desktop.Generator`](docs/modules/desktop-generator/overview.md) | 编译时提取示例源码的 Roslyn 生成器 |
+| [`AtomUI.GalleryKit.Desktop.Themes.<Language>`](docs/modules/desktop/theming-and-localization.md) | 提供 AntDesign、PrimeNG 或 Shadcn 的控件取值 |
+
+引用 Desktop，并为每种启用的设计语言添加同版取值包。保留 `UseGalleryKit()`，重新构建宿主。详见[从 6.4.1 升级](docs/releases/6.4.2-api-changes.zh-CN.md)。
 
 ## 许可证
 

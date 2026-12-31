@@ -20,7 +20,7 @@ try {
         $properties += "-p:GalleryKitVersion=$VersionOverride"
     }
 
-    $names = 'PackageVersion,AtomUIBuildVersion,AtomUIMaxVersion,AtomUICompatibilityRange,AtomUICompatibleVersions,AvaloniaBuildVersion,RestoreLockedMode'
+    $names = 'PackageVersion,GalleryKitThemeLanguages,AtomUIBuildVersion,AtomUIMaxVersion,AtomUICompatibilityRange,AtomUICompatibleVersions,AvaloniaBuildVersion,RestoreLockedMode'
     $settings = dotnet msbuild src/AtomUI.GalleryKit.Desktop -nologo "-getProperty:$names" @properties
     if ($LASTEXITCODE -ne 0) {
         throw 'Cannot evaluate GalleryKit build settings.'
@@ -42,7 +42,7 @@ try {
         throw 'Release packaging requires a locked restore.'
     }
 
-    # Isolate this pair from older candidates in the same local feed.
+    # Isolate this package set from older candidates in the same local feed.
     $output = Join-Path $PWD ".artifacts/Nuget/$BuildType/$version"
     dotnet pack AtomUI.GalleryKit.slnx @properties --output $output --nologo
     if ($LASTEXITCODE -ne 0) {

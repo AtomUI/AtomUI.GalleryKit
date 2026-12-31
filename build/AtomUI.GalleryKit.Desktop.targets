@@ -15,10 +15,17 @@
                            '%(ReferencePath.Filename)' == 'AtomUI.Native' or
                            '%(ReferencePath.Filename)' == 'AtomUI.Icons.AntDesign' or
                            '%(ReferencePath.Filename)' == 'AtomUI.Localization' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.DesignLanguages.AntDesign' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.DesignLanguages.PrimeNG' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.DesignLanguages.Shadcn' or
                            '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.AntDesign' or
                            '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.PrimeNG' or
                            '%(ReferencePath.Filename)' == 'AtomUI.Desktop.Controls.Themes.Shadcn'" />
             <_GalleryKitLibrary Include="@(ReferencePath->WithMetadataValue('Filename', 'AtomUI.GalleryKit.Desktop'))" />
+            <_GalleryKitValues Include="@(ReferencePath)"
+                Condition="'%(ReferencePath.Filename)' == 'AtomUI.GalleryKit.Desktop.Themes.AntDesign' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.GalleryKit.Desktop.Themes.PrimeNG' or
+                           '%(ReferencePath.Filename)' == 'AtomUI.GalleryKit.Desktop.Themes.Shadcn'" />
             <_GalleryKitGenerator Include="@(Analyzer->WithMetadataValue('Filename', 'AtomUI.GalleryKit.Desktop.Generator'))" />
         </ItemGroup>
         <PropertyGroup>
@@ -35,5 +42,8 @@
         <Error Code="ATOMUIGK003"
                Condition="'$(_GalleryKitRuntimeVersion)' != '' and '%(_GalleryKitGenerator.NuGetPackageVersion)' != '' and '%(_GalleryKitGenerator.NuGetPackageVersion)' != '$(_GalleryKitRuntimeVersion)'"
                Text="GalleryKit Desktop $(_GalleryKitRuntimeVersion) and its optional snippet generator %(_GalleryKitGenerator.NuGetPackageVersion) must have matching versions." />
+        <Error Code="ATOMUIGK004"
+               Condition="'$(_GalleryKitRuntimeVersion)' != '' and '%(_GalleryKitValues.NuGetPackageVersion)' != '' and '%(_GalleryKitValues.NuGetPackageVersion)' != '$(_GalleryKitRuntimeVersion)'"
+               Text="GalleryKit Desktop $(_GalleryKitRuntimeVersion) and %(_GalleryKitValues.Filename) %(_GalleryKitValues.NuGetPackageVersion) must have matching versions." />
     </Target>
 </Project>

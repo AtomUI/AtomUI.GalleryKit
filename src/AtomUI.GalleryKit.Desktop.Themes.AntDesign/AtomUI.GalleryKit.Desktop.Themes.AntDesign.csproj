@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <GalleryKitLanguage>AntDesign</GalleryKitLanguage>
+    </PropertyGroup>
+    <Import Project="../../build/GalleryKit.Theme.props" />
+</Project>

@@ -2,6 +2,11 @@
   <Folder Name="/Libraries/">
     <Project Path="src/AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj" />
   </Folder>
+  <Folder Name="/Themes/">
+    <Project Path="src/AtomUI.GalleryKit.Desktop.Themes.AntDesign/AtomUI.GalleryKit.Desktop.Themes.AntDesign.csproj" />
+    <Project Path="src/AtomUI.GalleryKit.Desktop.Themes.PrimeNG/AtomUI.GalleryKit.Desktop.Themes.PrimeNG.csproj" />
+    <Project Path="src/AtomUI.GalleryKit.Desktop.Themes.Shadcn/AtomUI.GalleryKit.Desktop.Themes.Shadcn.csproj" />
+  </Folder>
   <Folder Name="/Tooling/">
     <Project Path="src/AtomUI.GalleryKit.Desktop.Generator/AtomUI.GalleryKit.Desktop.Generator.csproj" />
   </Folder>

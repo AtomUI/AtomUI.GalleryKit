@@ -51,4 +51,9 @@ public sealed partial class ShowCaseItemToken : AbstractControlDesignToken
     /// </summary>
     public partial CornerRadius DeferredPlaceholderCornerRadius { get; set; }
 
+    /// <summary>Edge length of the square action buttons.</summary>
+    public partial double ToolButtonSize { get; set; }
+
+    /// <summary>Size of the glyph inside an action button.</summary>
+    public partial double ToolIconSize { get; set; }
 }

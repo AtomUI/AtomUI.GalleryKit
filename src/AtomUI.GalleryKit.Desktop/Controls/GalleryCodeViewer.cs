@@ -1,12 +1,17 @@
-using System.Diagnostics;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Reactive.Disposables;
+using System.Reactive.Linq;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
 using AtomUI.Theme;
+using AtomUI.Theme.Resources;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -60,7 +65,9 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     public static readonly StyledProperty<ThemeName> DarkSyntaxThemeProperty =
         AvaloniaProperty.Register<GalleryCodeViewer, ThemeName>(nameof(DarkSyntaxTheme), ThemeName.DarkPlus);
 
+    private readonly CompositeDisposable _editorResources = new();
     private readonly TextEditor _editor;
+    private double _scrollBarGap;
     private readonly AtomUIContextMenu _editorContextMenu = new();
     private readonly AtomUIMenuItem _copyMenuItem = new()
     {
@@ -172,6 +179,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
         }
 
         _isDisposed = true;
+        _editorResources.Dispose();
         _textMateInstallation?.Dispose();
         _textMateInstallation = null;
         _registryOptions      = null;
@@ -231,6 +239,11 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        if (_isDisposed)
+        {
+            return;
+        }
+        BindEditorResources();
         SubscribeThemeVariantChanges();
         ApplySyntaxTheme();
         RequestScrollBarInsetUpdate();
@@ -242,9 +255,44 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     /// </summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _editorResources.Clear();
         CancelScrollBarInsetUpdate();
         ReleaseThemeVariantSubscriptions();
         base.OnDetachedFromVisualTree(e);
+    }
+
+    // AvaloniaEdit Simple looks these values up by string key. Keep the aliases local
+    // to this viewer and suppress repeat notifications when updating its dictionary.
+    private void BindEditorResources()
+    {
+        BindColor("ThemeBackgroundColor", SharedTokenKey.ColorBgContainer);
+        BindColor("ThemeForegroundColor", SharedTokenKey.ColorText);
+        BindColor("ThemeBorderLowColor", SharedTokenKey.ColorBorderSecondary);
+        BindColor("ThemeBorderMidColor", SharedTokenKey.ColorBorder);
+        BindColor("HighlightColor", SharedTokenKey.ColorPrimary, 0.4);
+        _editorResources.Add(_editor.GetObservable(FontSizeProperty).Subscribe(size => Resources["FontSizeNormal"] = size));
+        _editorResources.Add(this.GetResourceObservable(GalleryCodeViewerTokenKey.LineWidth)
+            .Where(value => value is double)
+            .Select(value => (double)value!)
+            .DistinctUntilChanged()
+            .Subscribe(width =>
+            {
+                Resources["ThemeBorderThickness"] = new Thickness(width);
+                _scrollBarGap = width;
+                RequestScrollBarInsetUpdate();
+            }));
+
+        void BindColor(string name, SharedTokenKey token, double opacity = 1)
+        {
+            var key = ControlTokenResourceKey.Global(GalleryCodeViewerTokens.Identity, token);
+            _editorResources.Add(this.GetResourceObservable(key)
+                .Select(value => value is ISolidColorBrush brush ? brush.Color : value)
+                .Where(value => value is Color)
+                .Select(value => (Color)value!)
+                .DistinctUntilChanged()
+                .Subscribe(color =>
+                    Resources[name] = Color.FromArgb((byte)Math.Round(color.A * opacity), color.R, color.G, color.B)));
+        }
     }
 
     private void HandleEditorLayoutUpdated(object? sender, EventArgs e)
@@ -394,7 +442,7 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
     {
         var verticalScrollBar = GetVerticalScrollBar();
         var rightInset = verticalScrollBar is { IsVisible: true }
-            ? verticalScrollBar.Bounds.Width + 1
+            ? verticalScrollBar.Bounds.Width + _scrollBarGap
             : 0;
         var textView = _editor.TextArea.TextView;
         var currentMargin = textView.Margin;
@@ -446,14 +494,12 @@ public sealed partial class GalleryCodeViewer : UserControl, IDisposable
             return 0;
         }
 
-        // Sum the left margins' own widths instead of projecting a point through TranslatePoint.
-        // The left gutter is fixed and does not scroll, but TranslatePoint's result shifts with
-        // the horizontal scroll offset and with mid-layout bounds, so the computed value jitters
-        // during a drag-scroll and never converges against the 0.5 tolerance above.
+        // AvaloniaEdit puts LineNumbersMargin on the separator. Include its spacing
+        // in the fixed gutter without following the text's horizontal scroll offset.
         var width = 0d;
         foreach (var margin in _editor.TextArea.LeftMargins)
         {
-            width += margin.Bounds.Width;
+            width += margin.Bounds.Width + margin.Margin.Left + margin.Margin.Right;
         }
 
         return width;

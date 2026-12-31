@@ -3,24 +3,16 @@ using Avalonia.Data.Converters;
 
 namespace AtomUI.GalleryKit.Desktop.Controls;
 
-/// <summary>
-/// Converts the content height bound a SemanticPartPreview inherits from the
-/// showcase host into the max height its parts pane may occupy: the bound minus
-/// the vertical insets of PART_InspectionPanel outside the compact size (20 top
-/// margin + 32 bottom margin + 1x2 border thickness). In the compact size the
-/// panel margins are 16 top and 24 bottom; the converter does not account for
-/// them, so the pane then gets 12 less than the panel leaves. When the host
-/// does not bound the content height (the Examples tab or a plain
-/// GalleryStickyTabsHost), the default pane cap applies instead.
-/// </summary>
+// Kept for existing custom templates. The built-in template receives the net height directly from layout.
 internal sealed class SemanticPartPaneMaxHeightConverter : IValueConverter
 {
-    public const double InspectionPanelVerticalInsets = 54;
+    private const double OriginalVerticalInsets = 54;
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        var insets = parameter is double height ? height : OriginalVerticalInsets;
         return value is double bound && double.IsFinite(bound)
-            ? Math.Max(0, bound - InspectionPanelVerticalInsets)
+            ? Math.Max(0, bound - insets)
             : SemanticPartPreviewLayoutPanel.PaneMaxHeightProperty.GetDefaultValue(
                 typeof(SemanticPartPreviewLayoutPanel));
     }

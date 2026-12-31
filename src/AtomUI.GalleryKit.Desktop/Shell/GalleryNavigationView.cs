@@ -136,7 +136,6 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
     private WrapPanel? _links;
     private Control? _wordmark;
     private IDisposable? _activation;
-    private double _iconSlot;
     private GalleryNavigationSection? _section;
 
     /// <summary>Creates a navigation view using the committed product configuration.</summary>
@@ -372,21 +371,16 @@ public sealed class GalleryNavigationView : TemplatedControl, IMotionAwareContro
             row.SetDisclosure(full && !node.IsRoute, _expanded.Contains(node.Key));
             row.Classes.Set("rail", !labels);
             row.Classes.Set("nested", parents.Length > 0);
-            row.IconSlot = parents.Length > 0 ? 17 : labels ? 39 : Math.Max(0, _iconSlot - 28);
         }
     }
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
     {
-        var slot = Math.Clamp(availableSize.Width + 1, 0, 64);
-        if (slot != _iconSlot)
-        {
-            _iconSlot = slot;
-            _rail?.SetCurrentValue(WidthProperty, slot);
-            _searchAction?.SetCurrentValue(WidthProperty, slot);
-            RefreshMode();
-        }
+        // The compact rail borrows the divider width to keep the search and brand buttons aligned.
+        var slot = Math.Clamp(availableSize.Width + BorderThickness.Right, 0, GalleryAdaptiveWorkspace.RailWidth);
+        _rail?.SetCurrentValue(WidthProperty, slot);
+        _searchAction?.SetCurrentValue(WidthProperty, slot);
         return base.MeasureOverride(availableSize);
     }
 

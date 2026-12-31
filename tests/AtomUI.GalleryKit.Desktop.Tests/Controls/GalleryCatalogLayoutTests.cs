@@ -1,5 +1,8 @@
 using System.Windows.Input;
 using AtomUI.GalleryKit.Desktop.Controls;
+using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
+using AtomUI.Theme.Languages;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -13,6 +16,50 @@ namespace AtomUI.GalleryKit.Desktop.Tests.Controls;
 
 public class GalleryCatalogLayoutTests
 {
+    [AvaloniaFact]
+    public void Density_Updates_Themed_Spacing_Without_Replacing_Local_Values()
+    {
+        var catalog = new GalleryCatalogPanel();
+        var tiles = new GalleryTilePanel();
+        var examples = new ShowCasePanel();
+        var body = new Border { Height = 50 };
+        var frame = new GalleryPageFrame { Child = body };
+        var scope = new ThemeConfigProvider
+        {
+            Child = new StackPanel { Children = { catalog, tiles, examples, frame } }
+        };
+        var window = new Window { Content = scope, Width = 800, Height = 650 };
+        try
+        {
+            window.Show();
+            catalog.Spacing.ShouldBe(16);
+            tiles.Spacing.ShouldBe(12);
+            examples.RowGap.ShouldBe(16);
+            body.Bounds.Y.ShouldBe(21);
+            frame.DesiredSize.Height.ShouldBe(103);
+
+            catalog.Spacing = 7;
+            scope.Config = new ThemeConfigBuilder().WithDensity(DesignDensity.Compact).Build();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            catalog.Spacing.ShouldBe(7);
+            catalog.ClearValue(GalleryCatalogPanel.SpacingProperty);
+            catalog.Spacing.ShouldBe(8);
+            tiles.Spacing.ShouldBe(8);
+            examples.RowGap.ShouldBe(8);
+            body.Bounds.Y.ShouldBeLessThan(21);
+            scope.Config = null;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            tiles.Spacing.ShouldBe(12);
+            body.Bounds.Y.ShouldBe(21);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Preview_Is_Centered_In_Its_Own_Area_And_The_Two_Hit_Targets_Are_Independent()
     {

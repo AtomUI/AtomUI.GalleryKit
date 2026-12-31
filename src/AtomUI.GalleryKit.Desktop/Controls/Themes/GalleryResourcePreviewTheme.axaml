@@ -4,17 +4,19 @@
                     xmlns:gallery="https://atomui.net/gallery-kit/desktop"
                     xmlns:antdicons="using:AtomUI.Icons.AntDesign">
     <ControlTheme x:Key="GalleryResourceCardSurface" TargetType="Border">
-        <Setter Property="BoxShadow" Value="0 0 0 0 #0014233A, 0 0 0 0 #0014233A" />
+        <Setter Property="BoxShadow" Value="{gallery:GalleryResourcePreviewTokenResource RestShadow}" />
         <Style Selector="^.motion">
             <Setter Property="Transitions">
-                <Transitions>
-                    <atom:SolidColorBrushTransition Property="BorderBrush" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                    <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" Easing="0.25,0.1,0.25,1" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <atom:SolidColorBrushTransition Property="BorderBrush" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                        <BoxShadowsTransition Property="BoxShadow" atom:TokenTransitions.Duration="MotionDurationMid" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^.interactive:pointerover">
-            <Setter Property="BoxShadow" Value="0 3 7 0 #0614233A, 0 1 2 0 #0614233A" />
+            <Setter Property="BoxShadow" Value="{gallery:GalleryResourcePreviewTokenResource HoverShadow}" />
         </Style>
     </ControlTheme>
     <ControlTheme x:Key="{x:Type gallery:GalleryResourcePreview}" TargetType="gallery:GalleryResourcePreview">
@@ -29,10 +31,10 @@
                         BorderThickness="{gallery:ShowCaseItemTokenResource BorderThickness}"
                         CornerRadius="{gallery:GalleryNavigationViewTokenResource ResourceRadius}" ClipToBounds="True">
                     <Grid>
-                        <StackPanel Margin="{gallery:GalleryNavigationViewTokenResource ResourceMargin}"
+                        <StackPanel Name="ResourceBody" Margin="{gallery:GalleryNavigationViewTokenResource ResourceMargin}"
                                     Spacing="{gallery:GalleryNavigationViewTokenResource ResourceSpacing}" IsHitTestVisible="False" KeyboardNavigation.TabNavigation="None">
                             <Grid HorizontalAlignment="Center">
-                                <Viewbox Stretch="Uniform" MaxHeight="{gallery:GalleryNavigationViewTokenResource ResourceSize}">
+                                <Viewbox Name="ResourceView" Stretch="Uniform" MaxHeight="{gallery:GalleryNavigationViewTokenResource ResourceSize}">
                                     <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                                 </Viewbox>
                                 <Border Name="ZoomIndicator" IsVisible="{TemplateBinding IsZoomActionVisible}"
@@ -43,9 +45,9 @@
                                                               Height="{gallery:GalleryNavigationViewTokenResource FontSize}" />
                                 </Border>
                             </Grid>
-                            <atom:TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" FontSize="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" LineHeight="19" TextWrapping="Wrap" TextAlignment="Center" />
-                            <atom:TextBlock Text="{TemplateBinding Description}" TextWrapping="Wrap" TextAlignment="Center"
-                                            FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="18"
+                            <atom:TextBlock Name="TitleText" Text="{TemplateBinding Title}" FontWeight="{gallery:GalleryResourcePreviewTokenResource FontWeightStrong}" FontSize="{gallery:GalleryNavigationViewTokenResource LabelFontSize}" LineHeight="{gallery:GalleryResourcePreviewTokenResource TitleLineHeight}" TextWrapping="Wrap" TextAlignment="Center" />
+                            <atom:TextBlock Name="DescriptionText" Text="{TemplateBinding Description}" TextWrapping="Wrap" TextAlignment="Center"
+                                            FontSize="{gallery:GalleryNavigationViewTokenResource FontSizeSM}" LineHeight="{gallery:GalleryResourcePreviewTokenResource DescriptionLineHeight}"
                                             Foreground="{gallery:ShowCaseItemTokenResource ColorTextSecondary}" />
                         </StackPanel>
                         <Button Name="PART_ZoomButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
@@ -71,9 +73,11 @@
         </Style>
         <Style Selector="^[IsMotionEnabled=True] /template/ Border#ZoomIndicator">
             <Setter Property="Transitions">
-                <Transitions>
-                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="0.25,0.1,0.25,1" />
-                </Transitions>
+                <atom:TokenTransitions>
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" atom:TokenTransitions.Duration="StateTransitionDuration" Easing="0.25,0.1,0.25,1" />
+                    </Transitions>
+                </atom:TokenTransitions>
             </Setter>
         </Style>
         <Style Selector="^:pointerover /template/ Border#ZoomIndicator">
@@ -81,6 +85,45 @@
         </Style>
         <Style Selector="^[IsZoomActionVisible=True]:pointerover">
             <Setter Property="BorderBrush" Value="{gallery:ShowCaseItemTokenResource ColorPrimaryBorder}" />
+        </Style>
+        <!-- Opt-in scopes use the consumer's own keys. Older pages keep the 6.4.1 sources above. -->
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="IsMotionEnabled" Value="{gallery:GalleryResourcePreviewTokenResource EnableMotion}" />
+            <Setter Property="Background" Value="{gallery:GalleryResourcePreviewTokenResource ColorBgContainer}" />
+            <Setter Property="BorderBrush" Value="{gallery:GalleryResourcePreviewTokenResource ColorBorderSecondary}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#Surface">
+            <Setter Property="BorderThickness" Value="{gallery:GalleryResourcePreviewTokenResource BorderThickness}" />
+            <Setter Property="CornerRadius" Value="{gallery:GalleryResourcePreviewTokenResource ResourceRadius}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ StackPanel#ResourceBody">
+            <Setter Property="Margin" Value="{gallery:GalleryResourcePreviewTokenResource ResourceMargin}" />
+            <Setter Property="Spacing" Value="{gallery:GalleryResourcePreviewTokenResource ResourceSpacing}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Viewbox#ResourceView">
+            <Setter Property="MaxHeight" Value="{gallery:GalleryResourcePreviewTokenResource ResourceSize}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#ZoomIndicator">
+            <Setter Property="Padding" Value="{gallery:GalleryResourcePreviewTokenResource ResourceZoomPadding}" />
+            <Setter Property="BorderThickness" Value="{gallery:GalleryResourcePreviewTokenResource BorderThickness}" />
+            <Setter Property="CornerRadius" Value="{gallery:GalleryResourcePreviewTokenResource IndicatorRadius}" />
+            <Setter Property="Background" Value="{gallery:GalleryResourcePreviewTokenResource ColorBgContainer}" />
+            <Setter Property="BorderBrush" Value="{gallery:GalleryResourcePreviewTokenResource ColorBorder}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ Border#ZoomIndicator > atom|Icon">
+            <Setter Property="Width" Value="{gallery:GalleryResourcePreviewTokenResource FontSize}" />
+            <Setter Property="Height" Value="{gallery:GalleryResourcePreviewTokenResource FontSize}" />
+            <Setter Property="StrokeBrush" Value="{gallery:GalleryResourcePreviewTokenResource ColorText}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|TextBlock#TitleText">
+            <Setter Property="FontSize" Value="{gallery:GalleryResourcePreviewTokenResource LabelFontSize}" />
+        </Style>
+        <Style Selector="^[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True] /template/ atom|TextBlock#DescriptionText">
+            <Setter Property="FontSize" Value="{gallery:GalleryResourcePreviewTokenResource FontSizeSM}" />
+            <Setter Property="Foreground" Value="{gallery:GalleryResourcePreviewTokenResource ColorTextSecondary}" />
+        </Style>
+        <Style Selector="^[IsZoomActionVisible=True]:pointerover[(gallery|GalleryTheme.IsTokenIsolationEnabled)=True]">
+            <Setter Property="BorderBrush" Value="{gallery:GalleryResourcePreviewTokenResource ColorPrimaryBorder}" />
         </Style>
     </ControlTheme>
 </ResourceDictionary>

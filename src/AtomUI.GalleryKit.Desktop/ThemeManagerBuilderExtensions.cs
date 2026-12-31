@@ -11,7 +11,8 @@ public static class ThemeManagerBuilderExtensions
     internal const string PackageId = "AtomUI.GalleryKit.Desktop";
 
     /// <summary>
-    /// Registers GalleryKit controls, their token rules and the desktop controls dependency.
+    /// Registers GalleryKit controls and their desktop controls dependency. Reference a matching
+    /// GalleryKit theme package for each enabled design language.
     /// </summary>
     /// <param name="builder">
     /// The builder that assembles the application.
@@ -28,8 +29,6 @@ public static class ThemeManagerBuilderExtensions
                                                Action<GalleryKitOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        // The Gallery's own controls take language-independent values (derived from the global tokens only).
-        GeneratedControlTokenRuleRegistration.Register(builder.Theme);
         return PackageMetadata.Definition.Register(builder, package =>
         {
             package.DependsOn(static root => global::AtomUI.Desktop.Controls.ThemeManagerBuilderExtensions.UseDesktopControls(root));

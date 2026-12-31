@@ -5,7 +5,12 @@
     <ItemGroup>
         <!-- NuGet packs the range. The Release lock file and compile checks pin the producer to its floor. -->
         <PackageVersion Include="AtomUI.Desktop.Controls" Version="$(AtomUICompatibilityRange)" />
-        <PackageVersion Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="[$(AtomUIBuildVersion)]" />
+        <PackageVersion Include="AtomUI.DesignLanguages.AntDesign" Version="$(AtomUICompatibilityRange)" />
+        <PackageVersion Include="AtomUI.DesignLanguages.PrimeNG" Version="$(AtomUICompatibilityRange)" />
+        <PackageVersion Include="AtomUI.DesignLanguages.Shadcn" Version="$(AtomUICompatibilityRange)" />
+        <PackageVersion Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="$(AtomUICompatibilityRange)" />
+        <PackageVersion Include="AtomUI.Desktop.Controls.Themes.PrimeNG" Version="$(AtomUICompatibilityRange)" />
+        <PackageVersion Include="AtomUI.Desktop.Controls.Themes.Shadcn" Version="$(AtomUICompatibilityRange)" />
         <PackageVersion Include="AtomUI.Localization" Version="[$(AtomUIBuildVersion)]" />
         <PackageVersion Include="AtomUI.Generator" Version="[$(AtomUIBuildVersion)]" />
         <PackageVersion Include="Avalonia" Version="$(AvaloniaBuildVersion)" />

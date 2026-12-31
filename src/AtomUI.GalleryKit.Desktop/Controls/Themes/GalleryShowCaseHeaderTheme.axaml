@@ -93,7 +93,7 @@
                                                                      IsVisible="{TemplateBinding IsNamespaceVisible}">
                                 <atom:TextBlock Text="{gallery:GalleryShowCaseHeaderLangResource NamespaceLabel}"
                                                 FontFamily="{gallery:GalleryShowCaseHeaderTokenResource MetadataValueFontFamily}"
-                                                FontWeight="Bold"
+                                                FontWeight="{gallery:GalleryShowCaseHeaderTokenResource ValueFontWeight}"
                                                 LineHeight="{gallery:GalleryShowCaseHeaderTokenResource MetadataLineHeight}"
                                                 TextTrimming="CharacterEllipsis"
                                                 Foreground="{gallery:GalleryShowCaseHeaderTokenResource ColorTextSecondary}"
@@ -117,7 +117,7 @@
                                                                      IsVisible="{TemplateBinding IsPackageVisible}">
                                 <atom:TextBlock Text="{gallery:GalleryShowCaseHeaderLangResource PackageLabel}"
                                                 FontFamily="{gallery:GalleryShowCaseHeaderTokenResource MetadataValueFontFamily}"
-                                                FontWeight="Bold"
+                                                FontWeight="{gallery:GalleryShowCaseHeaderTokenResource ValueFontWeight}"
                                                 LineHeight="{gallery:GalleryShowCaseHeaderTokenResource MetadataLineHeight}"
                                                 TextTrimming="CharacterEllipsis"
                                                 Foreground="{gallery:GalleryShowCaseHeaderTokenResource ColorTextSecondary}"
@@ -141,7 +141,7 @@
                                                                      IsVisible="{TemplateBinding IsBaseClassVisible}">
                                 <atom:TextBlock Text="{gallery:GalleryShowCaseHeaderLangResource BaseClassLabel}"
                                                 FontFamily="{gallery:GalleryShowCaseHeaderTokenResource MetadataValueFontFamily}"
-                                                FontWeight="Bold"
+                                                FontWeight="{gallery:GalleryShowCaseHeaderTokenResource ValueFontWeight}"
                                                 LineHeight="{gallery:GalleryShowCaseHeaderTokenResource MetadataLineHeight}"
                                                 TextTrimming="CharacterEllipsis"
                                                 Foreground="{gallery:GalleryShowCaseHeaderTokenResource ColorTextSecondary}"

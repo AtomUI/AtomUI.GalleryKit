@@ -8,7 +8,7 @@
 
 | 阶段 | 动作 | 可观察结果 |
 | --- | --- | --- |
-| 登记 | 调用 `UseGalleryKit`，登记工具包的通用 Token 规则和 Desktop Controls 依赖 | 不传配置委托时只登记包，允许单独使用展示控件 |
+| 登记 | 调用 `UseGalleryKit`，登记工具包控件和 Desktop Controls 依赖。AtomUI 按启用语言匹配[取值包](theming-and-localization.md) | 不传配置委托时只登记包，允许单独使用展示控件 |
 | 构造 | 有配置委托时创建选项，运行委托并调用 `BuildConfiguration()` | 建立导航节点和路由表快照。无效配置在此处失败 |
 | 提交 | 应用提交时将配置登记到 `GalleryKitConfigurationProvider` | 以 `Application` 实例区分配置。仅构造快照不会改变当前应用 |
 | 读取 | `Current` 查看当前应用，`Get(application)` 指定应用 | 未配置时可得到空值。要求完整配置的调用方通过 `GetRequired()` 得到配置或 `GalleryConfigurationException` |

@@ -2,20 +2,16 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:avaloniaEdit="using:AvaloniaEdit"
-    xmlns:gallery="using:AtomUI.GalleryKit.Desktop.Controls"
+    xmlns:gallery="https://atomui.net/gallery-kit/desktop"
     xmlns:search="using:AvaloniaEdit.Search"
     x:Class="AtomUI.GalleryKit.Desktop.Controls.GalleryCodeViewer"
+    Padding="{gallery:GalleryCodeViewerTokenResource EditorPadding}"
     HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
     <UserControl.Resources>
-        <Color x:Key="ThemeBackgroundColor">#FFFFFFFF</Color>
-        <Color x:Key="ThemeForegroundColor">#DD000000</Color>
-        <Color x:Key="ThemeBorderLowColor">#FFEDEDED</Color>
-        <Color x:Key="HighlightColor">#663399FF</Color>
+        <!-- AvaloniaEdit Simple uses these brush keys. The viewer supplies their scoped colors. -->
         <SolidColorBrush x:Key="ThemeBackgroundBrush" Color="{DynamicResource ThemeBackgroundColor}" />
-        <SolidColorBrush x:Key="ThemeBorderMidBrush" Color="#FFD9D9D9" />
-        <Thickness x:Key="ThemeBorderThickness">1</Thickness>
-        <x:Double x:Key="FontSizeNormal">13</x:Double>
+        <SolidColorBrush x:Key="ThemeBorderMidBrush" Color="{DynamicResource ThemeBorderMidColor}" />
         <FontFamily x:Key="ContentControlThemeFontFamily">Cascadia Code, Consolas, Menlo, monospace</FontFamily>
     </UserControl.Resources>
     <UserControl.Styles>
@@ -33,9 +29,9 @@
         FlowDirection="LeftToRight"
         IsReadOnly="True"
         ShowLineNumbers="True"
-        LineNumbersMargin="8,0,4,0"
-        FontFamily="Cascadia Code, Consolas, Menlo, monospace"
-        FontSize="13"
+        LineNumbersMargin="{gallery:GalleryCodeViewerTokenResource LineNumbersMargin}"
+        FontFamily="{StaticResource ContentControlThemeFontFamily}"
+        FontSize="{gallery:GalleryCodeViewerTokenResource CodeFontSize}"
         HorizontalScrollBarVisibility="Auto"
         VerticalScrollBarVisibility="Auto"
         WordWrap="False"

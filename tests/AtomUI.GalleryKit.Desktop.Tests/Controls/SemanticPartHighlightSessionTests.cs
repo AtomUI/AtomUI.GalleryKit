@@ -1,4 +1,6 @@
 using AtomUI.Theme;
+using AtomUI.Theme.Configuration;
+using AtomUI.GalleryKit.Desktop.Controls.DesignTokens;
 using AtomUI.Theme.Schema;
 using AtomUI.GalleryKit.Desktop.Controls;
 using Avalonia;
@@ -179,8 +181,10 @@ public class SemanticPartHighlightSessionTests
         var registry = new SemanticPartRegistry([descriptor]);
         var part = descriptor.Parts.Single(static candidate => candidate.Path == "popup");
 
-        using var context = ShowInNativeAdornerHost(owner);
-        using var session = SemanticPartHighlightSession.Start(owner, part, registry);
+        using var inspector = new SemanticPartPreview();
+        var scope = new ThemeConfigProvider { Child = inspector };
+        using var context = ShowInNativeAdornerHost(new Grid { Children = { scope, owner } });
+        using var session = SemanticPartHighlightSession.Start([owner], part, registry, preview: inspector);
         session.HighlightedTargetCount.ShouldBe(0);
 
         owner.Popup.IsOpen = true;
@@ -188,7 +192,16 @@ public class SemanticPartHighlightSessionTests
 
         var popupLayer = AdornerLayer.GetAdornerLayer(popupTarget).ShouldNotBeNull();
         session.HighlightedTargetCount.ShouldBe(1);
-        popupLayer.Children.OfType<SemanticPartAdorner>().Count().ShouldBe(1);
+        var outline = popupLayer.Children.OfType<SemanticPartAdorner>().Single();
+        outline.Margin.ShouldBe(new Thickness(-2));
+        scope.Config = new ThemeConfigBuilder()
+            .WithControl(SemanticPartPreviewTokens.Identity, new ControlThemeConfigBuilder()
+                .WithToken("HighlightThickness", "5").Build()).Build();
+        Dispatcher.UIThread.RunJobs();
+        outline.Margin.ShouldBe(new Thickness(-5));
+        scope.Config = null;
+        Dispatcher.UIThread.RunJobs();
+        outline.Margin.ShouldBe(new Thickness(-2));
 
         owner.Popup.Close();
         Dispatcher.UIThread.RunJobs();

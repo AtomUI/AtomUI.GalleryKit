@@ -18,7 +18,9 @@
 
     <ItemGroup>
         <ProjectReference Include="../../src/AtomUI.GalleryKit.Desktop/AtomUI.GalleryKit.Desktop.csproj" />
-        <PackageReference Include="AtomUI.Desktop.Controls.Themes.AntDesign" />
+        <ProjectReference Include="../../src/AtomUI.GalleryKit.Desktop.Themes.AntDesign/AtomUI.GalleryKit.Desktop.Themes.AntDesign.csproj" />
+        <ProjectReference Include="../../src/AtomUI.GalleryKit.Desktop.Themes.PrimeNG/AtomUI.GalleryKit.Desktop.Themes.PrimeNG.csproj" />
+        <ProjectReference Include="../../src/AtomUI.GalleryKit.Desktop.Themes.Shadcn/AtomUI.GalleryKit.Desktop.Themes.Shadcn.csproj" />
         <PackageReference Include="AtomUI.Localization" />
     </ItemGroup>
 </Project>

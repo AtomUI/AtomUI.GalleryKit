@@ -6,6 +6,22 @@ AtomUI.GalleryKit 的重要变更记录在此文件中。
 
 英文版本见 [CHANGELOG.md](CHANGELOG.md)。
 
+## 6.4.2
+
+`2026-12-30`
+
+- Breaking Changes
+  - 为每种已启用的设计语言添加同版 GalleryKit 取值包。AtomUI 保持 `6.4.1`。[取值包](docs/releases/6.4.2-api-changes.zh-CN.md#theme-packages)
+  - 重新构建并部署应用宿主，使启动镜像包含新增的 Token 声明。[启动镜像](docs/releases/6.4.2-api-changes.zh-CN.md#startup-image)
+  - 移除对生成取值注册类的直接引用，重新编译使用旧注册标记的工程。[生成注册类型](docs/releases/6.4.2-api-changes.zh-CN.md#registration)
+- ShowCase
+  - 专注模式和源码抽屉中的页签、选区与滚动条都保持在圆角边框内。两处均可复制当前文件的源码。
+  - 源码上下和行号左侧保留间距。显示或隐藏行号时，横向滚动条始终与代码起点对齐。
+  - 首次放大即遵循动效开关。普通卡片与带徽标卡片均支持覆写内边距、边框和圆角。语义预览的排列和外距随可用宽度同步切换。
+- 主题
+  - 源码区、工作区、导航、目录和语义预览跟随局部主题。常规密度下，源码框默认圆角为 12 DIP，内联源码上方间距为 14 DIP。
+  - 可在局部设置 `GalleryTheme.IsTokenIsolationEnabled`，分别配置图鉴卡片、快捷入口、安装命令、复制按钮、资源预览、示例索引和放大标题。默认沿用现有配置的作用范围。[Token 对照表](docs/modules/desktop/theming-and-localization.md#独立配置与兼容性)
+
 ## 6.4.1
 
 `2026-12-27`

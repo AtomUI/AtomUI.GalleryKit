@@ -17,9 +17,6 @@ namespace AtomUI.GalleryKit.Desktop.Controls;
 /// </summary>
 public class ShowCaseZoomOverlay : TemplatedControl
 {
-    private const string CloseButtonPart = "PART_CloseButton";
-    private const string StagePanelPart  = "PART_StagePanel";
-
     /// <summary>
     /// Identifies the <see cref="IsOpen" /> property.
     /// </summary>
@@ -50,15 +47,6 @@ public class ShowCaseZoomOverlay : TemplatedControl
     public static readonly StyledProperty<bool> IsMotionEnabledProperty =
         MotionAwareControlProperty.IsMotionEnabledProperty.AddOwner<ShowCaseZoomOverlay>();
 
-    internal static readonly StyledProperty<ShowCaseItem?> SourceItemProperty =
-        AvaloniaProperty.Register<ShowCaseZoomOverlay, ShowCaseItem?>(nameof(SourceItem));
-
-    internal ShowCaseItem? SourceItem
-    {
-        get => GetValue(SourceItemProperty);
-        set => SetValue(SourceItemProperty, value);
-    }
-
     /// <summary>
     /// Raised when the user asks to leave the zoom: by activating the close button, or by pressing the Escape
     /// key while <see cref="IsOpen" /> is <see langword="true" />. The overlay does not change
@@ -67,26 +55,9 @@ public class ShowCaseZoomOverlay : TemplatedControl
     /// </summary>
     public event EventHandler? CloseRequested;
 
-    internal bool HasStage => _stagePanel is not null;
-
-    private IconButton? _sourceButton;
-    private IconButton? _closeButton;
-    private ShowCaseZoomStagePanel? _stagePanel;
-
-    static ShowCaseZoomOverlay()
-    {
-        FocusableProperty.OverrideDefaultValue<ShowCaseZoomOverlay>(true);
-    }
-
-    public ShowCaseZoomOverlay()
-    {
-        // Editors and popups on the stage get first refusal of Escape.
-        AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Bubble);
-    }
-
     /// <summary>
-    /// Whether the zoom is shown. <see langword="true" /> makes the root of the overlay visible and plays its
-    /// open transition (fade and scale, 0.18 seconds); the keyboard focus is then moved to the overlay so that
+    /// Whether the zoom is shown. <see langword="true" /> makes the root of the overlay visible and plays the
+    /// themed fade and scale transition when motion is enabled. Focus moves to the overlay so that
     /// the Escape key works. <see langword="false" /> hides the root at once, without a transition.
     /// </summary>
     public bool IsOpen
@@ -127,16 +98,43 @@ public class ShowCaseZoomOverlay : TemplatedControl
     }
 
     /// <summary>
-    /// Whether the open motion of the overlay is enabled. The value takes effect only when it changes: a change
-    /// to <see langword="false" /> sets the <c>no-motion</c> class on the overlay, and the theme then removes
-    /// the transitions of the root; a change to <see langword="true" /> clears the class. The registered default
-    /// is <see langword="false" />, and it does not set the class, so an overlay on which the value has not
-    /// changed yet keeps its open transition.
+    /// Enables the opening transition. By default the overlay follows the motion preference
+    /// of its theme scope. An explicit value takes precedence over that default.
     /// </summary>
     public bool IsMotionEnabled
     {
         get => GetValue(IsMotionEnabledProperty);
         set => SetValue(IsMotionEnabledProperty, value);
+    }
+
+    internal static readonly StyledProperty<ShowCaseItem?> SourceItemProperty =
+        AvaloniaProperty.Register<ShowCaseZoomOverlay, ShowCaseItem?>(nameof(SourceItem));
+
+    internal ShowCaseItem? SourceItem
+    {
+        get => GetValue(SourceItemProperty);
+        set => SetValue(SourceItemProperty, value);
+    }
+
+    private const string CloseButtonPart = "PART_CloseButton";
+    private const string StagePanelPart  = "PART_StagePanel";
+
+    internal bool HasStage => _stagePanel is not null;
+
+    private IconButton? _sourceButton;
+    private IconButton? _closeButton;
+    private ShowCaseZoomStagePanel? _stagePanel;
+
+    static ShowCaseZoomOverlay()
+    {
+        FocusableProperty.OverrideDefaultValue<ShowCaseZoomOverlay>(true);
+    }
+
+    public ShowCaseZoomOverlay()
+    {
+        Classes.Set("no-motion", !IsMotionEnabled);
+        // Editors and popups on the stage get first refusal of Escape.
+        AddHandler(KeyDownEvent, HandleKeyDown, RoutingStrategies.Bubble);
     }
 
     /// <summary>

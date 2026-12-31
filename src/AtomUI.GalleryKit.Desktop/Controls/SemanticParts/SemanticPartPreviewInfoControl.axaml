@@ -5,19 +5,19 @@
     xmlns:gallery="https://atomui.net/gallery-kit/desktop"
     x:Class="AtomUI.GalleryKit.Desktop.Controls.SemanticPartPreviewInfoControl"
     x:DataType="gallery:SemanticPartPreviewItem">
-    <Border Padding="16">
-        <StackPanel Spacing="14">
+    <Border Padding="{gallery:SemanticPartPreviewTokenResource Padding}">
+        <StackPanel Spacing="{gallery:SemanticPartPreviewTokenResource DetailSpacing}">
             <atom:TextBlock Text="{gallery:SemanticPartPreviewLangResource PartDetailsTitle}"
-                            FontWeight="SemiBold" />
+                            FontWeight="{gallery:SemanticPartPreviewTokenResource FontWeightStrong}" />
             <Grid ColumnDefinitions="Auto,*"
                   RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
-                  ColumnSpacing="16"
-                  RowSpacing="8">
+                  ColumnSpacing="{gallery:SemanticPartPreviewTokenResource UniformlyMargin}"
+                  RowSpacing="{gallery:SemanticPartPreviewTokenResource UniformlyMarginXS}">
                 <atom:TextBlock Grid.Row="0"
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource SelectorLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="0"
                                 Grid.Column="1"
                                 Text="{Binding Selector}"
@@ -29,7 +29,7 @@
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource SelectorRouteLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="1"
                                 Grid.Column="1"
                                 Text="{Binding SelectorRoute}"
@@ -41,7 +41,7 @@
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource ContractTypeLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="2"
                                 Grid.Column="1"
                                 Text="{Binding ContractType}"
@@ -53,7 +53,7 @@
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource StyleTypeLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="3"
                                 Grid.Column="1"
                                 Text="{Binding StyleType}"
@@ -65,7 +65,7 @@
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource CardinalityLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="4"
                                 Grid.Column="1"
                                 Text="{Binding Cardinality}"
@@ -75,15 +75,15 @@
                                 Grid.Column="0"
                                 Text="{gallery:SemanticPartPreviewLangResource CustomizationLabel}"
                                 VerticalAlignment="Center"
-                                Foreground="{atom:SharedTokenResource ColorTextSecondary}" />
+                                Foreground="{gallery:SemanticPartPreviewTokenResource ColorTextSecondary}" />
                 <atom:TextBlock Grid.Row="5"
                                 Grid.Column="1"
                                 Text="{Binding Customization}"
                                 VerticalAlignment="Center" />
             </Grid>
 
-            <WrapPanel ItemSpacing="6"
-                       LineSpacing="6">
+            <WrapPanel ItemSpacing="{gallery:SemanticPartPreviewTokenResource ItemSpacing}"
+                       LineSpacing="{gallery:SemanticPartPreviewTokenResource ItemSpacing}">
                 <atom:Tag Text="{gallery:SemanticPartPreviewLangResource CrossRootTag}"
                           IsVisible="{Binding IsCrossRoot}" />
                 <atom:Tag Text="{gallery:SemanticPartPreviewLangResource RuntimeCreatedTag}"
